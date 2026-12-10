@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{microtype}
+\fi
+
+\usepackage{arxiv}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{natbib}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=arxivlink,
+  citecolor=arxivlink,
+  urlcolor=arxivlink,
+  pdftitle={Paper Title},
+  pdfauthor={Peter Hense}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Formalized Consequences of the Riemann Hypothesis: Template Manuscript}
+\shorttitle{Math Papers arXiv Template}
+\author{Peter Hense}
+\date{YYYY-MM-DD}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Replace this abstract with a self-contained summary of the mathematical theorem,
+the exact conditional dependence on the Riemann Hypothesis or Dirichlet Generalized
+Riemann Hypothesis, and the machine-checked Lean~4 formalization.
+\end{abstract}
+
+\subjclass{11M26 (Primary); 68V20 (Secondary)}
+\keywords{Riemann Hypothesis, Dirichlet L-functions, Lean 4, formal verification}
+
+\section{Introduction}
+State the historical and analytic context, referencing prior literature and
+explicitly noting the scope of the 2026 formal proof of the Riemann Hypothesis
+and Dirichlet GRH~\cite{Alpoege2026RH,LeanRHCommunity2026}.
+
+\section{Preliminaries}
+Fix notation, definitions, and imported lemmas from Mathlib and PaperLib.
+
+\begin{definition}
+State key mathematical objects precisely.
+\end{definition}
+
+\section{Main Results}
+
+\begin{theorem}[Conditional form]
+State the theorem with explicit \texttt{RiemannHypothesis} or
+\texttt{GeneralizedRiemannHypothesis} assumption.
+\end{theorem}
+
+\begin{proof}
+Provide the complete human-readable mathematical proof matching the Lean~4
+formalization.
+\end{proof}
+
+\begin{corollary}[Unconditional form]
+Instantiate the conditional theorem using the verified RH/GRH pillar.
+\end{corollary}
+
+\section{Lean~4 Formalization and Axiom Audit}
+Document the Lean~4 module path, toolchain version (\texttt{v4.36.0}),
+zero-\texttt{sorry} build status, and exact \texttt{\#print axioms} output for
+both the conditional and unconditional declarations.
+
+\paragraph{AI-assistance disclosure.}
+The Lean~4 formalization, proof engineering, and manuscript drafting were carried out with
+assistance from AI coding agents under the human author's direction, review, and
+responsibility. In accordance with arXiv and formal-mathematics community standards, AI
+systems are not listed as co-authors; mathematical correctness rests on independent machine
+verification by the Lean~4 kernel (\texttt{v4.36.0}) with zero \texttt{sorry} and explicit
+\texttt{\#print axioms} audits.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

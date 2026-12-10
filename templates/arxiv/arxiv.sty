@@ -1,0 +1,69 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{arxiv}[2026/12/10 arXiv-compatible preprint style]
+
+\RequirePackage[margin=1in,headheight=14pt]{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{xcolor}
+
+\definecolor{arxivlink}{RGB}{18,72,140}
+
+\newcommand{\@shorttitle}{}
+\newcommand{\shorttitle}[1]{\gdef\@shorttitle{#1}}
+
+\newcommand{\@subjclass}{}
+\newcommand{\subjclass}[1]{\gdef\@subjclass{#1}}
+
+\newcommand{\@keywords}{}
+\newcommand{\keywords}[1]{\gdef\@keywords{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape \@shorttitle}
+\fancyhead[R]{\small\scshape Preprint --- \@date}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyhead[R]{\small\scshape Preprint --- \@date}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\renewcommand{\@maketitle}{%
+  \thispagestyle{firstpage}%
+  \begin{center}%
+    \vspace*{-1.5em}%
+    \rule{\linewidth}{1.2pt}\par\vspace{0.85em}%
+    {\LARGE\bfseries \@title \par}%
+    \vspace{0.85em}%
+    \rule{\linewidth}{0.5pt}\par\vspace{1.1em}%
+    {\large
+      \lineskip 0.5em%
+      \begin{tabular}[t]{c}%
+        \@author
+      \end{tabular}\par}%
+    \vspace{0.6em}%
+    {\normalsize \@date \par}%
+  \end{center}%
+  \vspace{0.8em}%
+}
+
+\renewenvironment{abstract}{%
+  \begin{center}%
+    {\bfseries Abstract}%
+  \end{center}%
+  \vspace{-0.4em}%
+  \begin{quote}\small
+}{%
+  \end{quote}%
+  \ifx\@subjclass\@empty\else
+    \begin{quote}\small\noindent\textbf{MSC 2020:} \@subjclass\end{quote}%
+  \fi
+  \ifx\@keywords\@empty\else
+    \begin{quote}\small\noindent\textbf{Keywords:} \@keywords\end{quote}%
+  \fi
+  \vspace{0.6em}%
+}
