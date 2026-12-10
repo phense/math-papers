@@ -2,7 +2,7 @@
 
 Machine-checked Lean 4 (`v4.36.0`) formalizations and arXiv-formatted scientific papers authored by Peter Hense, building on [Mathlib](https://github.com/leanprover-community/mathlib4) and `PaperLib` from [`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers).
 
-**Repository policy:** Topic directories (`<NN-slug>/`) are added to GitHub **only once** their Lean 4 formalization, axiom audit, Markdown paper, arXiv LaTeX manuscript, and compiled PDF are complete and verified. Planned future papers are tracked in [`BACKLOG.md`](BACKLOG.md) without empty placeholder folders.
+**Repository policy:** Topic directories (`<NN-slug>/`) are added to GitHub **only once** their Lean 4 formalization, axiom audit, Markdown paper, arXiv LaTeX manuscript, and compiled PDF are complete and verified. Planned future papers are tracked in [`BACKLOG.md`](BACKLOG.md) without empty placeholder folders; infrastructure details are documented in [`docs/FEATURES.md`](docs/FEATURES.md).
 
 ## Methodology & AI-Assistance Disclosure
 
@@ -54,25 +54,6 @@ Each completed paper lives in a self-contained directory `<NN-slug>/`:
    ```bash
    ./scripts/new_paper.sh <NN-slug> <LeanModuleName>
    ```
-
-## Published Papers & Planned Queue
-
-| # | Status | Folder / Topic ID | Lean Module | Topic | Basis |
-|---|---|---|---|---|---|
-| 1 | ✅ | [01-lindelof-hypothesis](01-lindelof-hypothesis/) | [LindelofHypothesis](01-lindelof-hypothesis/lean/LindelofHypothesis.lean) | The Lindelöf Hypothesis ([MD](01-lindelof-hypothesis/paper/lindelof-hypothesis.md), [PDF](01-lindelof-hypothesis/paper/lindelof-hypothesis.pdf)) | RH ($\zeta$) |
-| 2 | ⭕ | `02-von-koch-prime-error` | `VonKochPrimeError` | Sharp Prime-Counting Error Bounds (von Koch / Schoenfeld) | RH ($\zeta$) |
-| 3 | ⭕ | `03-cramer-prime-gaps` | `CramerPrimeGaps` | Cramér Prime Gap Bounds & Short-Interval Primes | RH ($\zeta$) |
-| 4 | ⭕ | `04-robin-lagarias-divisor-bounds` | `RobinLagariasDivisorBounds` | Robin & Lagarias Sum-of-Divisors Inequalities | RH ($\zeta$) |
-| 5 | ⭕ | `05-mertens-farey-li` | `MertensFareyLi` | Mertens Function, Farey Sequences & Li's Criterion | RH ($\zeta$) |
-| 6 | ⭕ | `06-abelian-erh` | `AbelianERH` | Extended Riemann Hypothesis for Cyclotomic & Abelian Number Fields | Dirichlet GRH |
-| 7 | ⭕ | `07-euler-idoneal-numbers` | `EulerIdonealNumbers` | Completeness of Euler's 65 Idoneal Numbers (Weinberger 1973) | Dirichlet GRH |
-| 8 | ⭕ | `08-deterministic-miller-rabin` | `DeterministicMillerRabin` | Deterministic Miller–Rabin Primality Test (Miller 1976 / Bach 1990) | Dirichlet GRH |
-| 9 | ⭕ | `09-least-quadratic-nonresidue-tonelli-shanks` | `LeastQuadraticNonresidue` | Least Quadratic Non-Residue & Deterministic Tonelli–Shanks | Dirichlet GRH |
-| 10 | ⭕ | `10-linnik-arithmetic-progressions` | `LinnikArithmeticProgressions` | Least Prime in Arithmetic Progressions (Linnik under GRH) | Dirichlet GRH |
-| 11 | ⭕ | `11-littlewood-class-number-bounds` | `LittlewoodClassNumberBounds` | Effective Sharp Class Number Lower Bounds (Littlewood 1928) | Dirichlet GRH |
-| 12 | ⭕ | `12-goldbach-exceptional-set-linnik` | `GoldbachExceptionalSet` | Goldbach Exceptional Set & Binary Goldbach–Linnik ($K = 7$) | Dirichlet GRH |
-
-See [`BACKLOG.md`](BACKLOG.md) for detailed formalization scope and dependencies, and [`docs/FEATURES.md`](docs/FEATURES.md) for infrastructure details.
 
 ## License
 
