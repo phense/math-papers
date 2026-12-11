@@ -50,9 +50,9 @@
 
 \begin{abstract}
 We formalize the equivalence between Dirichlet GRH and the Riemann hypothesis for the Dedekind zeta function of every finite abelian extension of the rationals.
-A fixed modulus gives a more precise statement.
-For each intermediate field of a cyclotomic extension, we characterize its zeta zeros in the open right half-plane away from the pole by the Dirichlet characters trivial on its fixing subgroup.
-At level $q$, RH for all characters modulo $q$ is equivalent to Dedekind RH for every abelian field whose finite conductor divides $q$.
+For a fixed modulus $q$, RH for all Dirichlet characters modulo $q$ is equivalent to Dedekind RH for every finite abelian extension of $\mathbb Q$ whose finite conductor divides $q$.
+Let $E$ be a subfield of $\mathbb Q(\zeta_q)$.
+For $\mathrm{Re}(s)>0$ and $s\ne 1$, we prove that $\zeta_E(s)=0$ if and only if $L(s,\chi)=0$ for some character $\chi$ modulo $q$ trivial on the subgroup fixing $E$.
 For any finite abelian extension of number fields, we construct an entire cofactor and deduce that the order of vanishing cannot decrease in the extension.
 Lean~4 checks these results with standard axioms.
 A separate module derives four corollaries using PaperLib's Dirichlet GRH axiom.
@@ -60,7 +60,7 @@ A separate module derives four corollaries using PaperLib's Dirichlet GRH axiom.
 \end{abstract}
 
 
-\section{Which characters does a field need?}
+\section{Dirichlet characters and abelian number fields}
 
 Write $\sigma=\mathrm{Re}(s)$.
 For a number field $K$, let $\mathrm{RH}(K)$ mean that each zero of the continued Dedekind zeta function $\zeta_K(s)$ in $0<\sigma<1$ has $\sigma=1/2$.
@@ -72,7 +72,6 @@ D(q) = \bigl(\forall \chi \in X_q,\quad \mathrm{RH}(\chi)\bigr).
 \]
 Dirichlet GRH means that $D(q)$ holds for every $q\ge 1$.
 For a finite abelian extension $K/\mathbb Q$, let $f_K$ be the absolute norm of the finite part of its class field theoretic conductor.
-Only the finite part enters the divisibility condition below.
 
 \begin{theorem}[Fixed level]
 For every $q\ge 1$, the following statements are equivalent.
@@ -89,11 +88,11 @@ For every $q\ge 1$, the following statements are equivalent.
 We call the last statement \emph{abelian ERH}.
 \end{theorem}
 
-The mathematics is classical~\citep{Washington,Milne}.
-The pinned version of PaperLib already proves that $\mathrm{RH}(F_q)$ implies $D(q)$ and supplies the analytic factorization theorems~\citep{PaperLib}.
-We prove the converse by identifying every factor, then descend along the embedding supplied by Kronecker--Weber~\citep{TauCeti}.
-The restriction to abelian extensions over $\mathbb Q$ is essential to this argument.
-It gives no implication to RH for arbitrary number fields.
+Theorems 1 and 2 are classical~\citep{Washington,Milne}.
+PaperLib proves that $\mathrm{RH}(F_q)$ implies $D(q)$ and gives the Takagi--Artin factorization of $\zeta_{F_q}$~\citep{PaperLib}.
+We identify the factors with primitive Dirichlet $L$-functions to prove the converse.
+Kronecker--Weber~\citep{TauCeti} then gives the embedding $K\hookrightarrow F_q$ needed for descent.
+This argument covers precisely the finite abelian extensions of $\mathbb Q$, since every subfield of a cyclotomic field is abelian over $\mathbb Q$.
 
 \section{Primitive factors and zeros at the original level}
 
@@ -131,35 +130,33 @@ Its inducing character has conductor one, so $P_1(s)=\zeta(s)$ as well.
 This proves the product formula.
 Taking $E=F$ gives the product over all of $X_q$.
 
-At the original level, the conductor of $\chi$ determines the Euler factors that must be removed~\citep{Mathlib}.
-Explicitly,
+The change of modulus formula~\citep{Mathlib} gives
 \[
 L(s,\chi)=P_\chi(s)
 \prod_{p\mid q, p\nmid\mathrm{cond}(\chi)} (1-\chi^\ast(p)p^{-s}).
 \]
-For $\sigma>0$ the term subtracted from one has absolute value $p^{-\sigma}<1$.
-Thus the finite correction cannot vanish.
-A finite product over $\mathbb C$ vanishes precisely when one factor does, proving the criterion.
+For $\sigma>0$, each prime in this product satisfies $\lvert\chi^\ast(p)p^{-s}\rvert=p^{-\sigma}<1$.
+Hence none of the Euler factors vanishes, and $L(s,\chi)$ has the same zeros as $P_\chi(s)$ away from the pole.
 \end{proof}
 
-\paragraph{Why the domain matters.} For $q>1$, the principal character has
+The zero criterion in Proposition 3 fails at $s=0$.
+If $q>1$, each prime dividing $q$ contributes a vanishing Euler factor to the $L$-function of the principal character $1_q$ (\code{principal\us zero\us at\us origin}).
 \[
 L(0,1_q)=\zeta(0)\prod_{p\mid q}(1-p^0)=0,
 \qquad P_{1_q}(0)=-\frac12.
 \]
-The formal theorem \code{principal\us zero\us at\us origin} proves both values.
-Already for $q=2$ the field is $\mathbb Q$, so the original-level character detects a spurious zero at the origin.
-At $s=1$, the meromorphic normal form \code{dedekindZetaC} assigns the value zero at a pole.
-This convention explains the explicit exclusion of one.
+For $q=2$ this gives $L(0,1_2)=0$, whereas $F_2=\mathbb Q$ and $\zeta_{F_2}(0)=-1/2$.
+
+We exclude $s=1$ because $\zeta_E$ has a pole there.
+Lean's meromorphic normal form \code{dedekindZetaC} assigns the value zero at that pole.
 
 \begin{corollary} $\mathrm{RH}(E)$ holds if and only if all characters $\chi\in X_q(E)$ satisfy $\mathrm{RH}(\chi)$.
 \end{corollary}
 
 \begin{proof}
-In the open critical strip both restrictions in Proposition 3 hold.
-A zero of any listed character is a zero of $\zeta_E$, and each zero of $\zeta_E$ has such a witness.
-Applying the corresponding RH assertion gives the claim in either direction.
-For $E=F$ this proves the equivalence of the first two statements in Theorem 1.
+In the open critical strip, Proposition 3 identifies the zero set of $\zeta_E$ with the union of the zero sets of $L(s,\chi)$ for $\chi\in X_q(E)$.
+The union lies on the critical line if and only if each set does.
+Taking $E=F$ gives the equivalence of statements 1 and 2 in Theorem~1.
 \end{proof}
 
 \paragraph{Example.} In $F_5$ take the fixed field of complex conjugation.
@@ -190,7 +187,7 @@ This constructs $g$ even at zeros of $\zeta_K$.
 
 For $s\ne1$ the identity holds in a neighborhood of $s$.
 Additivity of analytic order gives $\mathrm{ord}_s\zeta_L=\mathrm{ord}_s\zeta_K+\mathrm{ord}_s g$, and the last summand is nonnegative.
-Every zero downstairs in the strip therefore persists upstairs.
+Hence every zero of $\zeta_K$ in the strip is a zero of $\zeta_L$ of at least the same order.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~1]
@@ -212,10 +209,8 @@ Dirichlet GRH supplies $D(q)$, so cyclotomic RH and descent give $\mathrm{RH}(K)
 Conversely every $F_q$ is abelian over $\mathbb Q$, and Theorem 1 recovers $D(q)$ for every positive $q$.
 \end{proof}
 
-\paragraph{Analytic consequences.} For abelian $K/\mathbb Q$, Dirichlet GRH implies $\zeta_K(s)\ne0$ when $\sigma>1/2$ and $s\ne1$.
-It also implies $\xi_K(s)\ne0$ whenever $\sigma\ne1/2$.
-These follow from PaperLib's equivalent formulations of $\mathrm{RH}(K)$~\citep{PaperLib}.
-The entire function $\xi_K$ needs no exception at one.
+\paragraph{Nonvanishing.} Assume Dirichlet GRH and let $K/\mathbb Q$ be a finite abelian extension.
+By Theorem~2 and PaperLib's equivalent formulations of $\mathrm{RH}(K)$~\citep{PaperLib}, $\zeta_K(s)\ne0$ for $\sigma>1/2$ and $s\ne1$, while the entire function $\xi_K(s)$ is nonzero for all $\sigma\ne1/2$.
 
 \section{Formalization and verification}
 
@@ -237,13 +232,12 @@ Unconditional & 4 & \code{cyclotomic\us rh}, \code{abelian\us rh}, \code{dedekin
 \end{tabular}
 \end{center}
 
-Import \code{AbelianERH.\allowbreak Core} for the equivalences and conditional results.
-Import \code{AbelianERH.\allowbreak Unconditional} to supply \code{PaperLib.\allowbreak DirichletCharacter.\allowbreak re\us eq\us half\us of\us LFunction\us eq\us zero}.
-The latter is PaperLib's axiom-backed declaration of Dirichlet GRH~\citep{PaperLib}.
-Alpöge's announcement~\citep{Alpoge} provides historical context.
-The external proof is outside this build.
-Here \emph{unconditional} means that no GRH argument remains in the statement.
-The extra axiom remains in the proof.
+% Keep the GRH declaration and its axiom report on the same page.
+\newpage
+The equivalences and conditional results in \code{AbelianERH.\allowbreak Core} use only standard Lean axioms.
+The four corollaries in \code{AbelianERH.\allowbreak Unconditional} have no GRH hypothesis in their statements.
+Their proofs invoke \code{PaperLib.\allowbreak DirichletCharacter.\allowbreak re\us eq\us half\us of\us LFunction\us eq\us zero}, which depends on PaperLib's Dirichlet GRH axiom~\citep{PaperLib}.
+The build does not include the external proof announced by Alpöge~\citep{Alpoge}.
 
 From \code{06-abelian-erh/lean} run
 
@@ -254,14 +248,13 @@ lake env lean checks/Audit.lean
 \end{verbatim}
 }
 
-The audit covers all 29 public declarations and the imported GRH declaration.
-It specializes the global equivalence from a separate file.
-It also checks levels one and two against RH over $\mathbb Q$ and compares the values of the continued zeta and entire xi functions at one.
-The 25 public declarations in the first three modules use exactly the three standard axioms shown below.
-The four corollaries in the last module and the imported GRH declaration additionally use the same single GRH axiom.
 The build completed without warnings or proof placeholders.
-Lean's \code{leanchecker} also replayed each of the four modules against its imports.
-Two representative outputs of \code{\#print axioms} follow.
+Lean's \code{leanchecker} replayed each module against its imports.
+In a separate file, the audit specializes the global equivalence, checks levels one and two against RH over $\mathbb Q$ and compares $\zeta_K$ and $\xi_K$ at $s=1$.
+
+The \code{\#print axioms} audit covers all 29 public declarations and the imported GRH declaration.
+The first output below lists the axioms common to all 25 declarations in the first three modules.
+The second shows the additional GRH axiom used by the four corollaries and the imported declaration.
 
 {\scriptsize\ttfamily\raggedright\noindent
 'MathPapers.AbelianERH.grh\_iff\_abelian\_rh'\ depends\ on\ axioms:\ [propext,\ Classical.choice,\ Quot.sound]\\
@@ -275,7 +268,6 @@ Two representative outputs of \code{\#print axioms} follow.
 Peter Hense is the sole author and takes responsibility for the mathematics, formalization, citations and exposition.
 AI coding agents assisted with proof development, testing and manuscript preparation.
 The Lean~4 kernel (\code{v4.\allowbreak 36.\allowbreak 0}) independently checked the proofs, and \code{\#print axioms} identified their assumptions.
-This verification covers the formal statements and their dependencies within the stated axiom sets.
 
 \renewcommand{\bibfont}{\small\raggedright}
 \bibliographystyle{unsrtnat}
