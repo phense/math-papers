@@ -42,7 +42,14 @@ $$
 0 \le \psi(x) - \theta(x) \le 150\sqrt{x} \qquad (x \ge 1).
 $$
 
-For $x \ge 750{,}000$ this follows from PaperLib's sharp $2.2\sqrt{x}$ bound, while on $[1, 750{,}000]$ we combine Mathlib's $\psi(x)-\theta(x) \le \sqrt{x}(\log x)^2$ with $(\log x)^2 \le 150$. Moreover, $t \mapsto \psi(t) - \theta(t)$ is nondecreasing on $\mathbb{R}$ because $\psi(t) - \theta(t)$ sums $\Lambda(n)$ over non-prime $n \le \lfloor t \rfloor$.
+For $x \ge 750000$, PaperLib gives the stronger bound $2.2\sqrt{x}$. For $1 \le x < 750000 < 2^{20}$, Mathlib gives
+
+$$
+\psi(x)-\theta(x) \le \sqrt{x}\frac{(\log x)^2}{2\log 2}
+\le 200(\log 2)\sqrt{x} < 150\sqrt{x}.
+$$
+
+Moreover, $t \mapsto \psi(t) - \theta(t)$ is nondecreasing on $\mathbb{R}$ because $\psi(t) - \theta(t)$ sums $\Lambda(n)$ over non-prime $n \le \lfloor t \rfloor$.
 
 ---
 
@@ -51,8 +58,10 @@ For $x \ge 750{,}000$ this follows from PaperLib's sharp $2.2\sqrt{x}$ bound, wh
 For $L > 0$, PaperLib defines the raised-cosine (Hann) kernel $w_L(u) = \frac{1}{L}(1 + \cos(\pi(2u/L - 1)))$ supported on $[0, L]$, with $\int_0^L w_L(u) du = 1$ and holomorphic Laplace transform
 
 $$
-\Phi_L(s) := \int_0^L e^{-s u} w_L(u) du = \frac{1 - e^{-sL}}{sL}\cdot\frac{\pi^2}{\pi^2 + s^2 L^2}.
+\Phi_L(s) := \int_0^L e^{-s u} w_L(u) du = \frac{1 - e^{-sL}}{sL}\cdot\frac{4\pi^2}{4\pi^2 + s^2 L^2}.
 $$
+
+At $s=0$ and $s=\pm 2\pi i/L$ the quotient is interpreted by continuity.
 
 In `HannDiff.lean`, we define the smoothed Chebyshev function
 
@@ -66,25 +75,48 @@ $$
 \psi_L(x) \le \psi(x) \le \psi_L(x e^L) \qquad (x > 0, \quad L > 0).
 $$
 
-**Theorem 3.1 (Hann difference explicit formula).** *Let $0 < L \le 1$ and $1 \le x_1 \le x_2$. Under horizontal contour bounds for $\zeta'/\zeta$ at heights $T_k \to \infty$ avoiding zeros,*
+**Theorem 3.1 (Hann difference explicit formula).**
+Let $0<L\le 1$ and $1\le x_1\le x_2$. With zeros counted with multiplicity, put
 
 $$
-\Bigl|\bigl(\psi_L(x_2) - \psi_L(x_1)\bigr) - (x_2 - x_1)\mathrm{Re}\Phi_L(1)\Bigr| \le \limsup_{k \to \infty} S_{\mathrm{zero}}(L, x_1, x_2, T_k) + E_{\mathrm{left}}(L, x_2) + 272,
+S_L(T)=\sum_{0<\gamma\le T}\frac{|x_2^\rho-x_1^\rho|}{|\rho|}|\Phi_L(\rho)|,
+\qquad \gamma=\mathrm{Im}(\rho).
 $$
 
-*where*
+If $S_L(T)\le B$ for every $T\ge 1$, then
 
 $$
-S_{\mathrm{zero}}(L, x_1, x_2, T) := \sum_{0 < |\mathrm{Im}\rho| < T} \frac{|x_2^\rho - x_1^\rho|}{|\rho|} |\Phi_L(\rho)|
+|\psi_L(x_2)-\psi_L(x_1)-(x_2-x_1)\mathrm{Re}\Phi_L(1)|
+\le E_L(x_1)+E_L(x_2)+2B,
 $$
 
-*and $E_{\mathrm{left}}(L, x_2)$ collects the $-\frac{1}{2}$ vertical-line and origin bounds.*
+where the bound on the left vertical line is
 
-For critical-line zeros $\rho = \frac{1}{2} + i\gamma$, we combine the **chord bound** $|x_2^\rho - x_1^\rho|/|\rho| \le (x_2 - x_1)/\sqrt{x_1}$ with the **triangle bound** $|x_2^\rho - x_1^\rho|/|\rho| \le 2\sqrt{x_2}/|\gamma|$ and Hann decay $|\Phi_L(\rho)| \lesssim L^{-2}|\gamma|^{-3}$ ($|\gamma| \ge 2/L$). Given cutoffs $10 \le Y_1 \le Y_2$, `zetaZeroDiffSum_le_three_bands_of_rh` bounds $S_{\mathrm{zero}}$ across three bands under RH:
+$$
+E_L(t)=t^{-1/2}\left[40+(\log(4\pi/L+2)+28)(\log(4\pi/L)+1)\right].
+$$
 
-- **Band 1 ($|\gamma| \le Y_1$):** Chord bound + zero-counting bound $N(Y_1) = O(Y_1\log Y_1)$ gives $(x_2 - x_1) x_1^{-1/2} \cdot O(Y_1 \log Y_1)$.
-- **Band 2 ($Y_1 < |\gamma| \le Y_2$):** Triangle bound + Abel summation on $\sum |\gamma|^{-1}$ (`zetaZeroPowSumDiff_one_le`) gives $\sqrt{x_2}\cdot O((\log Y_2)^2 - (\log Y_1)^2 + \log Y_2)$.
-- **Band 3 ($Y_2 < |\gamma| < T$):** Triangle bound + cubic Hann decay + Abel summation on $\sum |\gamma|^{-4}$ (`zetaZeroPowSumDiff_four_tail_le`) absorbs the high-frequency tail into $\sqrt{x_2}/(L^2 Y_2^3)\cdot O(\log Y_2)$.
+Subtracting the two contour formulas cancels the residue at the origin. The two vertical integrals contribute at most $E_L(x_1)+E_L(x_2)$, and conjugate zeros account for the factor $2$.
+
+Under RH, integration along the real interval and the triangle inequality give
+
+$$
+\frac{|x_2^\rho-x_1^\rho|}{|\rho|}\le
+\min\left(\frac{x_2-x_1}{\sqrt{x_1}},\frac{2\sqrt{x_2}}{|\gamma|}\right).
+$$
+
+The unit mass of the kernel gives $|\Phi_L(\rho)|\le 1$. Choose $10\le Y_1\le Y_2$ with $Y_2>2\pi/L$. For $\gamma>Y_2$, the closed form gives
+
+$$
+|\Phi_L(\rho)|\le \frac{8\pi^2}{L^3 D\gamma^3},
+\qquad D=1-\left(\frac{2\pi}{L Y_2}\right)^2>0.
+$$
+
+These estimates bound the three parts of $S_L(T)$ uniformly in $T$ (`zetaZeroDiffSum_le_three_bands_of_rh`).
+
+- **Band 1 ($0<\gamma \le Y_1$):** Chord bound + zero-counting bound $N(Y_1) = O(Y_1\log Y_1)$ gives $(x_2 - x_1) x_1^{-1/2} \cdot O(Y_1 \log Y_1)$.
+- **Band 2 ($Y_1 < \gamma \le Y_2$):** Triangle bound + Abel summation on $\sum |\gamma|^{-1}$ (`zetaZeroPowSumDiff_one_le`) gives $\sqrt{x_2}\cdot O((\log Y_2)^2 - (\log Y_1)^2 + \log Y_2)$.
+- **Band 3 ($Y_2 < \gamma \le T$):** Triangle bound + cubic Hann decay + Abel summation on $\sum |\gamma|^{-4}$ (`zetaZeroPowSumDiff_four_tail_le`) absorbs the high-frequency tail into $\sqrt{x_2}/(L^3 D Y_2^3)\cdot O(\log Y_2)$.
 
 ---
 
@@ -103,7 +135,16 @@ For critical-line zeros $\rho = \frac{1}{2} + i\gamma$, we combine the **chord b
    *and in particular $p_{n+1} - p_n = O(\sqrt{p_n}\log p_n)$ (instantiating PaperLib's `HasRHPrimeGapBound 2` and `CramerRHPrimeGapBound`).*
 2. *For every real $x \ge e^{20}$, there exists a prime $p \in (x, x + \frac{8}{5}\sqrt{x}\log x]$; hence $p_{n+1} - p_n \le \frac{8}{5}\sqrt{p_n}\log p_n$ whenever $p_n \ge e^{20}$.*
 
-*Proof outline.* For $x \ge e^{20}$ (so $\sqrt{x} \ge 20{,}589$ and $x \ge 750{,}000$) and for $x \ge e^{14}$ at constant $C = 2$ (so $\sqrt{x} \ge 1{,}046$ and $x \ge 750{,}000$), PaperLib's comparison $\psi(t) - \theta(t) \le 2.2\sqrt{t}$ and the explicit margin check `hannMarginOk` show that the three-band error plus left-line bound stays strictly smaller than the main term $(x_2 - x_1)\mathrm{Re}\Phi_L(1)$. On the compact region $[2, 1{,}220{,}000] \supset [2, e^{14}]$, a **106-prime certified ladder** (`IsCramerLadder`) terminating at $q_{105} = 1{,}220{,}839$ verifies the interval computationally via kernel reflection. Notice that Carneiro–Milinovich–Soundararajan [13] achieved the sharper asymptotic constant $21/25 = 0.84$ by Fourier optimization; Hann smoothing yields the fully explicit constants $C = 8/5$ above $e^{20}$ and $C = 2$ globally on $[2, \infty)$.
+*Proof outline.* For the interval $(x,x+C\sqrt{x}\log x]$ we take
+
+$$
+L=\frac{C\log x}{3\sqrt{x}},\quad x_1=xe^L,\quad x_2=x+C\sqrt{x}\log x,
+\quad Y_1=\frac{2x_1}{x_2-x_1},\quad Y_2=\frac{3\pi}{L}.
+$$
+
+Thus $D=5/9$. Both cutoffs have order $\sqrt{x}/\log x$ for fixed $C$, so $\log(Y_2/Y_1)$ stays bounded. Each band contributes $O(\sqrt{x}\log x)$. The shift to $x_1$ ensures $\psi(x)\le\psi_L(x_1)$, while $\psi_L(x_2)\le\psi(x_2)$.
+
+For $x \ge e^{20}$ (so $\sqrt{x} \ge 20{,}589$ and $x \ge 750{,}000$) and for $x \ge e^{14}$ at constant $C = 2$ (so $\sqrt{x} \ge 1{,}046$ and $x \ge 750{,}000$), PaperLib's comparison $\psi(t) - \theta(t) \le 2.2\sqrt{t}$ and the explicit margin check `hannMarginOk` show that the three-band error plus left-line bound stays strictly smaller than the main term $(x_2 - x_1)\mathrm{Re}\Phi_L(1)$. On the compact region $[2, 1{,}220{,}000] \supset [2, e^{14}]$, a **106-prime certified ladder** (`IsCramerLadder`) terminating at $q_{105} = 1{,}220{,}839$ verifies the interval computationally via kernel reflection. Notice that Carneiro–Milinovich–Soundararajan [13] achieved the sharper asymptotic constant $21/25 = 0.84$ by Fourier optimization; Hann smoothing yields the fully explicit constants $C = 8/5$ above $e^{20}$ and $C = 2$ globally on $[2, \infty)$.
 
 ### 4.2 Schoenfeld Benchmark, Cubes, $\alpha$-Powers, and Short-Interval Asymptotics
 
@@ -196,6 +237,8 @@ Built on `leanprover/lean4:v4.36.0` with `autoImplicit = false`, `relaxedAutoImp
 | Lemma 5.1 & Theorem 5.2 (cond.) | `fejer_integral_bound`, `exists_unit_strip_zero_sum_le`, `exists_hann_diff_l2_bound_of_rh` | `propext`, `Classical.choice`, `Quot.sound` |
 | Theorem 5.3 & Theorem 5.4 (cond.) | `exists_primeFree_measure_bound_of_rh`, `exists_almost_all_shortInterval_prime_of_rh`, `exists_sum_primeGap_sq_le_of_rh`, `exists_sum_primeGap_sq_div_prime_le_of_rh` | `propext`, `Classical.choice`, `Quot.sound` |
 | Unconditional suite (Section 6) | `MathPapers.CramerPrimeGaps.Unconditional.*` (all 19 theorems) | `propext`, `Classical.choice`, `Quot.sound`, `PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝` |
+
+PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
 
 ### AI-Assistance Disclosure
 

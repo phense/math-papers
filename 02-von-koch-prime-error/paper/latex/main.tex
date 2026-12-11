@@ -46,6 +46,7 @@
 \author{Peter Hense}
 \date{2026-12-11}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 
 \maketitle
@@ -124,11 +125,10 @@ Schoenfeld/von Koch picture across all three counting functions:
   asymptotic $O$-bounds~\eqref{eq:von-koch} under $\mathrm{RH}$ (via Quasi-RH contour
   estimates) with unspecified leading constants, no $\psi$/$\pi$ equivalences, and no sharp
   $\frac{1}{8\pi}$ constant.
-  \item \texttt{PaperLib.\allowbreak NumberTheory.\allowbreak Prime\allowbreak Counting.\allowbreak Modified\allowbreak Mertens.\allowbreak Schoenfeld\allowbreak Theta} proves
-  Schoenfeld's asymptotic inequality $|\theta(x) - x| < \sqrt{x}(\log x)^2/(8\pi)$ for large $x$
-  and two equivalences with \texttt{Riemann\allowbreak Hypothesis} formulated purely for $\theta(x)$, without
-  extending the $\frac{1}{8\pi}$ constant to $\psi(x)$ or $\pi(x) - \Li(x)/\li(x)$ and without
-  isolating an explicit secondary saving.
+  \item PaperLib's \texttt{Schoenfeld\allowbreak Theta} module
+  proves two RH equivalences and Schoenfeld's bound
+  $|\theta(x)-x|<\sqrt{x}(\log x)^2/(8\pi)$ for sufficiently large $x$.
+  Here we also obtain a secondary saving and treat $\psi$ and both prime-counting errors.
 \end{itemize}
 The present work closes all of these gaps in Lean~4 (\texttt{VonKoch\allowbreak PrimeError.\allowbreak Core} and
 \texttt{VonKoch\allowbreak PrimeError.\allowbreak Unconditional}):
@@ -497,7 +497,7 @@ Assume \texttt{RiemannHypothesis}. Then:
 \end{theorem}
 
 \begin{proof}
-We prove both assertions simultaneously by bounding
+For both assertions it suffices to show
 $|\pi(\lfloor x \rfloor) - \Li(x)| + E < \sqrt{x}\log x / (8\pi)$ for any fixed $E \ge 0$ (taking
 $E = 0$ for~(1) and $E = |\li(2)|$ for~(2), using~\eqref{eq:pv-offset} and the triangle
 inequality). Set $X_c := e^{400}$, define $f(t) := (\theta(t) - t)/(t(\log t)^2)$, and let
@@ -638,14 +638,11 @@ the megatheorem axiom completely.
 
 \section{Lean~4 Formalization Architecture and Axiom Audit}
 
-The formalization targets Lean toolchain \texttt{leanprover/\allowbreak lean4:v4.36.0} with strict
-compiler flags \texttt{autoImplicit = false}, \texttt{relaxedAutoImplicit = false},
-\texttt{warn.sorry = true}, and \texttt{warningAsError = true}. Executing \texttt{lake build} in
-\texttt{02-\allowbreak von-\allowbreak koch-\allowbreak prime-\allowbreak error/\allowbreak lean} succeeds with zero \texttt{sorry} and zero
-warnings across all 9,242 Lake build jobs. Running \texttt{\#print axioms} over every public
-declaration (21 theorems in \texttt{VonKoch\allowbreak PrimeError.\allowbreak Core} and 14 theorems in
-\texttt{VonKoch\allowbreak PrimeError.\allowbreak Unconditional}) yields the exact axiom boundaries summarized in
-Table~\ref{tab:lean-audit}.
+We used Lean~4.36.0 with \texttt{autoImplicit} and \texttt{relaxedAutoImplicit} disabled
+and both \texttt{warn.sorry} and \texttt{warningAsError} enabled.
+All 9,242 jobs in the Lake build completed without warnings or proof placeholders.
+Table~\ref{tab:lean-audit} reports the results of \texttt{\#print axioms} for the 21 public
+theorems in the core and the 14 in \texttt{Unconditional}.
 
 \begin{table}[ht]
 \centering
@@ -667,6 +664,8 @@ Unconditional suite (Section~7) & \texttt{MathPapers.\allowbreak VonKochPrimeErr
 \bottomrule
 \end{tabular}
 \end{table}
+
+PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
 
 \paragraph{Artifact layout.}
 The standard-axiom core resides in

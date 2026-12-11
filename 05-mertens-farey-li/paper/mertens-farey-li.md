@@ -72,13 +72,30 @@ $$
 
 and there exists $C_\varepsilon > 0$ such that $\lvert Q(x) - \frac{6}{\pi^2}x \rvert \le C_\varepsilon x^{2/5 + \varepsilon}$ for all $x \ge 1$.
 
-*Proof sketch.* Splitting the divisor sum at $y = x^{2/5}$, the lower range $d \le y$ gives $\frac{6}{\pi^2}x + O(x/y + y)$, while the upper range $y < d \le \sqrt{x}$ groups level sets $m = \lfloor x/d^2 \rfloor \le \lfloor x/y^2 \rfloor$:
+*Proof sketch.* Take $\eta=\min(\varepsilon,1/4)$ and $Y=\lfloor x^{2/5}\rfloor$. Under RH, $|M(t)|\le C_\eta t^{1/2+\eta}$ for $t\ge1$. Partial summation gives
 
 $$
-\sum_{y < d \le \sqrt{x}} \mu(d)\left\lfloor \frac{x}{d^2} \right\rfloor = \sum_{1 \le m \le \lfloor x/y^2 \rfloor} \left( M\!\left(\sqrt{\frac{x}{m}}\right) - M(y) \right).
+\sum_{d>Y}\frac{\mu(d)}{d^2}
+=-\frac{M(Y)}{Y^2}+2\int_Y^\infty\frac{M(t)}{t^3}dt
+=O_\eta(Y^{-3/2+\eta}).
 $$
 
-Applying Littlewood's bound $\lvert M(u) \rvert \ll_\eta u^{1/2 + \eta}$ sums to $O(x^{1/4 + \eta/2}(x^{1/5})^{3/4 - \eta/2}) \le O(x^{2/5 + \varepsilon})$ for sufficiently small $\eta > 0$. $\square$
+For $d\le Y$, replacing each floor by its argument costs at most $Y$ in total. Using $\sum_{d\ge1}\mu(d)/d^2=6/\pi^2$ and the tail estimate gives
+
+$$
+\sum_{d\le Y}\mu(d)\lfloor x/d^2\rfloor
+=\frac{6x}{\pi^2}+O_\eta(Y+xY^{-3/2+\eta})
+=\frac{6x}{\pi^2}+O_\eta(x^{2/5+2\eta/5}).
+$$
+
+For $d>Y$, count pairs with $md^2\le x$ in the opposite order. Put $K=\lfloor x/(Y+1)^2\rfloor\le x^{1/5}$. Then
+
+$$
+\sum_{Y<d\le\sqrt{x}}\mu(d)\lfloor x/d^2\rfloor
+=\sum_{1\le m\le K}\left(M(\sqrt{x/m})-M(Y)\right).
+$$
+
+Since $\sqrt{x/m}\ge Y+1$, both Mertens terms are bounded in absolute value by $C_\eta(x/m)^{1/4+\eta/2}$. Summing gives $O_\eta(x^{1/4+\eta/2}K^{3/4-\eta/2})=O_\eta(x^{2/5+2\eta/5})$. The claim follows from $2\eta/5\le\varepsilon$. $\square$
 
 ---
 
@@ -195,6 +212,8 @@ An exhaustive `#print axioms` audit over all `96` public declarations across the
 | `Unconditional` | 111 | 14 | `[propext, Classical.choice, Quot.sound, PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx†]` |
 | `MertensFareyLi` | 4 | 0 | Root re-export module |
 | **Total** | **5,397** | **96** | Zero `sorryAx`, zero `native_decide` |
+
+PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
 
 ---
 

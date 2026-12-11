@@ -269,6 +269,8 @@ Built on `leanprover/lean4:v4.36.0` with `autoImplicit = false`, `relaxedAutoImp
 | Theorem 6.1 (6 equivs.) | `riemannHypothesis_iff_forall_abs_psi_sub_lt_rpow`, `riemannHypothesis_iff_exists_abs_psi_sub_lt_sqrt_mul_log_sq_div_eight_pi`, `riemannHypothesis_iff_forall_abs_primeCounting_sub_logIntegral_le_rpow`, `riemannHypothesis_iff_exists_abs_primeCounting_sub_logIntegral_lt_sqrt_mul_log_div_eight_pi`, `riemannHypothesis_iff_forall_abs_primeCounting_sub_pvLogIntegral_le_rpow`, `riemannHypothesis_iff_exists_abs_primeCounting_sub_pvLogIntegral_lt_sqrt_mul_log_div_eight_pi` | `propext`, `Classical.choice`, `Quot.sound` |
 | Unconditional suite | `MathPapers.VonKochPrimeError.Unconditional.*` (14 theorems covering $\psi$, $\theta$, $\pi - \mathrm{Li}$, $\pi - \mathrm{li}$) | `propext`, `Classical.choice`, `Quot.sound`, `PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝` |
 
+PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
+
 ### AI-Assistance Disclosure
 
 The Lean 4 formalization, proof engineering, and manuscript drafting were carried out with assistance from AI coding agents under the human author's direction, review, and responsibility. In accordance with arXiv and formal-mathematics community standards, AI systems are not listed as co-authors; mathematical correctness rests on independent machine verification by the Lean 4 kernel (`v4.36.0`) with zero `sorry` and explicit `#print axioms` audits.

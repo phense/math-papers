@@ -44,6 +44,7 @@
 \author{Peter Hense}
 \date{2026-12-10}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 
 \maketitle
@@ -150,7 +151,7 @@ finite polynomial strip growth.
 \end{definition}
 
 \begin{definition}[Lindel{\"o}f hypothesis and Hardy's $Z$-function]
-For $\sigma \in \R$, \texttt{LindelofHypothesisOn $\sigma$} asserts that
+In Lean, \texttt{Lindelof\allowbreak Hypothesis\allowbreak On $\sigma$} means that
 $\zeta(\sigma + it) = O(t^\varepsilon)$ as $t \to +\infty$ for every $\varepsilon > 0$.
 The classical \emph{Lindel{\"o}f hypothesis} (denoted \texttt{LindelofHypothesis} in Lean) is the critical-line
 case $\zeta(\frac{1}{2} + it) = O(t^\varepsilon)$ as $t \to +\infty$ for every $\varepsilon > 0$.
@@ -160,7 +161,7 @@ satisfying $|Z(t)| = |\zeta(\frac{1}{2} + it)|$ for all $t \in \R$.
 
 We use two foundational analytic packages from PaperLib:
 \begin{enumerate}
-  \item Phragm{\'e}n--Lindel{\"o}f vertical-strip interpolation
+  \item Phragm{\'e}n--Lindel{\"o}f interpolation on vertical strips
   (\texttt{Lindelof.\allowbreak exists\_\allowbreak uniform\_\allowbreak strip\_\allowbreak bound\_\allowbreak of\_\allowbreak boundary\_\allowbreak orders}): if $f$ is
   holomorphic on $\{z \in \C : \sigma_1 < \RePart(z) < \sigma_2,\ |{\ImPart(z)}| > T_p\}$,
   continuous on its closure, satisfies sub-exponential growth
@@ -171,7 +172,7 @@ We use two foundational analytic packages from PaperLib:
     \frac{(\sigma_2 - \sigma)k_1 + (\sigma - \sigma_1)k_2}{\sigma_2 - \sigma_1}
   \]
   uniformly in $\sigma \in [\sigma_1, \sigma_2]$.
-  \item Strip polynomial growth of $\zeta(s)$
+  \item Polynomial growth of $\zeta(s)$ on strips
   (\texttt{RiemannZeta.\allowbreak exists\_\allowbreak norm\_\allowbreak riemannZeta\_\allowbreak le\_\allowbreak on\_\allowbreak strip}) and Stirling vertical-strip
   bounds for $\Gamma(s)$ (\texttt{RiemannZeta.\allowbreak exists\_\allowbreak stirling\_\allowbreak bounds\_\allowbreak on\_\allowbreak strip}), together
   with the half-plane bounds $|\zeta(\sigma + it)| \le 1 + \frac{1}{\sigma - 1}$ ($\sigma > 1$)
@@ -406,7 +407,7 @@ $\mu_{1/\zeta}(\sigma) \le \varepsilon$ for every $\varepsilon > 0$, hence $\mu_
 Finally, we record four standard analytic consequences packaged under the same interface.
 
 \begin{proposition}[Hardy $Z$, moments, and logarithmic derivative]\label{prop:moments}
-Assume \texttt{RiemannHypothesis}. Then the following estimates hold:
+Under RH we obtain the following estimates.
 \begin{enumerate}
   \item $Z(t) = O_\varepsilon(t^\varepsilon)$ as $t \to +\infty$ for every $\varepsilon > 0$;
   \item for every $k \in \N$ and $\varepsilon > 0$,
@@ -433,18 +434,12 @@ theorem in \texttt{leanprover-community/\allowbreak riemann-hypothesis} (\texttt
 \texttt{src/Main.lean}) has Mathlib's exact type \texttt{\_root\_.\allowbreak RiemannHypothesis} and uses
 only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 
-In the PaperLib corpus against which our Lean~4 package builds, this verified result is
-registered as the canonical megatheorem pillar
-\texttt{PaperLib.\allowbreak RiemannZeta.\allowbreak re\_\allowbreak eq\_\allowbreak half\_\allowbreak of\_\allowbreak eq\_\allowbreak zero : \_root\_.\allowbreak RiemannHypothesis}
-(in \texttt{PaperLib.\allowbreak NumberTheory.\allowbreak LSeries.\allowbreak RiemannHypothesis}), intentionally separated from
-the conditional development. Consequently, in \texttt{LindelofHypothesis.\allowbreak Unconditional},
-passing \texttt{PaperLib.\allowbreak RiemannZeta.\allowbreak re\_\allowbreak eq\_\allowbreak half\_\allowbreak of\_\allowbreak eq\_\allowbreak zero} to
-Corollary~\ref{cor:mu-rh}, Theorem~\ref{thm:derivs}, Theorem~\ref{thm:inv-mu}, and
-Proposition~\ref{prop:moments} upgrades all of those conditional statements to unconditional
-Lean~4 theorems, while preserving full modularity: should an upgraded toolchain link directly
-against \texttt{riemann-hypothesis}'s \texttt{src/Main.lean}, replacing that single argument
-discharges the megatheorem axiom completely without modifying any proof in
-\texttt{LindelofHypothesis.\allowbreak Core}.
+PaperLib registers RH as
+\texttt{PaperLib.\allowbreak RiemannZeta.\allowbreak re\_\allowbreak eq\_\allowbreak half\_\allowbreak of\_\allowbreak eq\_\allowbreak zero}.
+The module \texttt{Lindelof\allowbreak Hypothesis.\allowbreak Unconditional} supplies this term to
+Corollary~\ref{cor:mu-rh}, Theorems~\ref{thm:derivs} and~\ref{thm:inv-mu}, and
+Proposition~\ref{prop:moments}. A direct proof of RH could replace that argument
+without changing any proof in the core.
 
 \section{Lean~4 Formalization Architecture and Axiom Audit}
 
@@ -474,6 +469,8 @@ Unconditional suite & \texttt{MathPapers.\allowbreak LindelofHypothesis.\allowbr
 \bottomrule
 \end{tabular}
 \end{table}
+
+PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
 
 \paragraph{Artifact layout.}
 The conditional and equivalence development resides in

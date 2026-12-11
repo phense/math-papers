@@ -149,8 +149,8 @@ Rather than checking millions of integers dynamically or appealing to `native_de
 These blocks power four certified regimes (all unconditional except Regime 2's RH margin check):
 
 1. **Regime 0 ($q = 13$, `robinQuotient_lt_exp_gamma_of_regime0`):** An exhaustive pure-`Nat` certificate bounds $v_p(N)$ for $p \in \lbrace 2, 3, 5, 7, 11, 13 \rbrace$ and checks $\log I(N) < \gamma + \log\log\log N$.
-2. **Regime 1 ($17 \le q \le 100{,}000$, `robinQuotient_lt_exp_gamma_of_regime1`):** Precomputing primes up to $460$ (`verifyBlock460`) followed by ten chunks of size $10{,}000$ up to $100{,}000$ (`checkReg1Chunk`, without RH) verifies $\log I(N) - \log\log(\psi(q) + \delta_{\max}) < \gamma$ directly via CA critical-parameter bounds.
-3. **Regime 2 ($100{,}000 \le q \le 200{,}000{,}000$, `robinQuotient_lt_exp_gamma_of_regime2`):** A table of $440$ checkpoints at step $50$ up to $22{,}000$ is built once via `runRange table50Step 22000 15`, supplying exact $\theta(p)$ and $\sum p^{-2}$ values for the $(Y_2, Y_3)$ cutoffs; a dyadic grid then checks the RH margin inequality across $[100{,}000, 200{,}000{,}000]$ in one `decide +kernel` call (`checkReg2Cert`).
+2. **Regime 1 ($17 \le q \le 100{,}000$, `robinQuotient_lt_exp_gamma_of_regime1`):** Ten chunks cover $17$ through $100000$. For primes up to $460$, the certificate bounds the exponents block by block. It adds the contributions of larger primes as it scans the range. An upper bound for $\log I(N)$ and a lower bound for $\log N$ certify $\log I(N)<\gamma+\log\log\log N$ without RH.
+3. **Regime 2 ($100{,}000 \le q \le 200{,}000{,}000$, `robinQuotient_lt_exp_gamma_of_regime2`):** At each multiple $t$ of $50$ from $50$ to $22000$, the table stores lower and upper bounds for $\theta(t)$ and an upper bound for $\sum_{p\le t}p^{-2}$, all scaled by $10^{12}$. Starting at $A=100000$, the certificate checks the margin on each interval $[A,B]$ and advances to $B$. It takes $B=\lfloor 1.02A\rfloor$ for $A<500000$ and $B=\min(200000000,\lfloor 1.06A\rfloor)$ thereafter. `checkReg2Cert` verifies all intervals in one kernel computation. The proof that these checks imply the Robin bound uses RH.
 4. **Small-$n$ Lagarias ($2 \le n \le 5040$, `sigma_lt_lagarias_of_Icc_2_5040`):** `CertLagarias` splits $[2, 5040]$ into five `runRange` chunks, accumulating $10^{12}$-scaled lower bounds on $H_n$ and verifying $\sigma(n) < H_n + e^{H_n}\log H_n$ for every $n \in [2, 5040]$.
 
 ---
@@ -219,6 +219,8 @@ The Lean package in `04-robin-lagarias-divisor-bounds/lean` targets toolchain `l
 | `RobinTheorem` (Sec. 5, Thm. 5.1; 9 thms) | `robinQuotient_lt_exp_gamma_of_regime3`, `robinQuotient_lt_exp_gamma_of_ca_of_rh`, `robinQuotient_lt_exp_gamma_of_rh`, `robin_inequality_of_rh`, `ramanujanT_pos_of_rh`, `robinQuotient_iff_riemannHypothesis`, `robin_iff_riemannHypothesis`, `ramanujanT_iff_riemannHypothesis`, `robin_sharp_at_5040` | `propext`, `Classical.choice`, `Quot.sound` |
 | `LagariasTheorem` (Sec. 6, Thm. 6.1; 9 thms) | `exp_gamma_mul_log_log_lt_lagarias_rhs`, `lagarias_eq_at_one`, `lagarias_strict_of_rh`, `lagarias_inequality_of_rh`, `lagarias_rhs_le_exp_gamma_mul_one_add`, `exists_lagarias_counterexample_of_not_rh`, `lagarias_iff_riemannHypothesis`, `lagarias_strict_iff_riemannHypothesis`, `robin_iff_lagarias` | `propext`, `Classical.choice`, `Quot.sound` |
 | `Unconditional` (Sec. 7; 8 thms) | `MathPapers.RobinLagariasDivisorBounds.Unconditional.*` (all 8 unconditional theorems) | `propext`, `Classical.choice`, `Quot.sound`, `PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝` |
+
+PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
 
 ### AI-Assistance Disclosure
 

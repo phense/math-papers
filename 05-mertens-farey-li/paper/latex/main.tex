@@ -124,11 +124,24 @@ formalized in \code{squarefreeCount\us error\us isBigO\us two\us fifths\us of\us
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-Splitting at $y = x^{2/5}$, the lower sum $\sum_{d \le y} \mu(d)\lfloor x/d^2 \rfloor$ gives $\frac{6}{\pi^2}x + O(x/y + y)$, while the upper sum over $y < d \le \sqrt{x}$ decomposes into level sets $m = \lfloor x/d^2 \rfloor \le \lfloor x/y^2 \rfloor$:
+Take $\eta=\min(\varepsilon,1/4)$ and $Y=\lfloor x^{2/5}\rfloor$. Under RH, $|M(t)|\le C_\eta t^{1/2+\eta}$ for $t\ge1$. Partial summation gives
 \[
-  \sum_{y < d \le \sqrt{x}} \mu(d) \left\lfloor \frac{x}{d^2} \right\rfloor = \sum_{1 \le m \le \lfloor x/y^2 \rfloor} \left( M\!\left(\sqrt{\frac{x}{m}}\right) - M(y) \right).
+\sum_{d>Y}\frac{\mu(d)}{d^2}
+=-\frac{M(Y)}{Y^2}+2\int_Y^\infty\frac{M(t)}{t^3}dt
+=O_\eta(Y^{-3/2+\eta}).
 \]
-Applying $|M(u)| \ll_\eta u^{1/2+\eta}$ bounds the inner sum by $\sum_{m \le x^{1/5}} (x/m)^{1/4+\eta/2}$, which is $O(x^{1/4+\eta/2} (x^{1/5})^{3/4-\eta/2}) \le O(x^{2/5+\varepsilon})$ for small $\eta$, matching $O(x/y + y) = O(x^{2/5})$.
+For $d\le Y$, replacing each floor by its argument costs at most $Y$ in total. Using $\sum_{d\ge1}\mu(d)/d^2=6/\pi^2$ and the tail estimate gives
+\[
+\sum_{d\le Y}\mu(d)\lfloor x/d^2\rfloor
+=\frac{6x}{\pi^2}+O_\eta(Y+xY^{-3/2+\eta})
+=\frac{6x}{\pi^2}+O_\eta(x^{2/5+2\eta/5}).
+\]
+For $d>Y$, count pairs with $md^2\le x$ in the opposite order. Put $K=\lfloor x/(Y+1)^2\rfloor\le x^{1/5}$. Then
+\[
+\sum_{Y<d\le\sqrt{x}}\mu(d)\lfloor x/d^2\rfloor
+=\sum_{1\le m\le K}\left(M(\sqrt{x/m})-M(Y)\right).
+\]
+Since $\sqrt{x/m}\ge Y+1$, both Mertens terms are bounded in absolute value by $C_\eta(x/m)^{1/4+\eta/2}$. Summing gives $O_\eta(x^{1/4+\eta/2}K^{3/4-\eta/2})=O_\eta(x^{2/5+2\eta/5})$. The claim follows from $2\eta/5\le\varepsilon$.
 \end{proof}
 
 \section{Farey Sequences and the Franel--Landau--Mikol\'as Equivalences}
@@ -254,6 +267,8 @@ Module & Lines & Public decls & Verified axiom dependencies \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
 
 \paragraph{AI-assistance disclosure.}
 The Lean~4 formalization, proof engineering, and manuscript drafting were carried out with assistance from AI coding agents under the human author's direction, review, and responsibility. In accordance with arXiv and formal-mathematics community standards, AI systems are not listed as co-authors; mathematical correctness rests on independent machine verification by the Lean~4 kernel (\code{v4.36.0}) with zero \code{sorry} and exhaustive \code{\#print axioms} audits.

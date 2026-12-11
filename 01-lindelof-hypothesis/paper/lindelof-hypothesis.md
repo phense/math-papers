@@ -170,6 +170,8 @@ Built on `leanprover/lean4:v4.36.0` with `autoImplicit = false`, `relaxedAutoImp
 | Proposition 4.5 (cond.) | `MathPapers.LindelofHypothesis.hardyZ_isBigO_of_rh`, `integral_even_moment_isBigO_of_rh`, `integral_hardyZ_pow_isBigO_of_rh`, `exists_norm_logDeriv_riemannZeta_le_log_rpow_of_rh` | `propext`, `Classical.choice`, `Quot.sound` |
 | Unconditional suite | `MathPapers.LindelofHypothesis.Unconditional.*` (14 theorems) | `propext`, `Classical.choice`, `Quot.sound`, `PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝` |
 
+PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
+
 ### AI-Assistance Disclosure
 
 The Lean 4 formalization, proof engineering, and manuscript drafting were carried out with assistance from AI coding agents under the human author's direction, review, and responsibility. In accordance with arXiv and formal-mathematics community standards, AI systems are not listed as co-authors; mathematical correctness rests on independent machine verification by the Lean 4 kernel (`v4.36.0`) with zero `sorry` and explicit `#print axioms` audits.

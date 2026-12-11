@@ -41,6 +41,7 @@
 \author{Peter Hense}
 \date{2026-12-11}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 
 \maketitle
@@ -124,11 +125,12 @@ We make frequent use of a uniform upper bound on $\psi(x) - \theta(x)$ verified 
 \[
   0 \le \psi(x) - \theta(x) \le 150\sqrt{x} \qquad \text{for all } x \ge 1.
 \]
-For $x \ge 750\,000$ this follows from PaperLib's sharp $2.2\sqrt{x}$ bound, while on
-$[1, 750\,000]$ we combine Mathlib's $\psi(x)-\theta(x) \le \sqrt{x}(\log x)^2$ with
-$\log x \le 150^{1/2}$ (since $e^{12} < 2\cdot 10^5$ and $\log 750\,000$ is dominated below
-$12.2^2 < 150$). Moreover, $t \mapsto \psi(t) - \theta(t)$ is nondecreasing on $\mathbb{R}$
-because $\psi(t) - \theta(t) = \sum_{2 \le n \le \lfloor t \rfloor,\, n \text{ composite}} \Lambda(n)$.
+For $x \ge 750000$, PaperLib gives the stronger bound $2.2\sqrt{x}$. For $1 \le x < 750000 < 2^{20}$, Mathlib gives
+\[
+\psi(x)-\theta(x) \le \sqrt{x}\frac{(\log x)^2}{2\log 2}
+\le 200(\log 2)\sqrt{x} < 150\sqrt{x}.
+\]
+The difference $\psi(t)-\theta(t)$ is nondecreasing because it sums the nonnegative weights $\Lambda(n)$ over composite integers $n\le t$.
 
 \section{The Hann Difference Explicit Formula}
 
@@ -137,9 +139,10 @@ supported on $[0, L]$, with unit integral $\int_0^L w_L(u)\,du = 1$ and holomorp
 transform
 \[
   \Phi_L(s) := \int_0^L e^{-s u} w_L(u)\,du
-  = \frac{1 - e^{-sL}}{sL}\cdot\frac{\pi^2}{\pi^2 + s^2 L^2}
-  \qquad (s \in \mathbb{C} \setminus \{0, \pm i\pi/L\}).
+  = \frac{1 - e^{-sL}}{sL}\cdot\frac{4\pi^2}{4\pi^2 + s^2 L^2}.
 \]
+At $s=0$ and $s=\pm 2\pi i/L$ the quotient is interpreted by continuity.
+
 In \texttt{HannDiff.lean}, we define the smoothed Chebyshev function
 \[
   \psi_L(x) := \int_0^L \psi(x e^{-u}) w_L(u)\,du \qquad (x > 0).
@@ -150,55 +153,57 @@ one-sided monotonicity sandwich
   \psi_L(x) \le \psi(x) \le \psi_L(x e^L) \qquad (x > 0,\; L > 0).
 \end{equation}
 
-Subtracting the contour-shifted explicit formulas at $x_2 \ge x_1 \ge 1$ isolates the main term
-and differences the zero sum inside a single sum over nontrivial zeros $\rho$:
 \begin{theorem}[Hann difference explicit formula]\label{thm:hann-diff}
-Let $0 < L \le 1$ and $1 \le x_1 \le x_2$. Assume bounded logarithmic derivative growth of
-$\zeta'/\zeta$ along horizontal contours $T_k \to \infty$ avoiding zeros. Then
+Let $0<L\le 1$ and $1\le x_1\le x_2$. With zeros counted with multiplicity, put
 \[
-  \Bigl|\bigl(\psi_L(x_2) - \psi_L(x_1)\bigr) - (x_2 - x_1)\RePart\Phi_L(1)\Bigr|
-  \le \limsup_{k \to \infty} S_{\mathrm{zero}}(L, x_1, x_2, T_k) + E_{\mathrm{left}}(L, x_2) + 272,
+S_L(T)=\sum_{0<\gamma\le T}\frac{|x_2^\rho-x_1^\rho|}{|\rho|}|\Phi_L(\rho)|,
+\qquad \gamma=\mathrm{Im}(\rho).
 \]
-where the explicit zero-difference sum over $0 < |\ImPart\rho| < T$ (counted with multiplicity) is
+If $S_L(T)\le B$ for every $T\ge 1$, then
 \[
-  S_{\mathrm{zero}}(L, x_1, x_2, T)
-  := \sum_{0 < |\ImPart\rho| < T} \frac{\lvert x_2^\rho - x_1^\rho\rvert}{|\rho|} |\Phi_L(\rho)|,
+|\psi_L(x_2)-\psi_L(x_1)-(x_2-x_1)\RePart\Phi_L(1)|
+\le E_L(x_1)+E_L(x_2)+2B,
 \]
-and $E_{\mathrm{left}}(L, x_2)$ bounds the $-\frac{1}{2}$ vertical-line shift plus residual origin terms.
+where the bound on the left vertical line is
+\[
+E_L(t)=t^{-1/2}\left[40+(\log(4\pi/L+2)+28)(\log(4\pi/L)+1)\right].
+\]
 \end{theorem}
 
-For any $1 \le x_1 \le x_2$ and critical-line zero $\rho = \frac{1}{2} + i\gamma$, we exploit two
-complementary estimates for $|x_2^\rho - x_1^\rho|/|\rho|$:
-\begin{enumerate}
-  \item \emph{Chord bound} (for $|\gamma| \le Y_1$): $|x_2^\rho - x_1^\rho| = |\int_{x_1}^{x_2} \rho t^{\rho-1}\,dt|
-  \le |\rho| (x_2 - x_1)/\sqrt{x_1}$, cancelling $|\rho|$ completely!
-  \item \emph{Triangle bound} (for $|\gamma| > Y_1$): $|x_2^\rho - x_1^\rho|/|\rho| \le 2\sqrt{x_2}/|\gamma|$.
-\end{enumerate}
-Meanwhile, on the critical line $\RePart\rho = \frac{1}{2}$ with $L \le 1$, the Hann transform
-satisfies both $|\Phi_L(\rho)| \le 4$ everywhere and the $O(L^{-2}|\gamma|^{-3})$ decay bound
-that turns into $|\Phi_L(\rho)| \lesssim L^{-2}|\gamma|^{-3}$ once $|\gamma| \ge 2/L$.
+Subtracting the two contour formulas cancels the residue at the origin. The two vertical integrals contribute at most $E_L(x_1)+E_L(x_2)$, and conjugate zeros account for the factor $2$.
 
-Choosing cutoffs $10 \le Y_1 \le Y_2$ yields a \emph{three-band Abel summation decomposition}
-of $S_{\mathrm{zero}}(L, x_1, x_2, T)$ under \texttt{RiemannHypothesis}
-(\texttt{zetaZeroDiffSum\_\allowbreak le\_\allowbreak three\_\allowbreak bands\_\allowbreak of\_\allowbreak rh}):
+Under RH, integration along the real interval and the triangle inequality give
+\[
+\frac{|x_2^\rho-x_1^\rho|}{|\rho|}\le
+\min\left(\frac{x_2-x_1}{\sqrt{x_1}},\frac{2\sqrt{x_2}}{|\gamma|}\right).
+\]
+The unit mass of the kernel gives $|\Phi_L(\rho)|\le 1$. Choose $10\le Y_1\le Y_2$ with $Y_2>2\pi/L$. For $\gamma>Y_2$, the closed form gives
+\[
+|\Phi_L(\rho)|\le \frac{8\pi^2}{L^3 D\gamma^3},
+\qquad D=1-\left(\frac{2\pi}{L Y_2}\right)^2>0.
+\]
+These estimates bound the three parts of $S_L(T)$ uniformly in $T$ (\texttt{zetaZeroDiffSum\_\allowbreak le\_\allowbreak three\_\allowbreak bands\_\allowbreak of\_\allowbreak rh}).
+
 \begin{itemize}
-  \item \textbf{Band~1 ($|\gamma| \le Y_1$):} Using the chord bound and $N(Y_1) \le \frac{Y_1}{2\pi}\log\frac{Y_1}{2\pi e} + O(\log Y_1)$ gives $(x_2 - x_1) x_1^{-1/2} \cdot O(Y_1 \log Y_1)$.
-  \item \textbf{Band~2 ($Y_1 < |\gamma| \le Y_2$):} Using the triangle bound together with Abel summation on $\sum |\gamma|^{-1}$ (\texttt{zetaZeroPowSumDiff\_\allowbreak one\_\allowbreak le}) gives $\sqrt{x_2}\cdot O\bigl((\log Y_2)^2 - (\log Y_1)^2 + \log Y_2\bigr)$.
-  \item \textbf{Band~3 ($Y_2 < |\gamma| < T$):} Combining the triangle bound with Hann's $|\gamma|^{-3}$ decay and Abel summation on $\sum |\gamma|^{-4}$ (\texttt{zetaZeroPowSumDiff\_\allowbreak four\_\allowbreak tail\_\allowbreak le}) absorbs the tail into $\sqrt{x_2}/(L^2 Y_2^3)\cdot O(\log Y_2)$.
+  \item \textbf{Band~1 ($0<\gamma \le Y_1$):} Using the chord bound and $N(Y_1) \le \frac{Y_1}{2\pi}\log\frac{Y_1}{2\pi e} + O(\log Y_1)$ gives $(x_2 - x_1) x_1^{-1/2} \cdot O(Y_1 \log Y_1)$.
+  \item \textbf{Band~2 ($Y_1 < \gamma \le Y_2$):} Using the triangle bound together with Abel summation on $\sum |\gamma|^{-1}$ (\texttt{zetaZeroPowSumDiff\_\allowbreak one\_\allowbreak le}) gives $\sqrt{x_2}\cdot O\bigl((\log Y_2)^2 - (\log Y_1)^2 + \log Y_2\bigr)$.
+  \item \textbf{Band~3 ($Y_2 < \gamma \le T$):} Combining the triangle bound with Hann's $|\gamma|^{-3}$ decay and Abel summation on $\sum |\gamma|^{-4}$ (\texttt{zetaZeroPowSumDiff\_\allowbreak four\_\allowbreak tail\_\allowbreak le}) absorbs the tail into $\sqrt{x_2}/(L^3 D Y_2^3)\cdot O(\log Y_2)$.
 \end{itemize}
-Balancing $(x_2 - x_1)x_1^{-1/2} Y_1 \approx \sqrt{x_2} \log Y_1$ forces $Y_1 \approx \sqrt{x}/(x_2 - x_1)$,
-and choosing $Y_2$ near $1/L$ reduces the $O(\sqrt{x_2}(\log x)^2)$ loss to $O(\sqrt{x_2}\log x)$.
 
 \section{Explicit Cram{\'e}r Prime Gaps and Short-Interval Asymptotics}
 
 \subsection{Explicit Cram{\'e}r Intervals with $C = 2$ and $C = 8/5$}
 
-Instantiating Theorem~\ref{thm:hann-diff} via the sandwich~\eqref{eq:hann-sandwich} with
-$x_1 = x$, $x_2 = x + C\sqrt{x}\log x$, $L$ proportional to $(\log x)/\sqrt{x}$,
-$Y_1 \approx \sqrt{x}/(C\sqrt{x}\log x)$ scaled into the Hann transition regime, and
-$Y_2 \approx 4/L$ yields our parameterized prime-existence engine
+For the interval $(x,x+C\sqrt{x}\log x]$ we take
+\[
+L=\frac{C\log x}{3\sqrt{x}},\quad x_1=xe^L,\quad x_2=x+C\sqrt{x}\log x,
+\quad Y_1=\frac{2x_1}{x_2-x_1},\quad Y_2=\frac{3\pi}{L}.
+\]
+Thus $D=5/9$. Both cutoffs have order $\sqrt{x}/\log x$ for fixed $C$, so $\log(Y_2/Y_1)$ stays bounded. Each band contributes $O(\sqrt{x}\log x)$. The shift to $x_1$ ensures $\psi(x)\le\psi_L(x_1)$, while $\psi_L(x_2)\le\psi(x_2)$.
+
+The Lean proof combines these bounds in
 \texttt{exists\_\allowbreak prime\_\allowbreak Ioc\_\allowbreak add\_\allowbreak of\_\allowbreak rh\_\allowbreak hann\_\allowbreak params}.
-Specializing this engine establishes two explicit conditional bounds:
+Two choices of $C$ give the following bounds.
 
 \begin{theorem}[Explicit and asymptotic Cram{\'e}r prime gaps]\label{thm:cramer-explicit}
 Assume \texttt{RiemannHypothesis}.
@@ -227,7 +232,7 @@ $\theta(x_2) > \theta(x)$ and a prime lies in $(x, x_2]$.
 For part~(1), the Hann engine at $C = 2$ covers every $x \ge e^{14}$ (where $\sqrt{x} \ge 1\,046$
 and $x \ge 750\,000$). Because $e^{14} < 1\,220\,000$, the remaining compact range
 $[2, 1\,220\,000]$ is verified in Lean via a \emph{106-prime certified ladder}
-(\texttt{IsCramerLadder}): consecutive primes $q_0 = 3 < q_1 = 5 < \dots < q_{105} = 1\,220\,839$
+(\texttt{IsCramerLadder}): the selected primes $q_0 = 3 < q_1 = 5 < \dots < q_{105} = 1\,220\,839$
 each satisfy both $q_i \le x + 2\sqrt{x}\log x$ at the previous grid threshold and primality
 verified directly by kernel reflection (\texttt{decide}/\texttt{norm\_num}). Setting $x = p_n \ge 2$
 yields $p_{n+1} \le x + 2\sqrt{p_n}\log p_n$.
@@ -442,6 +447,8 @@ Unconditional suite (Section~6) & \texttt{MathPapers.\allowbreak CramerPrimeGaps
 \bottomrule
 \end{tabular}
 \end{table}
+
+PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
 
 \paragraph{Artifact layout.}
 Inside directory \texttt{03-\allowbreak cramer-\allowbreak prime-\allowbreak gaps/\allowbreak lean},
