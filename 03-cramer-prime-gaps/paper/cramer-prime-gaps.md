@@ -38,7 +38,9 @@ Let $\psi(x) = \sum_{n \le x} \Lambda(n)$ and $\theta(x) = \sum_{p \le x} \log p
 
 We make frequent use of a uniform upper bound on $\psi(x) - \theta(x)$ verified in `psi_sub_theta_le_const_sqrt`:
 
-$$0 \le \psi(x) - \theta(x) \le 150\sqrt{x} \qquad (x \ge 1).$$
+$$
+0 \le \psi(x) - \theta(x) \le 150\sqrt{x} \qquad (x \ge 1).
+$$
 
 For $x \ge 750{,}000$ this follows from PaperLib's sharp $2.2\sqrt{x}$ bound, while on $[1, 750{,}000]$ we combine Mathlib's $\psi(x)-\theta(x) \le \sqrt{x}(\log x)^2$ with $(\log x)^2 \le 150$. Moreover, $t \mapsto \psi(t) - \theta(t)$ is nondecreasing on $\mathbb{R}$ because $\psi(t) - \theta(t)$ sums $\Lambda(n)$ over non-prime $n \le \lfloor t \rfloor$.
 
@@ -46,25 +48,35 @@ For $x \ge 750{,}000$ this follows from PaperLib's sharp $2.2\sqrt{x}$ bound, wh
 
 ## 3. The Hann Difference Explicit Formula
 
-For $L > 0$, PaperLib defines the raised-cosine (Hann) kernel $w_L(u) = \frac{1}{L}(1 + \cos(\pi(2u/L - 1)))$ supported on $[0, L]$, with $\int_0^L w_L(u)\,du = 1$ and holomorphic Laplace transform
+For $L > 0$, PaperLib defines the raised-cosine (Hann) kernel $w_L(u) = \frac{1}{L}(1 + \cos(\pi(2u/L - 1)))$ supported on $[0, L]$, with $\int_0^L w_L(u) du = 1$ and holomorphic Laplace transform
 
-$$\Phi_L(s) := \int_0^L e^{-s u} w_L(u)\,du = \frac{1 - e^{-sL}}{sL}\cdot\frac{\pi^2}{\pi^2 + s^2 L^2}.$$
+$$
+\Phi_L(s) := \int_0^L e^{-s u} w_L(u) du = \frac{1 - e^{-sL}}{sL}\cdot\frac{\pi^2}{\pi^2 + s^2 L^2}.
+$$
 
 In `HannDiff.lean`, we define the smoothed Chebyshev function
 
-$$\psi_L(x) := \int_0^L \psi(x e^{-u}) w_L(u)\,du \qquad (x > 0),$$
+$$
+\psi_L(x) := \int_0^L \psi(x e^{-u}) w_L(u) du \qquad (x > 0),
+$$
 
 which satisfies the monotonicity sandwich
 
-$$\psi_L(x) \le \psi(x) \le \psi_L(x e^L) \qquad (x > 0,\; L > 0).$$
+$$
+\psi_L(x) \le \psi(x) \le \psi_L(x e^L) \qquad (x > 0, \quad L > 0).
+$$
 
 **Theorem 3.1 (Hann difference explicit formula).** *Let $0 < L \le 1$ and $1 \le x_1 \le x_2$. Under horizontal contour bounds for $\zeta'/\zeta$ at heights $T_k \to \infty$ avoiding zeros,*
 
-$$\Bigl|\bigl(\psi_L(x_2) - \psi_L(x_1)\bigr) - (x_2 - x_1)\operatorname{Re}\Phi_L(1)\Bigr| \le \limsup_{k \to \infty} S_{\mathrm{zero}}(L, x_1, x_2, T_k) + E_{\mathrm{left}}(L, x_2) + 272,$$
+$$
+\Bigl|\bigl(\psi_L(x_2) - \psi_L(x_1)\bigr) - (x_2 - x_1)\mathrm{Re}\Phi_L(1)\Bigr| \le \limsup_{k \to \infty} S_{\mathrm{zero}}(L, x_1, x_2, T_k) + E_{\mathrm{left}}(L, x_2) + 272,
+$$
 
 *where*
 
-$$S_{\mathrm{zero}}(L, x_1, x_2, T) := \sum_{0 < |\operatorname{Im}\rho| < T} \frac{|x_2^\rho - x_1^\rho|}{|\rho|} |\Phi_L(\rho)|$$
+$$
+S_{\mathrm{zero}}(L, x_1, x_2, T) := \sum_{0 < |\mathrm{Im}\rho| < T} \frac{|x_2^\rho - x_1^\rho|}{|\rho|} |\Phi_L(\rho)|
+$$
 
 *and $E_{\mathrm{left}}(L, x_2)$ collects the $-\frac{1}{2}$ vertical-line and origin bounds.*
 
@@ -82,18 +94,22 @@ For critical-line zeros $\rho = \frac{1}{2} + i\gamma$, we combine the **chord b
 
 **Theorem 4.1 (Explicit and asymptotic Cramér prime gaps).** *Assume `RiemannHypothesis`.*
 
-1. *For every real $x \ge 2$, there exists a prime $p \in (x,\, x + 2\sqrt{x}\log x]$. Consequently, for every $n \ge 0$,*
-   $$p_{n+1} - p_n \le 2\sqrt{p_n}\log p_n,$$
-   *and in particular $p_{n+1} - p_n = O(\sqrt{p_n}\log p_n)$ (instantiating PaperLib's `HasRHPrimeGapBound 2` and `CramerRHPrimeGapBound`).*
-2. *For every real $x \ge e^{20}$, there exists a prime $p \in (x,\, x + \frac{8}{5}\sqrt{x}\log x]$; hence $p_{n+1} - p_n \le \frac{8}{5}\sqrt{p_n}\log p_n$ whenever $p_n \ge e^{20}$.*
+1. *For every real $x \ge 2$, there exists a prime $p \in (x, x + 2\sqrt{x}\log x]$. Consequently, for every $n \ge 0$,*
 
-*Proof outline.* For $x \ge e^{20}$ (so $\sqrt{x} \ge 20{,}589$ and $x \ge 750{,}000$) and for $x \ge e^{14}$ at constant $C = 2$ (so $\sqrt{x} \ge 1{,}046$ and $x \ge 750{,}000$), PaperLib's comparison $\psi(t) - \theta(t) \le 2.2\sqrt{t}$ and the explicit margin check `hannMarginOk` show that the three-band error plus left-line bound stays strictly smaller than the main term $(x_2 - x_1)\operatorname{Re}\Phi_L(1)$. On the compact region $[2, 1{,}220{,}000] \supset [2, e^{14}]$, a **106-prime certified ladder** (`IsCramerLadder`) terminating at $q_{105} = 1{,}220{,}839$ verifies the interval computationally via kernel reflection. Notice that Carneiro–Milinovich–Soundararajan [13] achieved the sharper asymptotic constant $21/25 = 0.84$ by Fourier optimization; Hann smoothing yields the fully explicit constants $C = 8/5$ above $e^{20}$ and $C = 2$ globally on $[2, \infty)$.
+   $$
+   p_{n+1} - p_n \le 2\sqrt{p_n}\log p_n,
+   $$
+
+   *and in particular $p_{n+1} - p_n = O(\sqrt{p_n}\log p_n)$ (instantiating PaperLib's `HasRHPrimeGapBound 2` and `CramerRHPrimeGapBound`).*
+2. *For every real $x \ge e^{20}$, there exists a prime $p \in (x, x + \frac{8}{5}\sqrt{x}\log x]$; hence $p_{n+1} - p_n \le \frac{8}{5}\sqrt{p_n}\log p_n$ whenever $p_n \ge e^{20}$.*
+
+*Proof outline.* For $x \ge e^{20}$ (so $\sqrt{x} \ge 20{,}589$ and $x \ge 750{,}000$) and for $x \ge e^{14}$ at constant $C = 2$ (so $\sqrt{x} \ge 1{,}046$ and $x \ge 750{,}000$), PaperLib's comparison $\psi(t) - \theta(t) \le 2.2\sqrt{t}$ and the explicit margin check `hannMarginOk` show that the three-band error plus left-line bound stays strictly smaller than the main term $(x_2 - x_1)\mathrm{Re}\Phi_L(1)$. On the compact region $[2, 1{,}220{,}000] \supset [2, e^{14}]$, a **106-prime certified ladder** (`IsCramerLadder`) terminating at $q_{105} = 1{,}220{,}839$ verifies the interval computationally via kernel reflection. Notice that Carneiro–Milinovich–Soundararajan [13] achieved the sharper asymptotic constant $21/25 = 0.84$ by Fourier optimization; Hann smoothing yields the fully explicit constants $C = 8/5$ above $e^{20}$ and $C = 2$ globally on $[2, \infty)$.
 
 ### 4.2 Schoenfeld Benchmark, Cubes, $\alpha$-Powers, and Short-Interval Asymptotics
 
 **Theorem 4.2 (Schoenfeld benchmark, cubes, and $\alpha$-powers).** *Assume `RiemannHypothesis`.*
 
-1. *Schoenfeld benchmark (`exists_prime_Ioc_add_schoenfeld_of_rh`):* for every $x \ge e^{21}$, there exists a prime $p \in (x,\, x + \sqrt{x}(\log x)^2/(4\pi)]$. (A general unconditional direct-differencing criterion `exists_prime_Ioc_of_abs_theta_sub_le` is also formalized.)
+1. *Schoenfeld benchmark (`exists_prime_Ioc_add_schoenfeld_of_rh`):* for every $x \ge e^{21}$, there exists a prime $p \in (x, x + \sqrt{x}(\log x)^2/(4\pi)]$. (A general unconditional direct-differencing criterion `exists_prime_Ioc_of_abs_theta_sub_le` is also formalized.)
 2. *Primes between consecutive cubes (`exists_prime_between_cubes_of_rh`):* for every real $x \ge 1$, there exists a prime $p$ satisfying $x^3 < p < (x+1)^3$ (matching Ingham [6] and Dudek [12]).
 3. *Primes between consecutive $\alpha$-powers (`exists_prime_between_rpow_of_rh`):* for every real $\alpha > 2$, there exists $X_0 \ge 1$ such that $(x^\alpha, (x+1)^\alpha)$ contains a prime for every $x \ge X_0$.
 
@@ -101,7 +117,9 @@ For part (2), Theorem 4.1(1) covers $x \ge 75$ since $(x+1)^3 - x^3 > 3x^2 > 6 x
 
 **Theorem 4.3 (Short-interval asymptotics under RH).** *Assume `RiemannHypothesis`, and let $\varepsilon > 0$. There exist $A > 0$ and $X_0 \ge 2$ such that for all $x \ge X_0$ and all $y$ with $A\sqrt{x}\log x \le y \le x$:*
 
-$$|\psi(x+y) - \psi(x) - y| \le \varepsilon y, \qquad |\theta(x+y) - \theta(x) - y| \le \varepsilon y, \qquad \left|\sum_{x < p \le x + y} 1 - \frac{y}{\log x}\right| \le \varepsilon \frac{y}{\log x}.$$
+$$
+|\psi(x+y) - \psi(x) - y| \le \varepsilon y, \qquad |\theta(x+y) - \theta(x) - y| \le \varepsilon y, \qquad \left|\sum_{x < p \le x + y} 1 - \frac{y}{\log x}\right| \le \varepsilon \frac{y}{\log x}.
+$$
 
 *In particular, `Nat.IsShortIntervalPrimeAsymptotic` holds at every $\theta \in (1/2, 1]$ (improving Heath-Brown's unconditional $\theta > 7/12$ [10] down to $\theta > 1/2$).*
 
@@ -115,7 +133,9 @@ In `MeanSquare.lean`, changing variables $x = e^u$ ($u \in [\log X, \log(2X)]$) 
 
 **Lemma 5.1 (Continuous Fejér identity and integral bound).** *Let $S$ be a finite index set with nonnegative weights $w_i \ge 0$, complex amplitudes $a_i \in \mathbb{C}$, real frequencies $\gamma_i \in \mathbb{R}$, and interval $[A, B]$ with $A < B$. Dominating $1_{[A, B]}(u)$ by a shifted continuous Fejér kernel, expanding the squared modulus, bounding the resulting sine-squared factor by $1/(1 + \xi^2)$, and symmetrizing via $2|a_i a_j| \le |a_i|^2 + |a_j|^2$ gives*
 
-$$\int_A^B \Bigl|\sum_{i \in S} w_i a_i e^{i\gamma_i u}\Bigr|^2 du \le 10(B - A) \sum_{i \in S} w_i |a_i|^2 \sum_{j \in S} \frac{w_j}{1 + \bigl((B - A)(\gamma_i - \gamma_j)\bigr)^2}$$
+$$
+\int_A^B \Bigl|\sum_{i \in S} w_i a_i e^{i\gamma_i u}\Bigr|^2 du \le 10(B - A) \sum_{i \in S} w_i |a_i|^2 \sum_{j \in S} \frac{w_j}{1 + \bigl((B - A)(\gamma_i - \gamma_j)\bigr)^2}
+$$
 
 *(formalized in `fejer_integral_bound`).*
 
@@ -123,7 +143,9 @@ Bounding the weighted Lorentzian zero sum via `exists_unit_strip_zero_sum_le`, p
 
 **Theorem 5.2 (Selberg's Hann-difference $L^2$ bound).** *Assume `RiemannHypothesis`. There exists $C > 0$ such that for all $X \ge 4$ and all $L, \eta \in (0, 1]$ with $\eta \ge \frac{1}{10X}$ and $L \ge \frac{\eta}{20}$,*
 
-$$\int_X^{2X} \Bigl(\psi_L(x e^\eta) - \psi_L(x) - (x e^\eta - x)\operatorname{Re}\Phi_L(1)\Bigr)^2 dx \le C\,\eta\,X^2 \Bigl(\log \frac{2}{\eta}\Bigr)^2.$$
+$$
+\int_X^{2X} \Bigl(\psi_L(x e^\eta) - \psi_L(x) - (x e^\eta - x)\mathrm{Re}\Phi_L(1)\Bigr)^2 dx \le C \eta X^2 \Bigl(\log \frac{2}{\eta}\Bigr)^2.
+$$
 
 ### 5.2 Measure of Prime-Free Short Intervals and Almost-All Primes
 
@@ -132,9 +154,16 @@ Choosing $L := \frac{1}{4}\log(1+\delta)$, $\eta := \frac{3}{4}\log(1+\delta)$, 
 **Theorem 5.3 (Selberg's exceptional-set measure and almost-all prime theorems).** *Assume `RiemannHypothesis`.*
 
 1. *Measure bound (`exists_primeFree_measure_bound_of_rh`):* there exists $C > 0$ such that for every $X \ge 4$ and $\delta \in [1/X, 1/4]$,
-   $$\operatorname{vol}\bigl\{x \in [X, 2X] : (x,\, x + \delta x] \cap \mathbb{P} = \emptyset\bigr\} \le \frac{C}{\delta}\Bigl(\log\frac{4}{\delta}\Bigr)^2.$$
+
+   $$
+   \mathrm{vol}\bigl\lbrace x \in [X, 2X] : (x, x + \delta x] \cap \mathbb{P} = \emptyset \bigr\rbrace \le \frac{C}{\delta}\Bigl(\log\frac{4}{\delta}\Bigr)^2.
+   $$
+
 2. *Almost-all short-interval primes (`exists_almost_all_shortInterval_prime_of_rh`):* for any $\varphi : \mathbb{R} \to \mathbb{R}$ with $\lim_{X \to \infty} \varphi(X) = \infty$,
-   $$\lim_{X \to \infty} \frac{1}{X}\operatorname{vol}\bigl\{x \in [X, 2X] : (x,\, x + \varphi(X)(\log X)^2] \cap \mathbb{P} = \emptyset\bigr\} = 0.$$
+
+   $$
+   \lim_{X \to \infty} \frac{1}{X}\mathrm{vol}\bigl\lbrace x \in [X, 2X] : (x, x + \varphi(X)(\log X)^2] \cap \mathbb{P} = \emptyset \bigr\rbrace = 0.
+   $$
 
 ### 5.3 Selberg's and Cramér's Prime-Gap Second Moments
 
@@ -142,7 +171,9 @@ Partitioning primes $p_n \in [Y, 2Y]$ ($Y \ge Y_0 := 2^{28}$) into small gaps $g
 
 **Theorem 5.4 (Selberg 1943 and Cramér 1921 second moments under RH).** *Assume `RiemannHypothesis`. There exist constants $C_1, C_2 > 0$ such that for all $X \ge 2$:*
 
-$$\sum_{p_n \le X} (p_{n+1} - p_n)^2 \le C_1\,X\,(\log X)^3, \qquad \sum_{p_n \le X} \frac{(p_{n+1} - p_n)^2}{p_n} \le C_2\,(\log X)^4.$$
+$$
+\sum_{p_n \le X} (p_{n+1} - p_n)^2 \le C_1 X (\log X)^3, \qquad \sum_{p_n \le X} \frac{(p_{n+1} - p_n)^2}{p_n} \le C_2 (\log X)^4.
+$$
 
 ---
 
