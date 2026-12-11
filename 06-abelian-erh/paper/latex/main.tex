@@ -1,0 +1,284 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{microtype}
+\fi
+
+\usepackage{arxiv}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{array}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=arxivlink,
+  citecolor=arxivlink,
+  urlcolor=arxivlink,
+  pdftitle={Dirichlet GRH and the Extended Riemann Hypothesis for Abelian Number Fields in Lean 4},
+  pdfauthor={Peter Hense}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\us}{\_\allowbreak}
+
+\title{Dirichlet GRH and the Extended Riemann Hypothesis for Abelian Number Fields in Lean~4}
+\shorttitle{Dirichlet GRH and Abelian ERH in Lean~4}
+\author{Peter Hense}
+\date{2026-12-11}
+
+\subjclass{11M41 (Primary), 11R18, 11R42, 68V20 (Secondary)}
+\keywords{Dirichlet $L$-functions, Dedekind zeta functions, abelian extensions, Lean~4}
+
+\begin{document}
+% The article class clears the date after typesetting the title.
+\makeatletter
+\let\paperdate\@date
+\maketitle
+\let\@date\paperdate
+\makeatother
+
+\begin{abstract}
+We formalize the equivalence between Dirichlet GRH and the Riemann hypothesis for the Dedekind zeta function of every finite abelian extension of the rationals.
+A fixed modulus gives a more precise statement.
+For each intermediate field of a cyclotomic extension, we characterize its zeta zeros in the open right half-plane away from the pole by the Dirichlet characters trivial on its fixing subgroup.
+At level $q$, RH for all characters modulo $q$ is equivalent to Dedekind RH for every abelian field whose finite conductor divides $q$.
+For any finite abelian extension of number fields, we construct an entire cofactor and deduce that the order of vanishing cannot decrease in the extension.
+Lean~4 checks these results with standard axioms.
+A separate module derives four corollaries using PaperLib's Dirichlet GRH axiom.
+
+\end{abstract}
+
+
+\section{Which characters does a field need?}
+
+Write $\sigma=\mathrm{Re}(s)$.
+For a number field $K$, let $\mathrm{RH}(K)$ mean that each zero of the continued Dedekind zeta function $\zeta_K(s)$ in $0<\sigma<1$ has $\sigma=1/2$.
+Define $\mathrm{RH}(\chi)$ in the same way for the Dirichlet function $L(s,\chi)$.
+For a positive integer $q$, put $F_q=\mathbb Q(\zeta_q)$, where $\zeta_q$ is a primitive $q$-th root of unity, and write $X_q$ for the complex Dirichlet characters modulo $q$, including the principal character.
+Set
+\[
+D(q) = \bigl(\forall \chi \in X_q,\quad \mathrm{RH}(\chi)\bigr).
+\]
+Dirichlet GRH means that $D(q)$ holds for every $q\ge 1$.
+For a finite abelian extension $K/\mathbb Q$, let $f_K$ be the absolute norm of the finite part of its class field theoretic conductor.
+Only the finite part enters the divisibility condition below.
+
+\begin{theorem}[Fixed level]
+For every $q\ge 1$, the following statements are equivalent.
+
+\begin{enumerate}
+\item $D(q)$ holds.
+\item $\mathrm{RH}(F_q)$ holds.
+\item $\mathrm{RH}(K)$ holds for every finite abelian extension $K/\mathbb Q$ with $f_K\mid q$.
+
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Global equivalence] Dirichlet GRH is equivalent both to RH for all cyclotomic fields and to RH for all finite abelian extensions of $\mathbb Q$.
+We call the last statement \emph{abelian ERH}.
+\end{theorem}
+
+The mathematics is classical~\citep{Washington,Milne}.
+The pinned version of PaperLib already proves that $\mathrm{RH}(F_q)$ implies $D(q)$ and supplies the analytic factorization theorems~\citep{PaperLib}.
+We prove the converse by identifying every factor, then descend along the embedding supplied by Kronecker--Weber~\citep{TauCeti}.
+The restriction to abelian extensions over $\mathbb Q$ is essential to this argument.
+It gives no implication to RH for arbitrary number fields.
+
+\section{Primitive factors and zeros at the original level}
+
+Fix a cyclotomic field $F$ of level $q$ and an intermediate field $E$ between $\mathbb Q$ and $F$.
+Put $G=\mathrm{Gal}(F/\mathbb Q)$ and $H=\mathrm{Gal}(F/E)$.
+Pulling the restriction of $\chi$ to the units back along the cyclotomic isomorphism $G\simeq(\mathbb Z/q\mathbb Z)^\times$ gives a character $\eta_\chi$ of $G$.
+Set
+\[
+X_q(E)=\lbrace \chi\in X_q \mid H\subseteq\ker\eta_\chi\rbrace.
+\]
+These are precisely the characters that factor through $G/H$.
+Write $\chi^\ast$ for the primitive character inducing $\chi$ and put $P_\chi(s)=L(s,\chi^\ast)$.
+
+\begin{proposition}[Factorization and zero criterion]
+For $s\ne 1$,
+\[
+\zeta_E(s)=\prod_{\chi\in X_q(E)} P_\chi(s).
+\]
+If also $\sigma>0$, then
+\[
+\zeta_E(s)=0 \quad\Longleftrightarrow\quad
+\exists \chi\in X_q(E) \quad L(s,\chi)=0.
+\]
+\end{proposition}
+
+\begin{proof}
+The assignment $\chi\mapsto\eta_\chi$ is bijective.
+Given a character of $G$, compose it with the inverse cyclotomic isomorphism and extend the resulting character of the units by zero on nonunits.
+These operations are inverse by the equivalence for multiplicative characters in Mathlib~\citep{Mathlib}.
+Restricting the bijection to the characters whose kernel contains $H$ gives the index set in the intermediate-field Takagi--Artin product~\citep{PaperLib}.
+
+For a nonprincipal character, PaperLib identifies the corresponding primitive Artin factor with $P_\chi$.
+For the principal character, the Artin factor is $\zeta_{\mathbb Q}(s)=\zeta(s)$ away from the pole.
+Its inducing character has conductor one, so $P_1(s)=\zeta(s)$ as well.
+This proves the product formula.
+Taking $E=F$ gives the product over all of $X_q$.
+
+At the original level, the conductor of $\chi$ determines the Euler factors that must be removed~\citep{Mathlib}.
+Explicitly,
+\[
+L(s,\chi)=P_\chi(s)
+\prod_{p\mid q, p\nmid\mathrm{cond}(\chi)} (1-\chi^\ast(p)p^{-s}).
+\]
+For $\sigma>0$ the term subtracted from one has absolute value $p^{-\sigma}<1$.
+Thus the finite correction cannot vanish.
+A finite product over $\mathbb C$ vanishes precisely when one factor does, proving the criterion.
+\end{proof}
+
+\paragraph{Why the domain matters.} For $q>1$, the principal character has
+\[
+L(0,1_q)=\zeta(0)\prod_{p\mid q}(1-p^0)=0,
+\qquad P_{1_q}(0)=-\frac12.
+\]
+The formal theorem \code{principal\us zero\us at\us origin} proves both values.
+Already for $q=2$ the field is $\mathbb Q$, so the original-level character detects a spurious zero at the origin.
+At $s=1$, the meromorphic normal form \code{dedekindZetaC} assigns the value zero at a pole.
+This convention explains the explicit exclusion of one.
+
+\begin{corollary} $\mathrm{RH}(E)$ holds if and only if all characters $\chi\in X_q(E)$ satisfy $\mathrm{RH}(\chi)$.
+\end{corollary}
+
+\begin{proof}
+In the open critical strip both restrictions in Proposition 3 hold.
+A zero of any listed character is a zero of $\zeta_E$, and each zero of $\zeta_E$ has such a witness.
+Applying the corresponding RH assertion gives the claim in either direction.
+For $E=F$ this proves the equivalence of the first two statements in Theorem 1.
+\end{proof}
+
+\paragraph{Example.} In $F_5$ take the fixed field of complex conjugation.
+Conjugation sends $\zeta_5$ to $\zeta_5^{-1}$, so the condition on a character is $\chi(-1)=1$.
+The group of units modulo five is cyclic of order four, generated by $2$, and $2^2\equiv -1\pmod 5$.
+Thus $\chi(2)$ can be $1$ or $-1$.
+Only the principal and quadratic characters occur in this subfield's product.
+
+\section{Descent with multiplicities}
+
+\begin{proposition} Let $L/K$ be a finite abelian extension of number fields.
+There is an entire function $g$ such that, for $s\ne1$,
+\[
+\zeta_L(s)=\zeta_K(s)g(s),
+\qquad
+\mathrm{ord}_s\zeta_K\le\mathrm{ord}_s\zeta_L.
+\]
+In particular, $\mathrm{RH}(L)$ implies $\mathrm{RH}(K)$.
+\end{proposition}
+
+\begin{proof}
+In the relative Takagi--Artin product for $L/K$, separate the trivial character.
+It contributes $\zeta_K$.
+Take $g$ to be the finite product of the remaining primitive Hecke functions.
+Injectivity of the primitive Artin character map and its value at the identity show that all remaining characters are nontrivial.
+Their Hecke functions are entire by the continuation theorem in~\citep{PaperLib}.
+This constructs $g$ even at zeros of $\zeta_K$.
+
+For $s\ne1$ the identity holds in a neighborhood of $s$.
+Additivity of analytic order gives $\mathrm{ord}_s\zeta_L=\mathrm{ord}_s\zeta_K+\mathrm{ord}_s g$, and the last summand is nonnegative.
+Every zero downstairs in the strip therefore persists upstairs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1]
+Suppose $D(q)$ holds and $f_K\mid q$.
+The conductor form of Kronecker--Weber~\citep{TauCeti} gives an embedding $K\hookrightarrow F_q$ over $\mathbb Q$.
+Use this embedding to regard $F_q$ as a $K$-algebra.
+The extension $F_q/K$ is abelian since its Galois group is a subgroup of the abelian group over $\mathbb Q$.
+Corollary 4 gives $\mathrm{RH}(F_q)$ and Proposition 5 gives $\mathrm{RH}(K)$.
+
+Conversely, the identity embedding of $F_q$ shows by the same conductor criterion that $f_{F_q}\mid q$.
+Hence statement 3 implies statement 2.
+This argument uses divisibility and does not require the conductor of $F_q$ to equal $q$.
+For example, $F_2=\mathbb Q$ has conductor one.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~2]
+For any finite abelian $K/\mathbb Q$, Kronecker--Weber provides a positive $q$ and an embedding into $F_q$.
+Dirichlet GRH supplies $D(q)$, so cyclotomic RH and descent give $\mathrm{RH}(K)$.
+Conversely every $F_q$ is abelian over $\mathbb Q$, and Theorem 1 recovers $D(q)$ for every positive $q$.
+\end{proof}
+
+\paragraph{Analytic consequences.} For abelian $K/\mathbb Q$, Dirichlet GRH implies $\zeta_K(s)\ne0$ when $\sigma>1/2$ and $s\ne1$.
+It also implies $\xi_K(s)\ne0$ whenever $\sigma\ne1/2$.
+These follow from PaperLib's equivalent formulations of $\mathrm{RH}(K)$~\citep{PaperLib}.
+The entire function $\xi_K$ needs no exception at one.
+
+\section{Formalization and verification}
+
+The package uses Lean \code{v4.\allowbreak 36.\allowbreak 0} and the revisions in the Lake manifest.
+The declarations below live in \code{MathPapers.\allowbreak AbelianERH}.
+As in PaperLib's factorization theorem, the number fields in the global statements have carriers in Lean's \code{Type}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{0.61\linewidth}@{}}
+\toprule
+Module & Count & Selected public declarations \\
+\midrule
+Factorization & 11 & \code{intermediate\us factorization}, \code{intermediate\us zero\us iff}, \code{intermediate\us rh\us iff} \\
+Descent & 4 & \code{exists\us entire\us cofactor}, \code{analyticOrderAt\us dedekindZetaC\us le}, \code{rh\us of\us embedding} \\
+Core & 10 & \code{level\us rh\us iff\us conductor\us dvd}, \code{abelian\us rh\us of\us grh}, \code{grh\us iff\us abelian\us rh} \\
+Unconditional & 4 & \code{cyclotomic\us rh}, \code{abelian\us rh}, \code{dedekindZetaC\us ne\us zero}, \code{dedekindXi\us ne\us zero} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Import \code{AbelianERH.\allowbreak Core} for the equivalences and conditional results.
+Import \code{AbelianERH.\allowbreak Unconditional} to supply \code{PaperLib.\allowbreak DirichletCharacter.\allowbreak re\us eq\us half\us of\us LFunction\us eq\us zero}.
+The latter is PaperLib's axiom-backed declaration of Dirichlet GRH~\citep{PaperLib}.
+Alpöge's announcement~\citep{Alpoge} provides historical context.
+The external proof is outside this build.
+Here \emph{unconditional} means that no GRH argument remains in the statement.
+The extra axiom remains in the proof.
+
+From \code{06-abelian-erh/lean} run
+
+{\small
+\begin{verbatim}
+lake build
+lake env lean checks/Audit.lean
+\end{verbatim}
+}
+
+The audit covers all 29 public declarations and the imported GRH declaration.
+It specializes the global equivalence from a separate file.
+It also checks levels one and two against RH over $\mathbb Q$ and compares the values of the continued zeta and entire xi functions at one.
+The 25 public declarations in the first three modules use exactly the three standard axioms shown below.
+The four corollaries in the last module and the imported GRH declaration additionally use the same single GRH axiom.
+The build completed without warnings or proof placeholders.
+Lean's \code{leanchecker} also replayed each of the four modules against its imports.
+Two representative outputs of \code{\#print axioms} follow.
+
+{\scriptsize\ttfamily\raggedright\noindent
+'MathPapers.AbelianERH.grh\_iff\_abelian\_rh'\ depends\ on\ axioms:\ [propext,\ Classical.choice,\ Quot.sound]\\
+'MathPapers.AbelianERH.Unconditional.abelian\_rh'\ depends\ on\ axioms:\ [propext,\\
+\ Classical.choice,\\
+\ Quot.sound,\\
+\ PaperLib.DirichletCharacter.re\_eq\_half\_of\_LFunction\_eq\_zero.megatheoremAx\textdagger{}]\par}
+
+\section*{AI-Assistance Disclosure}
+
+Peter Hense is the sole author and takes responsibility for the mathematics, formalization, citations and exposition.
+AI coding agents assisted with proof development, testing and manuscript preparation.
+The Lean~4 kernel (\code{v4.\allowbreak 36.\allowbreak 0}) independently checked the proofs, and \code{\#print axioms} identified their assumptions.
+This verification covers the formal statements and their dependencies within the stated axiom sets.
+
+\renewcommand{\bibfont}{\small\raggedright}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

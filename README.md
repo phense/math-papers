@@ -4,6 +4,10 @@ Machine-checked Lean 4 (`v4.36.0`) formalizations and arXiv-formatted scientific
 
 **Repository policy:** Topic directories (`<NN-slug>/`) are added to GitHub **only once** their Lean 4 formalization, axiom audit, Markdown paper, arXiv LaTeX manuscript, and compiled PDF are complete and verified. Planned future papers are tracked in [`BACKLOG.md`](BACKLOG.md) without empty placeholder folders; infrastructure details are documented in [`docs/FEATURES.md`](docs/FEATURES.md).
 
+## Dirichlet GRH and abelian number fields
+
+[Paper 06](06-abelian-erh/paper/abelian-erh.md) ([PDF](06-abelian-erh/paper/abelian-erh.pdf)) proves the equivalence of Dirichlet GRH and Dedekind RH for all finite abelian extensions of the rationals. Import `AbelianERH.Core` for the standard-axiom equivalences and conditional theorems. The four corollaries in `AbelianERH.Unconditional` use PaperLib's Dirichlet GRH axiom. To reproduce the [axiom audit](06-abelian-erh/lean/checks/Audit.lean), run `lake build` followed by `lake env lean checks/Audit.lean` in [the Lean package](06-abelian-erh/lean).
+
 ## Methodology & AI-Assistance Disclosure
 
 The Lean 4 formalizations, proof engineering, and manuscript drafts in this repository are produced with assistance from AI coding agents under the human author's direction, review, and sole responsibility. In accordance with arXiv and formal-mathematics community standards:
