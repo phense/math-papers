@@ -211,7 +211,7 @@ $$
 K := \frac{2}{\log 2} + \int_2^{X_c} |f(t)| dt + E \ge 0, \qquad X_0 := \max\bigl(X_c, (24 K + 1)^2\bigr) > 0.
 $$
 
-For $x > X_0 > X_c$, dividing Theorem 4.3 by $\log x > 0$ gives
+For $x > X_0 \ge X_c$, dividing Theorem 4.3 by $\log x > 0$ gives
 
 $$
 \left|\frac{\theta(x) - x}{\log x}\right| < \frac{\sqrt{x} \log x}{8\pi} - \frac{1}{8}\sqrt{x}.

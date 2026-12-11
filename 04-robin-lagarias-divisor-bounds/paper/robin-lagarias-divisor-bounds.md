@@ -108,9 +108,9 @@ Recall that $N \ge 2$ is colossally abundant (CA) if there exists $\varepsilon >
 
 - $13 \le q$ whenever $N \ge 720{,}720$ (`thirteen_le_greatestPrimeFactor_of_ca_ge_720720`);
 - every prime $p \le q$ satisfies $v_p(N) \ge \lfloor \log_p q \rfloor$ (`ca_factorization_ge_log`), hence unconditionally $\psi(q) \le \log N$ (`psi_le_log_of_ca`);
-- primes $p > \sqrt{2(q'+1)}$ have exponent $v_p(N) = 1$ (`ca_factorization_eq_one_of_gt_sqrt_two`), and primes $p > (3(q'+1))^{1/3}$ have $v_p(N) \le 2$ (`ca_factorization_le_two_of_gt_cbrt_three`).
+- primes $\sqrt{2(q'+1)} < p \le q$ have exponent $v_p(N) = 1$ (`ca_factorization_eq_one_of_gt_sqrt_two`), and primes $(3(q'+1))^{1/3} < p \le q$ have $v_p(N) \le 2$ (`ca_factorization_le_two_of_gt_cbrt_three`).
 
-The centerpiece of `CAStructure` is the exact $\psi$-miracle identity (`ca_miracle_identity`):
+Under RH, `CAStructure` proves the exact $\psi$-miracle identity (`ca_miracle_identity`):
 
 $$
 \log I(N) - \gamma - \log\log\log N = \Bigl(\frac{\log N - q}{q\log q} - (\log\log\log N - \log\log q)\Bigr) - H_\psi(q) + \sum_{p \le q} M_N(p),
@@ -128,7 +128,7 @@ $$
 M_N(p) \le -\left(\frac{1}{2} - \frac{1}{3(p-1)}\right)\frac{1}{p^2},
 $$
 
-combining these estimates yields the unified CA Robin margin criterion (`ca_robinQuotient_lt_exp_gamma_of_margin`): for any CA $N \ge 720{,}720$ with $q \ge 100{,}000$ and $\sqrt{2(q'+1)} \le Y_2 \le q$, if
+combining these estimates yields the unified CA Robin margin criterion (`ca_robinQuotient_lt_exp_gamma_of_margin`): under RH, for any CA $N \ge 720{,}720$ with $q \ge 100{,}000$ and $\sqrt{2(q'+1)} \le Y_2 \le q$, if
 
 $$
 \frac{1}{2}(\log N - q)^2 w(\min(q, \log N)) + \mathrm{mertensPsiTailUB}(q) < \left(\frac{1}{2} - \frac{1}{3(Y_2 - 1)}\right) \sum_{Y_2 < p \le q} \frac{1}{p^2},

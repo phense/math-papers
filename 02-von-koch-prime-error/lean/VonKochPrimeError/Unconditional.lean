@@ -9,9 +9,9 @@ public import PaperLib.NumberTheory.LSeries.RiemannHypothesis
 This module instantiates the conditional results of `VonKochPrimeError.Core` with PaperLib's
 canonical Riemann Hypothesis pillar `PaperLib.RiemannZeta.re_eq_half_of_eq_zero` (formally proved in
 Lean 4 by Levent Alpöge in November 2026 and verified in `leanprover-community/riemann-hypothesis`).
-Every declaration here depends solely on `[propext, Classical.choice, Quot.sound,
-PaperLib.RiemannZeta.re_eq_half_of_eq_zero]`, while `VonKochPrimeError.Core` stays strictly under
-standard Lean axioms only.
+PaperLib represents the external proof by a private RH axiom. Each theorem here uses
+`[propext, Classical.choice, Quot.sound, PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]`.
+The theorems in `VonKochPrimeError.Core` use only standard Lean axioms.
 -/
 
 public section

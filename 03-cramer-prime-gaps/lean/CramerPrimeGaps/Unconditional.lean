@@ -96,7 +96,7 @@ theorem exists_shortInterval_theta_asymptotic {ε : ℝ} (hε : 0 < ε) :
       |Chebyshev.theta (x + y) - Chebyshev.theta x - y| ≤ ε * y :=
   exists_shortInterval_theta_asymptotic_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero hε
 
-/-- **Unconditional short-interval prime-counting asymptotic down to $\sqrt{x}\log x$**. -/
+/-- **Unconditional short-interval prime-counting estimate for $A(\varepsilon)\sqrt{x}\log x \le y \le x$**. -/
 theorem exists_shortInterval_primeCount_asymptotic {ε : ℝ} (hε : 0 < ε) :
     ∃ A : ℝ, 0 < A ∧ ∃ X₀ : ℝ, 2 ≤ X₀ ∧ ∀ x y : ℝ, X₀ ≤ x →
       A * Real.sqrt x * Real.log x ≤ y → y ≤ x →

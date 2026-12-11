@@ -27,7 +27,7 @@ standard Lean axioms (`[propext, Classical.choice, Quot.sound]`):
    `primeGap_le_two_sqrt_log_of_rh`, `cramerRHPrimeGapBound_of_rh`)**:
    every $x \ge 2$ admits a prime $p \in (x, x + 2\sqrt{x} \log x]$, via our Hann difference
    explicit formula + three-band zero-sum bounds for $x \ge e^{14}$ (`HannDiff.lean`) and a
-   106-prime certified ladder covering $[2, 1\,220\,839] \supset [2, e^{14}]$.
+   106-prime certified ladder covering $[2, 1\,220\,839) \supset [2, e^{14}]$.
 3. **Asymptotically sharper constant $C = 8/5$ (`exists_prime_Ioc_add_eight_fifths_sqrt_log_of_rh`,
    `primeGap_le_eight_fifths_sqrt_log_of_rh`)**:
    valid for all $x \ge e^{20}$ using the same parameterized three-band engine with
@@ -37,12 +37,12 @@ standard Lean axioms (`[propext, Classical.choice, Quot.sound]`):
    `exists_prime_between_rpow_of_rh`)**:
    under RH, a prime lies strictly between $x^3$ and $(x+1)^3$ for *every* real $x \ge 1$ (without
    threshold), proved via `exists_prime_Ioc_add_two_sqrt_log_of_rh` for $x \ge 75$ and a 99-prime
-   certified cube ladder on $[1, 430\,357]$.
+   certified cube ladder for $1 \le x^3 < 430\,357$.
 5. **Short-interval Prime Number Theorem (`exists_shortInterval_psi_asymptotic_of_rh`,
    `exists_shortInterval_theta_asymptotic_of_rh`, `exists_shortInterval_primeCount_asymptotic_of_rh`,
    `isShortIntervalPrimeAsymptotic_of_rh`)**:
-   uniform asymptotic formula $\psi(x + y) - \psi(x) \sim y$, $\vartheta(x + y) - \vartheta(x) \sim y$,
-   and $\pi(x + y) - \pi(x) \sim y / \log x$ for $A \sqrt{x} \log x \le y \le x$, yielding
+   for each $\varepsilon > 0$, the relative errors for $\psi$, $\vartheta$, and prime counts are
+   at most $\varepsilon$ for $x \ge X_0(\varepsilon)$ and $A(\varepsilon)\sqrt{x}\log x \le y \le x$, yielding
    `Nat.IsShortIntervalPrimeAsymptotic θ` for every $\theta \in (1/2, 1]$.
 -/
 

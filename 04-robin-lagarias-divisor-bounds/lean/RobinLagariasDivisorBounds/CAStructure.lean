@@ -17,7 +17,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 /-!
 # Structural Properties of Colossally Abundant Numbers and the $\psi$-Miracle Identity
 
-This module derives the unconditional factorization and logarithmic-decomposition structure of
+This module derives unconditional prime exponent bounds and an RH-dependent identity for
 colossally abundant (CA) numbers $N \ge 720720$ with largest prime factor $q = N.\mathrm{greatestPrimeFactor}$:
 
 1. `thirteen_le_greatestPrimeFactor_of_ca_ge_720720`: every CA number $N \ge 720720$ has $q \ge 13$.
@@ -25,7 +25,7 @@ colossally abundant (CA) numbers $N \ge 720720$ with largest prime factor $q = N
    hence $\psi(q) \le \log N$ unconditionally.
 3. `ca_factorization_eq_one_of_gt_sqrt_two` & `ca_factorization_le_two_of_gt_cbrt_three`: sharp exponent
    cutoffs in terms of $q' = \mathrm{nextPrime}(q)$.
-4. `ca_miracle_identity`: exact CA–Chebyshev decomposition using `TauCeti`'s weighted von Mangoldt
+4. `ca_miracle_identity`: exact CA–Chebyshev decomposition under RH using `TauCeti`'s weighted von Mangoldt
    identity (`∑ Λ(n)/(n log n)`), completely avoiding `ψ - θ`, `∑_{p > q} d_p`, and `P(2)`.
 5. `caMiracleTerm_nonpos` & `caMiracleTerm_le_of_eq_one`: uniform nonpositivity and explicit
    Range-A negative contribution `-(1/2 - 1/(3(p - 1))) / p²` for $p \in (y_2^+, q]$.

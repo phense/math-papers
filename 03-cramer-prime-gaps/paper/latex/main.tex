@@ -51,8 +51,8 @@ We formalize in Lean~4 (\texttt{v4.36.0}) a comprehensive suite of Cram{\'e}r-st
 Selberg-style prime-gap theorems derived directly from the Riemann Hypothesis (\texttt{RH}).
 Rather than passing through global error bounds $|\psi(x)-x| \ll \sqrt{x}(\log x)^2$ (which
 yield only $p_{n+1} - p_n \ll \sqrt{p_n}(\log p_n)^2$), we develop from first principles a
-smoothed \emph{Hann difference explicit formula} for $\psi_L(y) - \psi_L(x)$ whose zero sum
-suppresses high zeta zeros $\gamma$ quadratically once $|\gamma| > 1/(L\eta)$.
+smoothed \emph{Hann difference explicit formula} for $\psi_L(y) - \psi_L(x)$ in which the Hann transform
+decays as $O((L|\gamma|)^{-3})$ for $|\gamma|>3\pi/L$.
 Under \texttt{RiemannHypothesis}, a three-band Abel summation analysis of this Hann difference
 yields: (i) explicit prime-existence intervals $(x, x + 2\sqrt{x}\log x]$ for every $x \ge 2$
 (certified below $e^{14}$ via a 106-prime computational ladder), together with the global prime-gap
@@ -60,9 +60,9 @@ bound $p_{n+1} - p_n \le 2\sqrt{p_n}\log p_n$ and the sharper asymptotic bound
 $\frac{8}{5}\sqrt{x}\log x$ for $x \ge e^{20}$; (ii) the Schoenfeld short-interval benchmark
 $\sqrt{x}(\log x)^2/(4\pi)$ for $x \ge e^{21}$, primes between consecutive cubes $x^3 < p < (x+1)^3$
 for every real $x \ge 1$ (using a 99-prime ladder below $x = 75$), and primes in
-$(x^\alpha, (x+1)^\alpha)$ for all $\alpha > 2$; and (iii) short-interval prime-number-theorem
-asymptotics for $\psi$, $\theta$, and $\pi$ down to length $y \gg \sqrt{x}\log x$, covering every
-power interval $[x, x + x^\theta]$ with $\theta \in (1/2, 1]$. Building further on the Hann
+$(x^\alpha, (x+1)^\alpha)$ for each $\alpha > 2$ and all sufficiently large $x$; and (iii) short-interval prime-number-theorem
+asymptotics for $\psi$, $\theta$, and $\pi$ for $y \le x$ with $y/(\sqrt{x}\log x) \to \infty$, covering every
+power interval $(x, x + x^\theta]$ with $\theta \in (1/2, 1]$. Building further on the Hann
 difference formula via a continuous Fej{\'e}r kernel on $\log x$ and a uniform unit-strip zero-count
 bound, we prove Selberg's mean-square estimate for $\psi_L(x e^\eta) - \psi_L(x)$, derive an
 explicit measure bound for prime-free short intervals on $[X, 2X]$, deduce Selberg's almost-all
@@ -98,8 +98,8 @@ The conditional core is split across three focused modules in \texttt{CramerPrim
   \item \texttt{CramerPrimeGaps.ShortIntervals}: explicit Cram{\'e}r prime gaps ($C = 2$
   globally for $x \ge 2$ and $C = 8/5$ for $x \ge e^{20}$), Schoenfeld's benchmark at $e^{21}$,
   Ingham--Cram{\'e}r primes between consecutive cubes~\cite{Ingham1937,Dudek2015} for all
-  real $x \ge 1$ and $\alpha$-powers ($\alpha > 2$), and short-interval prime-counting asymptotics
-  down to $y \gg \sqrt{x}\log x$.
+  real $x \ge 1$ and, for each $\alpha > 2$, between consecutive $\alpha$-powers for sufficiently large $x$, and short-interval prime-counting asymptotics
+  for $y \le x$ with $y/(\sqrt{x}\log x) \to \infty$.
   \item \texttt{CramerPrimeGaps.MeanSquare}: Selberg's $L^2$ Hann-difference estimate on
   $[X, 2X]$ via a continuous Fej{\'e}r kernel and uniform unit-strip zero sums, exceptional-set
   measure bounds, almost-all primes in $(x, x + \varphi(X)(\log X)^2]$, and both Selberg's
@@ -265,8 +265,8 @@ when $x \ge 75$ we have $(x+1)^3 - x^3 > 3x^2 > 2 x^{3/2} \cdot 3\log x$, so The
 applied at $x^3 \ge 421\,875$ places a prime in $(x^3, (x+1)^3)$. For $x \in [1, 75]$, we certify
 the interval $(x^3, (x+1)^3)$ by a \emph{99-prime cube ladder} reaching $430\,357 > 75^3$.
 
-Combining the Hann difference formula with a continuous parameter sweep gives sharp short-interval
-equivalents of the Prime Number Theorem down to length $\sqrt{x}\log x$:
+The Hann difference formula gives a short-interval prime number theorem in which the
+minimum length depends on the prescribed relative error.
 
 \begin{theorem}[Short-interval asymptotics under RH]\label{thm:short-asymp}
 Assume \texttt{RiemannHypothesis}, and let $\varepsilon > 0$. There exist constants $A > 0$ and
@@ -296,9 +296,8 @@ the zero sum via the continuous Fej{\'e}r identity on $\mathbb{R}$:
 \begin{lemma}[Continuous Fej{\'e}r identity and integral bound]\label{lem:fejer}
 Let $S$ be a finite index set with nonnegative weights $w_i \ge 0$, complex amplitudes
 $a_i \in \mathbb{C}$, real frequencies $\gamma_i \in \mathbb{R}$, and interval $[A, B]$
-with $A < B$. Dominating $1_{[A, B]}(u)$ by a shifted continuous Fej{\'e}r kernel,
-expanding the squared modulus, bounding the resulting sine-squared factor by
-$1/(1 + \xi^2)$, and symmetrizing via $2|a_i a_j| \le |a_i|^2 + |a_j|^2$ gives
+with $A < B$. Set $R=B-A$ and $K_R(t)=\max(0,1-|t|/R)$. On $[A,B]$ we have $1\le 2K_R(u-(A+B)/2)$.
+Expanding the square, bounding the Fourier transform of $K_R$ at angular frequency $\omega$ by $5R/(1+(R\omega)^2)$, and applying $2|a_i a_j| \le |a_i|^2 + |a_j|^2$ gives
 \[
   \int_A^B \Bigl|\sum_{i \in S} w_i a_i e^{i\gamma_i u}\Bigr|^2 du
   \le 10(B - A) \sum_{i \in S} w_i |a_i|^2
@@ -308,10 +307,10 @@ $1/(1 + \xi^2)$, and symmetrizing via $2|a_i a_j| \le |a_i|^2 + |a_j|^2$ gives
 \end{lemma}
 
 Bounding the inner Lorentzian zero sum requires a uniform bound on local zero clusters
-in a unit strip, which PaperLib provides relative to $\log(|t_0|+2)$ in
+in a unit strip, which we prove in terms of $\log(|t_0|+2)$ in
 \texttt{exists\_\allowbreak unit\_\allowbreak strip\_\allowbreak zero\_\allowbreak sum\_\allowbreak le}:
 \[
-  \sum_{\substack{\rho : \xi(\rho) = 0 \\ 0 \le \RePart\rho \le 1,\; 1 \le |\ImPart\rho| \le T}}
+  \sum_{\substack{\rho : \xi(\rho) = 0 \\ 0 \le \RePart\rho \le 1,\; |\ImPart\rho| \le T}}
   \frac{m(\rho)}{1 + (t_0 - \ImPart\rho)^2}
   \le C_{\mathrm{strip}} \log(|t_0| + 2) \qquad (\forall T \ge 1,\; t_0 \in \mathbb{R}).
 \]
@@ -375,7 +374,7 @@ dyadic partition:
   bounds every prime gap $g_n = p_{n+1} - p_n$ with $p_n \in [Y, 2Y]$ by $Y/8$. Separating gaps
   $g_n < 8$ from dyadic gap bands $2^j \le g_n < 2^{j+1}$ ($3 \le j \le \lfloor \log_2(Y/8)\rfloor$),
   the half-open intervals $I_n := [p_n,\, p_n + 2^{j-1})$ are pairwise disjoint and consist entirely
-  of prime-free points at scale $\delta := 2^j/(8Y) \in [1/(2Y), 1/4]$ inside $[Y, 2Y] \cup [2Y, 4Y]$.
+  of prime-free points at scale $\delta := 2^j/(8Y) \in [1/Y, 1/4]$ inside $[Y, 2Y] \cup [2Y, 4Y]$.
   Summing Theorem~\ref{thm:selberg-ae}(1) across all $\le 3\log Y$ dyadic bands yields
   $\sum_{Y \le p_n \le 2Y} g_n^2 \le (1536\,C_{\mathrm{pf}} + 192)\,Y(\log Y)^3$.
   \item Summing over dyadic spatial shells $Y_k = Y_0 2^k$ covering $[Y_0, X]$ (at most

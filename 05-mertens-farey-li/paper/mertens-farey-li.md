@@ -54,7 +54,7 @@ Unconditionally, $\sigma_c(\mu) \ge 1/2$ (`half_le_abscissaOfConv_moebius`). Mor
 1. $\mathrm{RH}$;
 2. $R(N) = O_\varepsilon(N^{-1/2 + \varepsilon})$ for every $\varepsilon > 0$ (`riemannHypothesis_iff_moebiusRecipPartialSum_isBigO`);
 3. $\sigma_c(\mu) = 1/2$ (`riemannHypothesis_iff_abscissaOfConv_moebius_eq_half`);
-4. $\sum_{n \ge 1} \mu(n) n^{-s}$ converges conditionally at every $s \in \mathbb{C}$ with $\mathrm{Re}(s) > 1/2$ (`riemannHypothesis_iff_forall_LSeriesConverges_moebius`).
+4. $\sum_{n \ge 1} \mu(n) n^{-s}$ converges at every $s \in \mathbb{C}$ with $\mathrm{Re}(s) > 1/2$ (`riemannHypothesis_iff_forall_LSeriesConverges_moebius`).
 
 For the squarefree counting function $Q(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)^2$ (`squarefreeCount`), using $\mu(n)^2 = \sum_{d^2 \mid n} \mu(d)$ gives $Q(x) = \sum_{1 \le d \le \lfloor \sqrt{x} \rfloor} \mu(d)\lfloor x/d^2 \rfloor$ (`squarefreeCount_eq_sum_moebius_floor_div_sq`), whence unconditionally (`abs_squarefreeCount_sub_six_div_pi_sq_le_three_sqrt`):
 
@@ -184,7 +184,7 @@ $$
 \lambda_{n+1} = \frac{1}{n!} \left. \frac{\mathrm{d}^n}{\mathrm{d}z^n} G(z) \right\rvert_{z=0}.
 $$
 
-*Proof sketch.* Pairing $\rho$ and $1 - \rho$ (`pairLiTerm`) satisfies $\lVert \mathrm{pairLiTerm}(n,i) \rVert \le C R^n \lVert \rho_i \rVert^{-2}$ where $R = \sup_i \lVert w(\rho_i) \rVert < \infty$. Summing geometric series inside $\lvert z \rvert < 1/(2R)$ and applying Fubini interchange (`Summable.tsum_comm`) matches the Hadamard logarithmic-derivative series for $\xi'/\xi$, and uniqueness of formal multilinear power series yields $\lambda_{n+1} = G^{(n)}(0)/n!$. $\square$
+*Proof sketch.* Pairing $\rho$ and $1 - \rho$ (`pairLiTerm`) satisfies $\lVert \mathrm{pairLiTerm}(n,i) \rVert \le C R^n \lVert \rho_i \rVert^{-2}$ where $R \ge 2$ is a common upper bound for all $\lVert w(\rho_i) \rVert$. Summing geometric series inside $\lvert z \rvert < 1/(2R)$ and applying Fubini interchange (`Summable.tsum_comm`) matches the Hadamard logarithmic-derivative series for $\xi'/\xi$, and uniqueness of formal multilinear power series yields $\lambda_{n+1} = G^{(n)}(0)/n!$. $\square$
 
 ### Theorem 4.2 (Li's Criterion)
 
@@ -201,7 +201,7 @@ Consequently, $\mathrm{RH} \iff (\forall n \ge 1,\, \lambda_n \ge 0) \iff (\fora
 
 `MathPapers.MertensFareyLi.Unconditional` is the sole module importing `PaperLib.NumberTheory.LSeries.RiemannHypothesis`, instantiating all fourteen conditional main theorems via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`.
 
-An exhaustive `#print axioms` audit over all `96` public declarations across the five compiled modules (`5,397` lines total, `warningAsError = true`, `0` `sorry`, `0` `native_decide`) verified the axiom boundary below:
+An exhaustive `#print axioms` audit over all `96` public declarations across the five modules with declarations (`5,397` lines total, `warningAsError = true`, `0` `sorry`, `0` `native_decide`) verified the axiom boundary below:
 
 | Module | Lines | Public decls | Verified axiom dependencies |
 | --- | ---: | ---: | --- |
@@ -209,7 +209,7 @@ An exhaustive `#print axioms` audit over all `96` public declarations across the
 | `FareyFranelLandau` | 2,219 | 28 | `[propext, Classical.choice, Quot.sound]` |
 | `LiCriterion` | 1,564 | 35 | `[propext, Classical.choice, Quot.sound]` |
 | `Core` | 78 | 1 | `[propext, Classical.choice, Quot.sound]` |
-| `Unconditional` | 111 | 14 | `[propext, Classical.choice, Quot.sound, PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx†]` |
+| `Unconditional` | 111 | 14 | `[propext, Classical.choice, Quot.sound, PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]` |
 | `MertensFareyLi` | 4 | 0 | Root re-export module |
 | **Total** | **5,397** | **96** | Zero `sorryAx`, zero `native_decide` |
 

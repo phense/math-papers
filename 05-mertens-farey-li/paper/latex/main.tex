@@ -104,7 +104,7 @@ Unconditionally, $\sigma_c(\mu) \ge \tfrac12$ (\code{half\us le\us abscissaOfCon
   \item $\mathrm{RH}$;
   \item $R(N) = O_\varepsilon(N^{-1/2+\varepsilon})$ for every $\varepsilon > 0$ (\code{riemann\allowbreak Hypothesis\us iff\us moebius\allowbreak Recip\allowbreak PartialSum\us isBigO});
   \item $\sigma_c(\mu) = \tfrac12$ (\code{riemann\allowbreak Hypothesis\us iff\us abscissa\allowbreak OfConv\us moebius\us eq\us half});
-  \item $\sum_{n \ge 1} \mu(n) n^{-s}$ converges conditionally at every $s \in \mathbb{C}$ with $\RePart(s) > \tfrac12$ (\code{riemann\allowbreak Hypothesis\us iff\us forall\us LSeries\allowbreak Converges\us moebius}).
+  \item $\sum_{n \ge 1} \mu(n) n^{-s}$ converges at every $s \in \mathbb{C}$ with $\RePart(s) > \tfrac12$ (\code{riemann\allowbreak Hypothesis\us iff\us forall\us LSeries\allowbreak Converges\us moebius}).
 \end{enumerate}
 \end{theorem}
 
@@ -225,7 +225,7 @@ and hence for every $n \in \mathbb{N}$ (\code{liCoeff\us succ\us eq\us iteratedD
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-Grouping paired zeros $\{\rho, 1 - \rho\}$ via \code{pairLiTerm} gives $\| \code{pairLiTerm}(n, i) \| \le C R^n \|\rho_i\|^{-2}$ where $R = \sup_i \|w(\rho_i)\| < \infty$. Applying geometric-series expansion on $|z| < 1/(2R)$ and Fubini interchange (\code{Summable.\allowbreak tsum\us comm}) matches $\sum_i \frac{1}{2}(1-z)^{-2}\bigl(((1-z)^{-1} - \rho_i)^{-1} + ((1-z)^{-1} - (1-\rho_i))^{-1}\bigr)$ with $(1-z)^{-2}(\xi'/\xi)((1-z)^{-1})$ via PaperLib's Hadamard series for $\xi'/\xi$. Comparing formal multilinear series yields $\lambda_{n+1} = G^{(n)}(0)/n!$.
+Grouping paired zeros $\{\rho, 1 - \rho\}$ via \code{pairLiTerm} gives $\| \code{pairLiTerm}(n, i) \| \le C R^n \|\rho_i\|^{-2}$ where $R \ge 2$ is a common upper bound for all $\|w(\rho_i)\|$. Applying geometric-series expansion on $|z| < 1/(2R)$ and Fubini interchange (\code{Summable.\allowbreak tsum\us comm}) matches $\sum_i \frac{1}{2}(1-z)^{-2}\bigl(((1-z)^{-1} - \rho_i)^{-1} + ((1-z)^{-1} - (1-\rho_i))^{-1}\bigr)$ with $(1-z)^{-2}(\xi'/\xi)((1-z)^{-1})$ via PaperLib's Hadamard series for $\xi'/\xi$. Comparing formal multilinear series yields $\lambda_{n+1} = G^{(n)}(0)/n!$.
 \end{proof}
 
 \begin{theorem}[Li's criterion]
@@ -243,7 +243,7 @@ Consequently, $\mathrm{RH} \iff (\forall n \ge 1,\; \lambda_n \ge 0) \iff (\fora
 
 Theorem~\code{MathPapers.\allowbreak Mertens\allowbreak Farey\allowbreak Li.\allowbreak riemann\allowbreak Hypothesis\us tfae} in \code{Core} proves the twelve-way \code{List.\allowbreak TFAE} equivalence tying (1)~\code{Riemann\allowbreak Hypothesis} to (2)~Littlewood's Mertens bound $|M(x)| \le C_\varepsilon x^{1/2+\varepsilon}$; (3)~$R(N) = O_\varepsilon(N^{-1/2+\varepsilon})$; (4)~$\sigma_c(\mu) = \tfrac12$; (5)~ordinary convergence of $\sum \mu(n)n^{-s}$ on $\RePart(s) > \tfrac12$; (6)--(9)~the discrete and continuous Franel--Landau--Mikol\'as $L^2$ and $L^1$ Farey bounds; and (10)--(12)~Li's nonnegativity, positivity, and lower-boundedness criteria.
 
-All unconditional results reside exclusively in \code{Mertens\allowbreak Farey\allowbreak Li.\allowbreak Un\allowbreak conditional}, which instantiates all fourteen main theorems---including \code{mertens\us bound}, \code{abscissa\allowbreak Of\allowbreak Conv\us moebius\us eq\us half}, \code{squarefree\allowbreak Count\us error\us isBigO\us two\us fifths}, all four Farey bounds, \code{liCoeff\us pos}, \code{liCoeff\us nonneg}, and \code{bddBelow\us liCoeff}---via \code{PaperLib.\allowbreak Riemann\allowbreak Zeta.\allowbreak re\us eq\us half\us of\us eq\us zero}.
+The results that instantiate the RH axiom reside in \code{Mertens\allowbreak Farey\allowbreak Li.\allowbreak Un\allowbreak conditional}, which instantiates all fourteen main theorems---including \code{mertens\us bound}, \code{abscissa\allowbreak Of\allowbreak Conv\us moebius\us eq\us half}, \code{squarefree\allowbreak Count\us error\us isBigO\us two\us fifths}, all four Farey bounds, \code{liCoeff\us pos}, \code{liCoeff\us nonneg}, and \code{bddBelow\us liCoeff}---via \code{PaperLib.\allowbreak Riemann\allowbreak Zeta.\allowbreak re\us eq\us half\us of\us eq\us zero}.
 
 An exhaustive \code{\#print axioms} audit over all \code{96} public declarations across the five compiled modules (\code{5,397} lines total, built with \code{warningAsError = true}, zero \code{sorry}, zero \code{native\_decide}) confirms the exact axiom boundary in Table~\ref{tab:axioms}.
 

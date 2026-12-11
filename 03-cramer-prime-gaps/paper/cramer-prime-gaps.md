@@ -8,11 +8,11 @@
 
 ## Abstract
 
-We formalize in Lean 4 (`v4.36.0`) a comprehensive suite of Cramér-style and Selberg-style prime-gap theorems derived directly from the Riemann Hypothesis (`RH`). Rather than passing through global error bounds $|\psi(x)-x| \ll \sqrt{x}(\log x)^2$ (which yield only $p_{n+1} - p_n \ll \sqrt{p_n}(\log p_n)^2$), we develop from first principles a smoothed **Hann difference explicit formula** for $\psi_L(y) - \psi_L(x)$ whose zero sum suppresses high zeta zeros $\gamma$ quadratically once $|\gamma| > 1/(L\eta)$. Under `RiemannHypothesis`, a three-band Abel summation analysis of this Hann difference yields:
+We formalize in Lean 4 (`v4.36.0`) a suite of Cramér-style and Selberg-style prime-gap theorems derived directly from the Riemann Hypothesis (`RH`). Rather than passing through global error bounds $|\psi(x)-x| \ll \sqrt{x}(\log x)^2$ (which yield only $p_{n+1} - p_n \ll \sqrt{p_n}(\log p_n)^2$), we develop from first principles a smoothed **Hann difference explicit formula** for $\psi_L(y) - \psi_L(x)$ in which the Hann transform decays as $O((L|\gamma|)^{-3})$ for $|\gamma|>3\pi/L$. Under `RiemannHypothesis`, a three-band Abel summation analysis of this Hann difference yields:
 
 1. Explicit prime-existence intervals $(x, x + 2\sqrt{x}\log x]$ for every $x \ge 2$ (certified below $e^{14}$ via a 106-prime computational ladder), together with the global prime-gap bound $p_{n+1} - p_n \le 2\sqrt{p_n}\log p_n$ and the sharper asymptotic bound $\frac{8}{5}\sqrt{x}\log x$ for $x \ge e^{20}$;
-2. The Schoenfeld short-interval benchmark $\sqrt{x}(\log x)^2/(4\pi)$ for $x \ge e^{21}$, primes between consecutive cubes $x^3 < p < (x+1)^3$ for every real $x \ge 1$ (using a 99-prime ladder below $x = 75$), and primes in $(x^\alpha, (x+1)^\alpha)$ for all $\alpha > 2$;
-3. Short-interval prime-number-theorem asymptotics for $\psi$, $\theta$, and $\pi$ down to length $y \gg \sqrt{x}\log x$, covering every power interval $[x, x + x^\theta]$ with $\theta \in (1/2, 1]$.
+2. The Schoenfeld short-interval benchmark $\sqrt{x}(\log x)^2/(4\pi)$ for $x \ge e^{21}$, primes between consecutive cubes $x^3 < p < (x+1)^3$ for every real $x \ge 1$ (using a 99-prime ladder below $x = 75$), and primes in $(x^\alpha, (x+1)^\alpha)$ for each $\alpha > 2$ and all sufficiently large $x$;
+3. Short-interval prime-number-theorem asymptotics for $\psi$, $\theta$, and $\pi$ for $y \le x$ with $y/(\sqrt{x}\log x) \to \infty$, covering every power interval $(x, x + x^\theta]$ with $\theta \in (1/2, 1]$.
 
 Building further on the Hann difference formula via a continuous Fejér kernel on $\log x$ and a uniform unit-strip zero-count bound, we prove Selberg's mean-square estimate for $\psi_L(x e^\eta) - \psi_L(x)$, derive an explicit measure bound for prime-free short intervals on $[X, 2X]$, deduce Selberg's almost-all prime existence theorem in $(x, x + \varphi(X)(\log X)^2]$ whenever $\varphi(X) \to \infty$, and establish both Selberg's second moment $\sum_{p_n \le X}(p_{n+1}-p_n)^2 \le C X(\log X)^3$ and Cramér's (1921) weighted second moment $\sum_{p_n \le X}(p_{n+1}-p_n)^2 / p_n \le C(\log X)^4$. All conditional core declarations verify strictly under `[propext, Classical.choice, Quot.sound]`, and a separate `Unconditional` module instantiates all 19 conditional main theorems using PaperLib's registered 2026 RH proof pillar.
 
@@ -25,7 +25,7 @@ Understanding the size of gaps $g_n := p_{n+1} - p_n$ between consecutive primes
 Our conditional core is split across three focused modules in `CramerPrimeGaps.Core`:
 
 - `CramerPrimeGaps.HannDiff`: construction of the Hann-smoothed Chebyshev function $\psi_L(x)$, the contour-shifted Hann difference explicit formula on $[x_1, x_2]$, and a three-band Abel-summation bound on the zero sum under `RiemannHypothesis`.
-- `CramerPrimeGaps.ShortIntervals`: explicit Cramér prime gaps ($C = 2$ globally for $x \ge 2$ and $C = 8/5$ for $x \ge e^{20}$), Schoenfeld's benchmark at $e^{21}$, Ingham–Cramér primes between consecutive cubes [6, 12] for all real $x \ge 1$ and $\alpha$-powers ($\alpha > 2$), and short-interval prime-counting asymptotics down to $y \gg \sqrt{x}\log x$.
+- `CramerPrimeGaps.ShortIntervals`: explicit Cramér prime gaps ($C = 2$ globally for $x \ge 2$ and $C = 8/5$ for $x \ge e^{20}$), Schoenfeld's benchmark at $e^{21}$, Ingham–Cramér primes between consecutive cubes [6, 12] for all real $x \ge 1$ and, for each $\alpha > 2$, between consecutive $\alpha$-powers for sufficiently large $x$, and short-interval prime-counting asymptotics for $y \le x$ with $y/(\sqrt{x}\log x) \to \infty$.
 - `CramerPrimeGaps.MeanSquare`: Selberg's $L^2$ Hann-difference estimate on $[X, 2X]$ via a continuous Fejér kernel and uniform unit-strip zero sums, exceptional-set measure bounds, almost-all primes in $(x, x + \varphi(X)(\log X)^2]$, and both Selberg's and Cramér's [4] prime-gap second moments.
 
 Following the formal verification of RH and Dirichlet GRH by Alpöge [14] and the community edition [15], our separate `CramerPrimeGaps.Unconditional` module instantiates all 19 RH-conditional theorems using PaperLib's canonical RH pillar without altering any standard-axiom proof in `Core`.
@@ -172,7 +172,7 @@ $$
 
 In `MeanSquare.lean`, changing variables $x = e^u$ ($u \in [\log X, \log(2X)]$) turns the Hann zero sum into a trigonometric polynomial.
 
-**Lemma 5.1 (Continuous Fejér identity and integral bound).** *Let $S$ be a finite index set with nonnegative weights $w_i \ge 0$, complex amplitudes $a_i \in \mathbb{C}$, real frequencies $\gamma_i \in \mathbb{R}$, and interval $[A, B]$ with $A < B$. Dominating $1_{[A, B]}(u)$ by a shifted continuous Fejér kernel, expanding the squared modulus, bounding the resulting sine-squared factor by $1/(1 + \xi^2)$, and symmetrizing via $2|a_i a_j| \le |a_i|^2 + |a_j|^2$ gives*
+**Lemma 5.1 (Continuous Fejér identity and integral bound).** *Let $S$ be a finite index set with nonnegative weights $w_i \ge 0$, complex amplitudes $a_i \in \mathbb{C}$, real frequencies $\gamma_i \in \mathbb{R}$, and interval $[A, B]$ with $A < B$. Set $R=B-A$ and $K_R(t)=\max(0,1-|t|/R)$. On $[A,B]$ we have $1\le 2K_R(u-(A+B)/2)$. Expanding the square, bounding the Fourier transform of $K_R$ at angular frequency $\omega$ by $5R/(1+(R\omega)^2)$, and applying $2|a_i a_j| \le |a_i|^2 + |a_j|^2$ gives*
 
 $$
 \int_A^B \Bigl|\sum_{i \in S} w_i a_i e^{i\gamma_i u}\Bigr|^2 du \le 10(B - A) \sum_{i \in S} w_i |a_i|^2 \sum_{j \in S} \frac{w_j}{1 + \bigl((B - A)(\gamma_i - \gamma_j)\bigr)^2}
@@ -208,7 +208,7 @@ Choosing $L := \frac{1}{4}\log(1+\delta)$, $\eta := \frac{3}{4}\log(1+\delta)$, 
 
 ### 5.3 Selberg's and Cramér's Prime-Gap Second Moments
 
-Partitioning primes $p_n \in [Y, 2Y]$ ($Y \ge Y_0 := 2^{28}$) into small gaps $g_n < 8$ and dyadic gap bands $2^j \le g_n < 2^{j+1}$ ($3 \le j \le \lfloor \log_2(Y/8)\rfloor$, using pairwise disjoint prime-free intervals $[p_n, p_n + 2^{j-1})$ of scale $\delta = 2^j/(8Y) \in [1/(2Y), 1/4]$), and summing over dyadic spatial shells $Y_k = Y_0 2^k \le X$ plus $p_n < Y_0$, establishes both classic second-moment bounds:
+Partitioning primes $p_n \in [Y, 2Y]$ ($Y \ge Y_0 := 2^{28}$) into small gaps $g_n < 8$ and dyadic gap bands $2^j \le g_n < 2^{j+1}$ ($3 \le j \le \lfloor \log_2(Y/8)\rfloor$, using pairwise disjoint intervals of starting points $[p_n, p_n + 2^{j-1})$ for prime-free intervals at scale $\delta = 2^j/(8Y) \in [1/Y, 1/4]$), and summing over dyadic spatial shells $Y_k = Y_0 2^k \le X$ plus $p_n < Y_0$, establishes both classic second-moment bounds:
 
 **Theorem 5.4 (Selberg 1943 and Cramér 1921 second moments under RH).** *Assume `RiemannHypothesis`. There exist constants $C_1, C_2 > 0$ such that for all $X \ge 2$:*
 
