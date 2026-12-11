@@ -1,0 +1,20 @@
+name = "RobinLagariasDivisorBounds"
+defaultTargets = ["RobinLagariasDivisorBounds"]
+platformIndependent = true
+enableArtifactCache = true
+restoreAllArtifacts = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+warn.sorry = true
+warningAsError = true
+
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/google-deepmind/formal-papers.git"
+rev = "5db6070952aefa02768874818dcfe51087ffacb2"
+
+[[lean_lib]]
+name = "RobinLagariasDivisorBounds"
