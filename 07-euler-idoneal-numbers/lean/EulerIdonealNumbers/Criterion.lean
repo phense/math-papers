@@ -53,4 +53,14 @@ theorem idoneal_iff {n : ℕ} (hn : 0 < n) :
   rw [← Bool.not_eq_true, hasWitness_iff]
   simp [Idoneal, hn]
 
+theorem not_idoneal_of_dvd {n a b : ℕ} (hb : 0 < b) (ha : 2 * b < a)
+    (hg : a.gcd (2 * b) = 1) (hl : a * a ≤ n) (hd : a ∣ n + b * b) :
+    ¬ Idoneal n := by
+  intro hi
+  apply hi.2 a b ((n + b * b) / a)
+  refine ⟨hb, ha, Nat.lt_of_mul_lt_mul_left (a := a) ?_, Nat.mul_div_cancel' hd, ?_⟩
+  · rw [Nat.mul_div_cancel' hd]
+    exact lt_of_le_of_lt hl (Nat.lt_add_of_pos_right (Nat.mul_pos hb hb))
+  · rw [← Nat.gcd_assoc, hg, Nat.gcd_one_left]
+
 end MathPapers.EulerIdonealNumbers

@@ -13,16 +13,6 @@ public section
 
 namespace MathPapers.EulerIdonealNumbers
 
-theorem not_idoneal_of_dvd {n a b : ℕ} (hb : 0 < b) (ha : 2 * b < a)
-    (hg : a.gcd (2 * b) = 1) (hl : a * a ≤ n) (hd : a ∣ n + b * b) :
-    ¬ Idoneal n := by
-  intro hi
-  apply hi.2 a b ((n + b * b) / a)
-  refine ⟨hb, ha, Nat.lt_of_mul_lt_mul_left (a := a) ?_, Nat.mul_div_cancel' hd, ?_⟩
-  · rw [Nat.mul_div_cancel' hd]
-    exact lt_of_le_of_lt hl (Nat.lt_add_of_pos_right (Nat.mul_pos hb hb))
-  · rw [← Nat.gcd_assoc, hg, Nat.gcd_one_left]
-
 private def unionBits (f : ℕ → ℕ) : List ℕ → ℕ
   | [] => 0
   | x :: xs => f x ||| unionBits f xs
@@ -79,10 +69,10 @@ private def moduli : List ℕ :=
 
 -- At offset s the first usable position for a is max(0, a² - s).
 -- If s ≥ a², discard the first (s - a²) mod a bits of the periodic mask instead.
-private def sieve (s : ℕ) : ℕ :=
-  unionBits (fun a ↦ (tile a (20 - a.log2) >>> ((s - a * a) % a)) <<< (a * a - s)) moduli
+private def sieve (k : ℕ) (as : List ℕ) (s : ℕ) : ℕ :=
+  unionBits (fun a ↦ (tile a (k - a.log2) >>> ((s - a * a) % a)) <<< (a * a - s)) as
 
-private theorem excluded {s i : ℕ} (h : (sieve s).testBit i = true) :
+private theorem excluded {k s i : ℕ} {as : List ℕ} (h : (sieve k as s).testBit i = true) :
     ¬ Idoneal (s + i) := by
   obtain ⟨a, -, ha⟩ := bit_union h
   rw [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq, Nat.testBit_shiftRight] at ha
@@ -95,31 +85,24 @@ private theorem excluded {s i : ℕ} (h : (sieve s).testBit i = true) :
     (s - a * a) % a + (i - (a * a - s)) + b * b + (a * a + a * ((s - a * a) / a)) by omega]
   exact hd'
 
-private def checked (j : ℕ) : Bool :=
-  let mask := 2 ^ 1000000 - 1
-  (sieve (1849 + j * 1000000) &&& mask) == mask
+-- The analytic proof needs only the primes through 79 and a single mask.
+private def width : ℕ := 34 ^ 4 - 1849
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
-private theorem coverage : (List.range 100).all checked = true := by
+private theorem short_cover :
+    (sieve 21 (moduli.take 21) 1849 &&& ((1 <<< width) - 1)) = (1 <<< width) - 1 := by
   decide +kernel
 
-/-- Exact classification below the threshold of the analytic theorem. -/
-theorem classification {n : ℕ} (h : n < 10 ^ 8) :
+theorem classification_below {n : ℕ} (h : n < 34 ^ 4) :
     Idoneal n ↔ n ∈ euler := by
   by_cases hs : n ≤ 1848
   · exact classification_initial hs
   refine ⟨fun hi ↦ ?_, idoneal_of_mem⟩
-  let j := (n - 1849) / 1000000
-  let i := (n - 1849) % 1000000
-  have hj : j < 100 := by unfold j; omega
-  have hi' : i < 1000000 := by unfold i; omega
-  have he := List.all_eq_true.mp coverage j (List.mem_range.mpr hj)
-  simp only [checked, beq_iff_eq] at he
-  have hb := congrArg (fun x : ℕ ↦ x.testBit i) he
-  simp only [Nat.testBit_and, Nat.testBit_two_pow_sub_one,
-    decide_eq_true hi', Bool.and_true] at hb
-  have hn : n = 1849 + j * 1000000 + i := by unfold j i; omega
-  exact (excluded hb (hn ▸ hi)).elim
+  have hb := congrArg (fun x : ℕ ↦ x.testBit (n - 1849)) short_cover
+  have hw : n - 1849 < width := by unfold width; omega
+  simp only [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_and, Nat.testBit_two_pow_sub_one,
+    decide_eq_true hw, Bool.and_true] at hb
+  exact (excluded hb (by rw [Nat.add_sub_of_le (by omega : 1849 ≤ n)]; exact hi)).elim
 
 end MathPapers.EulerIdonealNumbers

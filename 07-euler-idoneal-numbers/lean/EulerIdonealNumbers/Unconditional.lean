@@ -7,6 +7,19 @@ import PaperLib.NumberTheory.LSeries.GeneralizedRiemannHypothesis
 
 namespace MathPapers.EulerIdonealNumbers.Unconditional
 
+theorem splitWeight_lower {n t : ℕ} (hn : 0 < n) (ht : 34 ≤ t) (hu : n < (t + 1) ^ 4) :
+    (t : ℝ) ^ 2 / 256 ≤ splitWeight n (t * t) :=
+  MathPapers.EulerIdonealNumbers.splitWeight_lower
+    PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero hn ht hu
+
+theorem exists_split {n : ℕ} (hn : 34 ^ 4 ≤ n) :
+    ∃ p : ℕ, p.Prime ∧ ¬ p ∣ 2 * n ∧ p * p < n ∧ IsSquare (-(n : ZMod p)) :=
+  exists_split_of_grh PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero hn
+
+theorem not_idoneal_of_ge_fourth_power {n : ℕ} (hn : 34 ^ 4 ≤ n) : ¬ Idoneal n :=
+  MathPapers.EulerIdonealNumbers.not_idoneal_of_ge_fourth_power
+    PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero hn
+
 theorem classification (n : ℕ) : Idoneal n ↔ n ∈ euler :=
   classification_of_grh PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero n
 

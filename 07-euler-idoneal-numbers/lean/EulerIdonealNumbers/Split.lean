@@ -1,6 +1,6 @@
 module
 
-public import EulerIdonealNumbers.Sieve
+public import EulerIdonealNumbers.Criterion
 public import Mathlib.Data.ZMod.Basic
 
 /-!
