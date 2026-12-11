@@ -12,7 +12,7 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{array}
 \usepackage{booktabs}
-\usepackage{natbib}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
 
 \hypersetup{
@@ -47,113 +47,61 @@
 \date{2026-12-11}
 
 \setlength{\emergencystretch}{3em}
-\begin{document}
-
-\maketitle
-
-\begin{abstract}
-We present a self-contained analytic development and complete machine-checked Lean~4
-formalization of the von Koch and Schoenfeld error theory for the Chebyshev functions
-$\psi(x)$ and $\theta(x)$ and the prime-counting function $\pi(\lfloor x \rfloor)$ relative to
-both the offset logarithmic integral $\Li(x) = \int_2^x dt/\log t$ and the Cauchy
-principal-value integral $\li(x)$. Working first strictly under standard Lean axioms
-(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), we prove exact Abel summation
-identities and unconditional $\varepsilon$-power transfer theorems between $\psi(x) - x$,
-$\theta(x) - x$, and $\pi(\lfloor x \rfloor) - \Li(x)$. Next, using a Hann-window smoothed
-explicit formula for $\psi(x)$ with smoothing parameter $L = 4\pi/\sqrt{x}$ and zero-sum
-splitting at $\gamma = \sqrt{x}$, we obtain sharp Schoenfeld estimates preserving an explicit
-secondary saving:
-\[
-  |\psi(x) - x|,\ |\theta(x) - x|
-  < \frac{\sqrt{x}\,(\log x)^2}{8\pi} - \frac{1}{8}\sqrt{x}\log x
-  \qquad \text{for all } x \ge e^{400}
-\]
-under the Riemann Hypothesis (\texttt{RiemannHypothesis}), using a purely symbolic cutoff rather
-than finite computational zero tables. Dividing by $\log x$ converts the secondary term into
-$-\frac{1}{8}\sqrt{x}$, which strictly dominates the partial-summation integral tail
-$\le \sqrt{x}/(4\pi)$ with linear margin $\frac{1}{8} - \frac{1}{4\pi} > \frac{1}{24}$, yielding
-sharp eventual bounds
-$|\pi(\lfloor x \rfloor) - \Li(x)| < \sqrt{x}\log x / (8\pi)$ and
-$|\pi(\lfloor x \rfloor) - \li(x)| < \sqrt{x}\log x / (8\pi)$, alongside six complete
-``if and only if'' characterizations of \texttt{RiemannHypothesis}. Finally, instantiating the
-core library with PaperLib's canonical pillar for the November~2026 formal proof of the Riemann
-Hypothesis renders all fourteen conditional consequences unconditional Lean~4 theorems across a
-verified axiom boundary.
-\end{abstract}
-
 \subjclass{11N05, 11M26 (Primary); 68V20 (Secondary)}
 \keywords{Riemann hypothesis, prime-counting function, von Koch bound, Schoenfeld bound, Chebyshev functions, logarithmic integral, Lean~4, formal verification}
 
+\begin{document}
+% Keep reference numbers in the same order as the Markdown bibliography.
+\nocite{Riemann1859,VonKoch1901,RosserSchoenfeld1962,Schoenfeld1976}
+\nocite{Edwards1974,Titchmarsh1986,IwaniecKowalski2004,MontgomeryVaughan2006}
+\nocite{Alpoege2026RH,LeanRHCommunity2026}
+
+\makeatletter
+\let\paperdate\@date
+\maketitle
+\let\@date\paperdate
+\makeatother
+
+\begin{abstract}
+We formalize in Lean~4 six criteria for the Riemann hypothesis (RH). For each of $\psi(x)-x$, $\pi(\lfloor x\rfloor)-\mathrm{Li}(x)$ and $\pi(\lfloor x\rfloor)-\mathrm{li}(x)$ we give two criteria, one with exponent $1/2+\varepsilon$ and one with coefficient $1/(8\pi)$.
+We retain a secondary term in the proof of Schoenfeld's bounds.
+Under RH we obtain
+\[
+\max\bigl(|\psi(x)-x|,|\theta(x)-x|\bigr)
+< \frac{\sqrt{x}(\log x)^2}{8\pi}-\frac18\sqrt{x}\log x
+\qquad (x\ge e^{400}).
+\]
+After division by $\log x$, the saving $\sqrt{x}/8$ exceeds the upper bound $\sqrt{x}/(4\pi)$ from the tail integral in Abel summation.
+The difference absorbs the fixed endpoint terms.
+For all sufficiently large $x$, both prime-counting errors are therefore less than $\sqrt{x}\log x/(8\pi)$ in absolute value.
+\end{abstract}
+
 \section{Introduction}
 
-In his foundational 1859 memoir~\cite{Riemann1859}, Bernhard Riemann connected the oscillatory
-fluctuation in the distribution of prime numbers to the nontrivial zeros of $\zeta(s)$ and
-conjectured that every nontrivial zero lies on the critical line $\RePart(s) = \frac{1}{2}$
-(the Riemann Hypothesis, $\mathrm{RH}$). In 1901, Helge von Koch~\cite{VonKoch1901} proved that
-$\mathrm{RH}$ implies the near-square-root asymptotic error bounds
+Riemann~\citep{Riemann1859} related the distribution of primes to the zeros of $\zeta(s)$ in 1859.
+His hypothesis (RH) states that every nontrivial zero has real part $1/2$.
+In 1901 von Koch~\citep{VonKoch1901} deduced from RH the error estimates
 \begin{equation}\label{eq:von-koch}
   \psi(x) - x = O\!\left(\sqrt{x}\,(\log x)^2\right), \quad
   \theta(x) - x = O\!\left(\sqrt{x}\,(\log x)^2\right), \quad
   \pi(x) - \li(x) = O\!\left(\sqrt{x}\,\log x\right).
 \end{equation}
-Building on the computational explicit-formula program of Rosser and
-Schoenfeld~\cite{RosserSchoenfeld1962}, Lowell Schoenfeld~\cite{Schoenfeld1976} determined sharp
-explicit leading constants---namely $\frac{1}{8\pi}$---showing under $\mathrm{RH}$ that
-$|\psi(x) - x| < \sqrt{x}(\log x)^2/(8\pi)$ for $x \ge 73.2$,
-$|\theta(x) - x| < \sqrt{x}(\log x)^2/(8\pi)$ for $x \ge 599$, and
-$|\pi(x) - \li(x)| < \sqrt{x}\log x/(8\pi)$ for $x \ge 2657$, by combining asymptotic
-explicit-formula estimates with numerical zero verification at modest heights. Textbook treatments
-appear in Edwards~\cite{Edwards1974}, Titchmarsh~\cite[Ch.~XIV]{Titchmarsh1986},
-Iwaniec--Kowalski~\cite{IwaniecKowalski2004}, and
-Montgomery--Vaughan~\cite[Ch.~13]{MontgomeryVaughan2006}.
+Rosser and Schoenfeld~\citep{RosserSchoenfeld1962} developed explicit estimates for the prime-counting functions.
+Under RH, Schoenfeld~\citep{Schoenfeld1976} bounded $|\psi(x)-x|$ and $|\theta(x)-x|$ by $\sqrt{x}(\log x)^2/(8\pi)$ for $x\ge73.2$ and $x\ge599$, respectively.
+His bound for $|\pi(x)-\mathrm{li}(x)|$ is $\sqrt{x}\log x/(8\pi)$ for $x\ge2657$.
+For the analytic background see Edwards~\citep{Edwards1974}, Titchmarsh~\citep[Ch.~XIV]{Titchmarsh1986}, Iwaniec--Kowalski~\citep{IwaniecKowalski2004} and Montgomery--Vaughan~\citep[Ch.~13]{MontgomeryVaughan2006}.
 
-In November~2026, Levent Alp{\"o}ge (working with Claude) released a formal Lean~4 proof of both
-the classical Riemann Hypothesis for $\zeta(s)$ and the Generalized Riemann Hypothesis (GRH) for
-Dirichlet $L$-functions~\cite{Alpoege2026RH}, which Luke Sernau and the Lean community
-streamlined and kernel-checked in
-\texttt{leanprover-community/\allowbreak riemann-hypothesis}~\cite{LeanRHCommunity2026}. As
-noted in PaperLib~\cite{LeanRHCommunity2026}, the scope of that breakthrough covers $\zeta(s)$ and
-Dirichlet $L$-functions over $\mathbb{Q}$, and clean formal reuse separates an axiomatically
-pure conditional library from the single imported pillar
-\texttt{PaperLib.\allowbreak RiemannZeta.\allowbreak re\_\allowbreak eq\_\allowbreak half\_\allowbreak of\_\allowbreak eq\_\allowbreak zero}.
+PaperLib's \texttt{VonKoch} module gives the asymptotic bounds under RH.
+Its \texttt{SchoenfeldTheta} module proves Schoenfeld's estimate for $\theta$ for sufficiently large $x$ and two criteria for RH in terms of $\theta$.
+To carry the coefficient $1/(8\pi)$ over to $\pi$, we need an estimate for $\theta$ that also accounts for the integral in Abel summation.
 
-\paragraph{Relation to PaperLib and mathematical contributions.}
-Prior modules in PaperLib contain two complementary pieces, neither of which completes the
-Schoenfeld/von Koch picture across all three counting functions:
-\begin{itemize}
-  \item \texttt{PaperLib.\allowbreak NumberTheory.\allowbreak Riemann\allowbreak Hypothesis.\allowbreak VonKoch} proves the four forward
-  asymptotic $O$-bounds~\eqref{eq:von-koch} under $\mathrm{RH}$ (via Quasi-RH contour
-  estimates) with unspecified leading constants, no $\psi$/$\pi$ equivalences, and no sharp
-  $\frac{1}{8\pi}$ constant.
-  \item PaperLib's \texttt{Schoenfeld\allowbreak Theta} module
-  proves two RH equivalences and Schoenfeld's bound
-  $|\theta(x)-x|<\sqrt{x}(\log x)^2/(8\pi)$ for sufficiently large $x$.
-  Here we also obtain a secondary saving and treat $\psi$ and both prime-counting errors.
-\end{itemize}
-The present work closes all of these gaps in Lean~4 (\texttt{VonKoch\allowbreak PrimeError.\allowbreak Core} and
-\texttt{VonKoch\allowbreak PrimeError.\allowbreak Unconditional}):
-\begin{enumerate}
-  \item We prove exact unconditional Abel summation identities and $\varepsilon$-power transfer
-  theorems between $\psi$, $\theta$, and $\pi(\lfloor x \rfloor) - \Li(x)$.
-  \item Using only PaperLib's public Hann-smoothed explicit formula for $\psi(x)$ and symbolic
-  zero-sum estimates, we prove Schoenfeld's sharp constant $\frac{1}{8\pi}$ simultaneously for
-  both $\psi(x)$ and $\theta(x)$ with an \emph{explicit secondary saving} $-\frac{1}{8}\sqrt{x}\log x$
-  for all $x \ge e^{400}$. Crucially, while Schoenfeld~\cite{Schoenfeld1976} attains low
-  numerical thresholds ($73.2$, $599$, $2657$) using tabulated prime computations and low zeros,
-  choosing the symbolic threshold $x \ge e^{400}$ replaces all external tables by a short
-  pure-Taylor domination inequality ($u^3 \le 48 e^{u/2}$ for $u = \log x \ge 400$), making
-  the entire proof self-contained inside Lean~4.
-  \item Dividing $|\theta(x) - x| < \sqrt{x}(\log x)^2/(8\pi) - \frac{1}{8}\sqrt{x}\log x$ by
-  $\log x$ exposes $-\frac{1}{8}\sqrt{x}$, which absorbs both the Abel tail integral
-  $\le \sqrt{x}/(4\pi)$ (since $\frac{1}{8} - \frac{1}{4\pi} > \frac{1}{24}$) and the finite
-  lower-endpoint constants, establishing the sharp eventual Schoenfeld bounds
-  $|\pi(\lfloor x \rfloor) - \Li(x)| < \sqrt{x}\log x/(8\pi)$ and
-  $|\pi(\lfloor x \rfloor) - \li(x)| < \sqrt{x}\log x/(8\pi)$.
-  \item We assemble six complete bidirectional characterizations of \texttt{RiemannHypothesis}
-  across $\psi$, $\pi - \Li$, and $\pi - \li$ (both $\varepsilon$-power and sharp
-  $\frac{1}{8\pi}$ forms), and provide 14 unconditional theorem instantiations in
-  \texttt{VonKochPrimeError.Unconditional}.
-\end{enumerate}
+We smooth the explicit formula for $\psi$ with a Hann window of width $L=4\pi/\sqrt{x}$ and split the sum over zeros at height $\sqrt{x}$.
+Keeping the negative term linear in $\log x$ saves $\sqrt{x}\log x/8$ in the bound for each Chebyshev function.
+Our threshold $x\ge e^{400}$ is much larger than Schoenfeld's.
+It allows us to bound the remainder using $u^3\le48e^{u/2}$ for $u=\log x\ge400$ without a table of zeros.
+
+The margin $1/8-1/(4\pi)>1/24$ suffices for both conventions for the logarithmic integral.
+In the converse direction, the Abel summation identities transfer bounds of order $x^{1/2+\varepsilon}$ back to $\theta$, where PaperLib's Mellin transform argument applies.
 
 \section{Preliminaries and Definitions}
 
@@ -339,12 +287,10 @@ Summing these three bounds gives
 $|\theta(x) - x| \le (2C_1/\varepsilon + 2 + 2C_1)x^{1/2 + \varepsilon} < C' x^{1/2 + \varepsilon}$.
 \end{proof}
 
-\section{Sharp Schoenfeld $1/(8\pi)$ Bounds with Secondary Saving for $\psi$ and $\theta$}
+\section{Schoenfeld $1/(8\pi)$ Bounds with Secondary Saving for $\psi$ and $\theta$}
 
-We now pass to conditional estimates under \texttt{RiemannHypothesis}. By optimizing the Hann
-smoothing parameter at $L = 4\pi/\sqrt{x}$ and carefully retaining the negative linear zero-sum
-coefficient, we establish Schoenfeld's $\frac{1}{8\pi}$ leading constant for both $\psi(x)$ and
-$\theta(x)$ together with an explicit $-\frac{1}{8}\sqrt{x}\log x$ saving.
+With $L=4\pi/\sqrt{x}$, the sum over zeros contributes a negative term linear in $\log x$.
+We keep this term for the partial summation in Section~5.
 
 \begin{lemma}[Combined zero-sum bound under $\mathrm{RH}$]\label{lem:zero-sum}
 Assume \texttt{RiemannHypothesis}. Let $x \ge 750000$, $y > 0$, $T \in \R$, and set
@@ -432,7 +378,7 @@ and $50 c \le \frac{1}{8} c u$. Hence
 $-\frac{1}{8} c u + 44 c + 2u^2 + 28u + 405 < -\frac{1}{8} c u + 50 c \le 0$.
 \end{proof}
 
-\begin{theorem}[Sharp Schoenfeld bounds with secondary saving]\label{thm:schoenfeld-saving}
+\begin{theorem}[Schoenfeld bounds with secondary saving]\label{thm:schoenfeld-saving}
 Assume \texttt{RiemannHypothesis}. Then for all $x \ge e^{400}$:
 \begin{align}
   |\psi(x) - x| &< \frac{\sqrt{x}\,(\log x)^2}{8\pi} - \frac{1}{8}\sqrt{x}\log x, \label{eq:psi-saving}\\
@@ -476,13 +422,12 @@ $\theta(x) - x$, proving~\eqref{eq:theta-saving}. Dropping the positive term
 $\frac{1}{8}\sqrt{x}\log x$ gives the strict $\frac{1}{8\pi}$ bounds.
 \end{proof}
 
-\section{Sharp Schoenfeld $1/(8\pi)$ Bounds for $\pi(\lfloor x \rfloor) - \Li(x)$ and $\li(x)$}
+\section{Schoenfeld $1/(8\pi)$ Bounds for $\pi(\lfloor x \rfloor) - \Li(x)$ and $\li(x)$}
 
-We now show how the secondary saving in~\eqref{eq:theta-saving} yields Schoenfeld's exact leading
-constant $\frac{1}{8\pi}$ for both $\pi(\lfloor x \rfloor) - \Li(x)$ and
-$\pi(\lfloor x \rfloor) - \li(x)$.
+Dividing~\eqref{eq:theta-saving} by $\log x$ leaves a saving of $\sqrt{x}/8$.
+The integral in Abel summation costs at most $\sqrt{x}/(4\pi)$ above the cutoff.
 
-\begin{theorem}[Sharp Schoenfeld bounds for $\pi - \Li$ and $\pi - \li$]\label{thm:pi-schoenfeld}
+\begin{theorem}[Schoenfeld bounds for $\pi - \Li$ and $\pi - \li$]\label{thm:pi-schoenfeld}
 Assume \texttt{RiemannHypothesis}. Then:
 \begin{enumerate}
   \item There exists $X_0 > 0$ such that for all $x > X_0$,
@@ -541,8 +486,7 @@ For~(2), setting $X_0' := \max(X_0, 2)$ ensures $x > 1$, so~\eqref{eq:pv-offset}
 $|\pi(\lfloor x \rfloor) - \li(x)| \le |\pi(\lfloor x \rfloor) - \Li(x)| + |\li(2)| < \sqrt{x}\log x / (8\pi)$.
 \end{proof}
 
-We also re-export PaperLib's four asymptotic von Koch estimates along the filter \texttt{atTop}
-($x \to +\infty$) under a unified module interface:
+PaperLib gives the following estimates as $x\to+\infty$.
 
 \begin{corollary}[Von Koch asymptotic $O$-bounds]\label{cor:von-koch-bigo}
 Assuming \texttt{RiemannHypothesis}, as $x \to +\infty$:
@@ -554,13 +498,9 @@ Assuming \texttt{RiemannHypothesis}, as $x \to +\infty$:
 \end{align*}
 \end{corollary}
 
-\section{Six Equivalent Characterizations of the Riemann Hypothesis}
+\section{Six criteria for the Riemann hypothesis}
 
-Combining PaperLib's Mellin-analytic converse theorem for $\theta(x)$ with Theorems~\ref{thm:eps-transfers},
-\ref{thm:schoenfeld-saving}, and~\ref{thm:pi-schoenfeld} yields six complete bidirectional
-characterizations of the Riemann Hypothesis.
-
-\begin{theorem}[Six equivalent characterizations of \texttt{RiemannHypothesis}]\label{thm:six-iff}
+\begin{theorem}[Six criteria for \texttt{RiemannHypothesis}]\label{thm:six-iff}
 Each of the following six statements is unconditionally equivalent to \texttt{RiemannHypothesis}:
 \begin{enumerate}
   \item For every $\varepsilon > 0$ there exists $C > 0$ such that
@@ -579,7 +519,6 @@ Each of the following six statements is unconditionally equivalent to \texttt{Ri
 \end{theorem}
 
 \begin{proof}
-We establish each equivalence cleanly using our modular chain:
 \begin{itemize}
   \item \emph{Characterization~(1):} Under $\mathrm{RH}$, Theorem~\ref{thm:schoenfeld-saving} gives
   $|\psi(x) - x| < \sqrt{x}(\log x)^2/(8\pi)$ for $x \ge X_1 := \max(e^{400}, 1)$. Using
@@ -617,26 +556,18 @@ We establish each equivalence cleanly using our modular chain:
 \end{itemize}
 \end{proof}
 
-\section{Unconditional Resolution via the 2026 Formal Proof of RH}
+\section{Dependence on the Riemann hypothesis}
 
-In November~2026, Alp{\"o}ge~\cite{Alpoege2026RH} released a formal Lean~4 proof of both the
-Riemann Hypothesis and Dirichlet GRH, streamlined and verified against multiple independent
-kernels in~\cite{LeanRHCommunity2026}. In the \texttt{FormalPapers}/\texttt{PaperLib} corpus,
-this theorem is registered as the canonical megatheorem pillar
-\[
-  \texttt{PaperLib.RiemannZeta.re\_eq\_half\_of\_eq\_zero} : \texttt{\_root\_.RiemannHypothesis}.
-\]
-Inside \texttt{VonKochPrimeError.\allowbreak Unconditional}, passing this single argument to our
-conditional results in \texttt{VonKochPrimeError.\allowbreak Core} converts all fourteen conditional
-statements---the two secondary-saving Schoenfeld inequalities ($\psi$, $\theta$), the four sharp
-$\frac{1}{8\pi}$ inequalities ($\psi$, $\theta$, $\pi - \Li$, $\pi - \li$), the four
-$\varepsilon$-power bounds ($\psi$, $\theta$, $\pi - \Li$, $\pi - \li$), and the four von Koch
-$O$-bounds---into unconditional Lean~4 theorems without modifying any proof in
-\texttt{VonKochPrimeError.Core}. Should a downstream project link directly against the standalone
-kernel-verified \texttt{riemann-hypothesis} proof, replacing that single imported term eliminates
-the megatheorem axiom completely.
+The Abel summation identities and the six equivalences in Theorem 6.1 use only the standard axioms of Lean.
+In \texttt{VonKochPrimeError.\allowbreak Core} the forward estimates take RH as a hypothesis.
+The module \texttt{VonKochPrimeError.\allowbreak Unconditional} supplies \texttt{PaperLib.\allowbreak RiemannZeta.\allowbreak re\_\allowbreak eq\_\allowbreak half\_\allowbreak of\_\allowbreak eq\_\allowbreak zero} in fourteen proofs.
+Two retain the secondary term for $\psi$ and $\theta$.
+For each of the four errors we also obtain a bound with coefficient $1/(8\pi)$, an $\varepsilon$-power bound and a von Koch estimate.
 
-\section{Lean~4 Formalization Architecture and Axiom Audit}
+PaperLib represents RH by a private axiom. The kernel checks these corollaries relative to that axiom.
+The build does not replay the proof announced by Alp{\"o}ge~\citep{Alpoege2026RH} or its community edition~\citep{LeanRHCommunity2026}.
+
+\section{Lean formalization and axiom audit}
 
 We used Lean~4.36.0 with \texttt{autoImplicit} and \texttt{relaxedAutoImplicit} disabled
 and both \texttt{warn.sorry} and \texttt{warningAsError} enabled.
@@ -660,12 +591,10 @@ Theorem~\ref{thm:schoenfeld-saving} (cond.) & \texttt{abs\_\allowbreak psi\_\all
 Theorem~\ref{thm:pi-schoenfeld} (cond.) & \texttt{exists\_\allowbreak abs\_\allowbreak primeCounting\_\allowbreak sub\_\allowbreak logIntegral\_\allowbreak lt\_\allowbreak sqrt\_\allowbreak mul\_\allowbreak log\_\allowbreak div\_\allowbreak eight\_\allowbreak pi\_\allowbreak of\_\allowbreak rh}, \texttt{exists\_\allowbreak abs\_\allowbreak primeCounting\_\allowbreak sub\_\allowbreak pvLogIntegral\_\allowbreak lt\_\allowbreak sqrt\_\allowbreak mul\_\allowbreak log\_\allowbreak div\_\allowbreak eight\_\allowbreak pi\_\allowbreak of\_\allowbreak rh} & \texttt{propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound} \\
 Corollary~\ref{cor:von-koch-bigo} (cond.) & \texttt{isBigO\_\allowbreak psi\_\allowbreak sub\_\allowbreak self\_\allowbreak of\_\allowbreak rh}, \texttt{isBigO\_\allowbreak theta\_\allowbreak sub\_\allowbreak self\_\allowbreak of\_\allowbreak rh}, \texttt{isBigO\_\allowbreak primeCounting\_\allowbreak sub\_\allowbreak logIntegral\_\allowbreak of\_\allowbreak rh}, \texttt{isBigO\_\allowbreak primeCounting\_\allowbreak sub\_\allowbreak pvLogIntegral\_\allowbreak of\_\allowbreak rh} & \texttt{propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound} \\
 Theorem~\ref{thm:six-iff} (6 equivs.) & \texttt{riemannHypothesis\_\allowbreak iff\_\allowbreak forall\_\allowbreak abs\_\allowbreak psi\_\allowbreak sub\_\allowbreak lt\_\allowbreak rpow}, \texttt{riemannHypothesis\_\allowbreak iff\_\allowbreak exists\_\allowbreak abs\_\allowbreak psi\_\allowbreak sub\_\allowbreak lt\_\allowbreak sqrt\_\allowbreak mul\_\allowbreak log\_\allowbreak sq\_\allowbreak div\_\allowbreak eight\_\allowbreak pi}, \texttt{riemannHypothesis\_\allowbreak iff\_\allowbreak forall\_\allowbreak abs\_\allowbreak primeCounting\_\allowbreak sub\_\allowbreak logIntegral\_\allowbreak le\_\allowbreak rpow}, \texttt{riemannHypothesis\_\allowbreak iff\_\allowbreak exists\_\allowbreak abs\_\allowbreak primeCounting\_\allowbreak sub\_\allowbreak logIntegral\_\allowbreak lt\_\allowbreak sqrt\_\allowbreak mul\_\allowbreak log\_\allowbreak div\_\allowbreak eight\_\allowbreak pi}, \texttt{riemannHypothesis\_\allowbreak iff\_\allowbreak forall\_\allowbreak abs\_\allowbreak primeCounting\_\allowbreak sub\_\allowbreak pvLogIntegral\_\allowbreak le\_\allowbreak rpow}, \texttt{riemannHypothesis\_\allowbreak iff\_\allowbreak exists\_\allowbreak abs\_\allowbreak primeCounting\_\allowbreak sub\_\allowbreak pvLogIntegral\_\allowbreak lt\_\allowbreak sqrt\_\allowbreak mul\_\allowbreak log\_\allowbreak div\_\allowbreak eight\_\allowbreak pi} & \texttt{propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound} \\
-Unconditional suite (Section~7) & \texttt{MathPapers.\allowbreak VonKochPrimeError.\allowbreak Unconditional.*} (14 theorems covering $\psi$, $\theta$, $\pi - \Li$, and $\pi - \li$) & \texttt{propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound}, \texttt{PaperLib.\allowbreak RiemannZeta.\allowbreak re\_\allowbreak eq\_\allowbreak half\_\allowbreak of\_\allowbreak eq\_\allowbreak zero.\allowbreak megatheoremAx\textdagger} \\
+Corollaries using RH (Section~7) & \texttt{MathPapers.\allowbreak VonKochPrimeError.\allowbreak Unconditional.*} (14 theorems covering $\psi$, $\theta$, $\pi - \Li$, and $\pi - \li$) & \texttt{propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound}, \texttt{PaperLib.\allowbreak RiemannZeta.\allowbreak re\_\allowbreak eq\_\allowbreak half\_\allowbreak of\_\allowbreak eq\_\allowbreak zero.\allowbreak megatheoremAx\textdagger} \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
 
 \paragraph{Artifact layout.}
 The standard-axiom core resides in
@@ -676,14 +605,12 @@ and the umbrella module in
 \texttt{02-\allowbreak von-\allowbreak koch-\allowbreak prime-\allowbreak error/\allowbreak lean/\allowbreak VonKoch\allowbreak PrimeError.\allowbreak lean}.
 
 \paragraph{AI-assistance disclosure.}
-The Lean~4 formalization, proof engineering, and manuscript drafting were carried out with
-assistance from AI coding agents under the human author's direction, review, and
-responsibility. In accordance with arXiv and formal-mathematics community standards, AI
-systems are not listed as co-authors; mathematical correctness rests on independent machine
-verification by the Lean~4 kernel (\texttt{v4.36.0}) with zero \texttt{sorry} and explicit
-\texttt{\#print axioms} audits.
+Peter Hense is the sole author and takes responsibility for the mathematics, formalization and exposition.
+AI coding agents assisted with the proofs and manuscript.
+The Lean~4 kernel (\texttt{v4.\allowbreak 36.\allowbreak 0}) independently checked the proofs, and \texttt{\#print axioms} identified the assumptions of each audited declaration.
 
-\bibliographystyle{plainnat}
+\renewcommand{\bibfont}{\raggedright}
+\bibliographystyle{unsrtnat}
 \bibliography{references}
 
 \end{document}

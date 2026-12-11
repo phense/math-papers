@@ -8,15 +8,7 @@
 
 ## Abstract
 
-We formalize in Lean 4 (`v4.36.0`) a complete proof of Robin's (1984) criterion and Lagarias's (2002) elementary reformulation for the sum-of-divisors function $\sigma(n)$, establishing both their conditional derivation from `RiemannHypothesis` and their full bidirectional equivalences without any unproved Robin axioms. Our conditional core separates cleanly into modular components:
-
-1. Explicit Riemann-Hypothesis bounds on the integrated Chebyshev function $\psi_1(t)$, $\psi(u)$, prime gaps $q' = \mathrm{nextPrime}(q)$, the Stieltjes–Abel Mertens tail $H_\psi(q)$, and a closed-form Abel lower bound `abelS2LB` for $\sum_{y < p \le q} p^{-2}$, proved directly from the explicit formula for $\psi_1$ without appealing to Schoenfeld's numerical zero tables;
-2. The structural theory of colossally abundant (CA) numbers $N \ge 720{,}720$, including the exact CA–Chebyshev $\psi$-miracle identity that absorbs both $\log I(N) - \gamma - \log\log\log N$ and the $\psi - \theta$ discrepancy into nonpositive primewise terms;
-3. Pure-`Nat` $10^{12}$-scaled kernel certificates (`decide +kernel`, zero `native_decide`) covering CA Regimes 0–2 ($q = 13$, $17 \le q \le 100{,}000$, and $100{,}000 \le q \le 200{,}000{,}000$) as well as Lagarias's inequality on all $2 \le n \le 5040$;
-4. A zero-calculus asymptotic Regime 3 analysis ($q \ge 200{,}000{,}000$) proving $G(N) < e^\gamma$ for all CA numbers $N > 5040$, hence $\sigma(n) < e^\gamma n \log\log n$ for all $n > 5040$ (sharp at $n = 5040$) and Ramanujan's positivity criterion;
-5. Lagarias's global bound $\sigma(n) \le H_n + e^{H_n}\log H_n$ ($n \ge 1$, equality at $n = 1$, strict for $n \ge 2$) together with a converse via DeTemple upper bounds and Nicolas's $\Omega_+$-oscillation applied to $\mathrm{lcm}(1, \dots, \lfloor y \rfloor)$.
-
-Every declaration in `RobinLagariasDivisorBounds.Core` (148 public declarations) verifies strictly under `[propext, Classical.choice, Quot.sound]`, while `RobinLagariasDivisorBounds.Unconditional` instantiates all 8 main theorems via PaperLib's canonical 2026 RH proof pillar.
+We formalize in Lean 4 two criteria for the Riemann hypothesis in terms of the divisor sum $\sigma(n)$. Robin's inequality holds for all $n>5040$ if and only if the Riemann hypothesis holds. Lagarias's inequality gives an equivalent criterion for all $n\ge1$, with equality only at $n=1$. The proof of Robin's bound reduces to colossally abundant numbers. Writing $q$ for the largest prime factor, we express $\log(\sigma(n)/n)$ in terms of the Chebyshev function $\psi$ and a sum of nonpositive corrections. For $q\ge 2\cdot10^8$ we bound the corrections analytically. For smaller $q$ the Lean kernel checks finite certificates. A separate computation verifies Lagarias's inequality for $2\le n\le5040$. For the converse we use Nicolas's oscillation theorem.
 
 ---
 
@@ -36,13 +28,11 @@ $$
 
 with equality at $n = 1$ and strict inequality for every $n \ge 2$.
 
-Historically, proving Robin's inequality under `RH` has required checking colossally abundant (CA) numbers [5, 13, 14] against sharp estimates on $\theta(x) = \sum_{p \le x} \log p$ and $\psi(x) = \sum_{n \le x} \Lambda(n)$ due to Rosser–Schoenfeld [6] and Schoenfeld [7]. While PaperLib already contains conditional equivalence infrastructure and previously kept Robin's inequality as an unproved `megatheorem` axiom in an upstream pillars module, delivering a self-contained, standard-axiom Lean 4 proof of `RH ↔ Robin` and `RH ↔ Lagarias` addresses three main engineering challenges:
+For Robin's inequality it suffices to consider colossally abundant (CA) numbers [5, 13, 14]. Let $N$ be such a number and $q$ its largest prime factor. The exponents in the prime factorization of $N$ determine how closely $\log N$ approximates $\psi(q)$. They also determine the sign of each correction term when we express $\log I(N)$ in terms of $\psi(q)$.
 
-1. **Avoiding high-cutoff zero tables:** Schoenfeld's classical RH bounds rely on stored zero computations; we instead derive explicit bounds on $\psi_1(t)$, $\psi(u)$, next primes, Mertens tails, and $\sum_{y < p \le q} p^{-2}$ directly from the explicit formula for $\psi_1(t)$ using only Ramanujan's critical-line constant $\tau = \sum_\rho |\rho|^{-2} < 0.047$.
-2. **Exact cancellation at CA numbers:** Converting $\log I(N) - \gamma - \log\log\log N$ into Chebyshev's $\psi$-weight via the $\psi$-miracle identity eliminates $\psi - \theta$ corrections and the $\sum_{p > q} \delta_p$ tail over the transition regime, leaving a quadratic concavity penalty balanced by $\sum_{y_2 < p \le q} p^{-2}$.
-3. **Bridging $q \in [13, 2\cdot 10^8]$ and $2 \le n \le 5040$ inside Lean's kernel:** Using $10^{12}$-scaled natural-number interval arithmetic and logarithmic-depth divide-and-conquer verification (`runRange`) checked via `decide +kernel` (with zero `native_decide`), every finite regime closes purely inside Lean's trusted kernel, complementing our zero-calculus Regime 3 proof for $q \ge 2\cdot 10^8$.
+Explicit estimates for $\theta(x)=\sum_{p\le x}\log p$ and $\psi(x)=\sum_{n\le x}\Lambda(n)$ go back to Rosser and Schoenfeld [6, 7]. Here we start with the explicit formula for the integral $\psi_1$ of $\psi$. Under RH the bound $\sum_\rho |\rho|^{-2}<0.047$ controls the contribution of the zeros. This yields estimates for $\psi$, the next prime after $q$ and the Mertens remainder without a table of individual zeros.
 
-Following the formalization of RH and Dirichlet GRH by Alpöge [15] and the community edition [16], our separate `RobinLagariasDivisorBounds.Unconditional` module instantiates all 8 conditional main theorems using PaperLib's canonical pillar `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`, discharging Robin's and Lagarias's inequalities unconditionally without importing any upstream Robin pillars or axioms.
+For $q\ge2\cdot10^8$, the negative contribution of primes occurring to the first power in $N$ outweighs the error terms. Below that threshold we use interval arithmetic on integers scaled by $10^{12}$. The same arithmetic handles the finite range where Robin's bound cannot be used to deduce Lagarias's inequality.
 
 ---
 
@@ -92,7 +82,7 @@ $$
 \mathrm{mertensPsiTailUB}(q) := E_1(q) w(q) + \frac{2 + \frac{3}{\log q} + \frac{2}{(\log q)^2}}{\log q} \left(\frac{0.094}{\sqrt{q}} + \frac{1.84}{q} + \frac{9}{q^2}\right).
 $$
 
-Furthermore, monotonicity and convexity of $t \mapsto -\log\log t$ yield the quadratic concavity bound (`concavity_error_le_half`) for all $x, u > 1$:
+monotonicity and convexity of $t \mapsto -\log\log t$ yield the quadratic concavity bound (`concavity_error_le_half`) for all $x, u > 1$:
 
 $$
 \frac{u - x}{x\log x} - (\log\log u - \log\log x) \le \frac{1}{2}(u - x)^2 w(\min(x, u)),
@@ -102,7 +92,7 @@ and Abel summation over $y < p \le q$ against $c(k) = \mathbf{1}_{\mathrm{Prime}
 
 ---
 
-## 3. Colossally Abundant Numbers and the $\psi$-Miracle Identity
+## 3. Colossally abundant numbers and the formula for $\log I(N)$
 
 Recall that $N \ge 2$ is colossally abundant (CA) if there exists $\varepsilon > 0$ maximizing $\sigma(n)/n^{1+\varepsilon}$ at $n = N$. Following Alaoglu–Erdős [5] and Nicolas–Robin [9, 11], module `CAStructure` verifies the structural constraints on CA numbers $N \ge 720{,}720$ with largest prime factor $q = p_{\max}(N)$ and $q' = \mathrm{nextPrime}(q)$:
 
@@ -110,7 +100,7 @@ Recall that $N \ge 2$ is colossally abundant (CA) if there exists $\varepsilon >
 - every prime $p \le q$ satisfies $v_p(N) \ge \lfloor \log_p q \rfloor$ (`ca_factorization_ge_log`), hence unconditionally $\psi(q) \le \log N$ (`psi_le_log_of_ca`);
 - primes $\sqrt{2(q'+1)} < p \le q$ have exponent $v_p(N) = 1$ (`ca_factorization_eq_one_of_gt_sqrt_two`), and primes $(3(q'+1))^{1/3} < p \le q$ have $v_p(N) \le 2$ (`ca_factorization_le_two_of_gt_cbrt_three`).
 
-Under RH, `CAStructure` proves the exact $\psi$-miracle identity (`ca_miracle_identity`):
+Under RH, `ca_miracle_identity` in `CAStructure` expresses the logarithm of the abundancy index in terms of $\psi$ and the prime exponents of $N$. It gives
 
 $$
 \log I(N) - \gamma - \log\log\log N = \Bigl(\frac{\log N - q}{q\log q} - (\log\log\log N - \log\log q)\Bigr) - H_\psi(q) + \sum_{p \le q} M_N(p),
@@ -128,25 +118,25 @@ $$
 M_N(p) \le -\left(\frac{1}{2} - \frac{1}{3(p-1)}\right)\frac{1}{p^2},
 $$
 
-combining these estimates yields the unified CA Robin margin criterion (`ca_robinQuotient_lt_exp_gamma_of_margin`): under RH, for any CA $N \ge 720{,}720$ with $q \ge 100{,}000$ and $\sqrt{2(q'+1)} \le Y_2 \le q$, if
+these estimates give the following sufficient condition for Robin's inequality (`ca_robinQuotient_lt_exp_gamma_of_margin`): under RH, for any CA $N \ge 720{,}720$ with $q \ge 100{,}000$ and $\sqrt{2(q'+1)} \le Y_2 \le q$, if
 
 $$
 \frac{1}{2}(\log N - q)^2 w(\min(q, \log N)) + \mathrm{mertensPsiTailUB}(q) < \left(\frac{1}{2} - \frac{1}{3(Y_2 - 1)}\right) \sum_{Y_2 < p \le q} \frac{1}{p^2},
 $$
 
-then $G(N) < e^\gamma$. Complementing this, `ca_log_sub_psi_le_coarse` and `ca_log_sub_psi_le_sharp` provide unconditional upper bounds on $\log N - \psi(q)$ across the $(Y_2, Y_3)$ exponent-cutoff ranges.
+then $G(N) < e^\gamma$. The lemmas `ca_log_sub_psi_le_coarse` and `ca_log_sub_psi_le_sharp` provide unconditional upper bounds on $\log N - \psi(q)$ across the $(Y_2, Y_3)$ exponent-cutoff ranges.
 
 ---
 
-## 4. Pure-`Nat` Kernel Certificates for Regimes 0–2 and Small-$n$ Lagarias
+## 4. Finite certificates for Robin's and Lagarias's inequalities
 
-Rather than checking millions of integers dynamically or appealing to `native_decide`, `CertArith` implements a verified library of $10^{12}$-scaled pure-`Nat` interval operations evaluated directly inside Lean's kernel via `decide +kernel`:
+`CertArith` represents interval endpoints by natural numbers scaled by $10^{12}$. The kernel checks the resulting inequalities with `decide +kernel`. The certificates use the following operations.
 
 - **Normalized logarithms:** Using $b = \lfloor \log_2(m/d) \rfloor$ to reduce $m / (d\cdot 2^b) \in [1, 2)$, `logFracLb1T` and `logFracUb1T` truncate the $\mathrm{atanh}$ series with rigorous remainder bounds via `Real.sum_range_le_log_div` and `Real.log_div_le_sum_range_add`.
-- **Logarithmic-depth range verification:** `runRange f hi d lo st` executes a binary-tree fold of height $d$, preventing $O(n)$ proof-term blowup while preserving invariant soundness (`runRange_sound`).
+- **Logarithmic-depth range verification:** `runRange f hi d lo st` executes a binary-tree fold of height $d$, as justified by `runRange_sound`.
 - **Fast primality, roots, exponentials, and $\sigma(n)$:** Trial division by $\lbrace 2, 3, \dots, 19 \rbrace$ plus verified prime lists below $317$ (`isPrimeFast_iff` up to $100{,}200$) and $460$; integer ceiling roots `ceilSqrt` and `ceilCbrt`; a binary-split $2^b$-power exponential lower bound `expLb1T_le`; and an $O(\sqrt{n})$ divisor sum `sigma1Fast_eq_sigma_one`.
 
-These blocks power four certified regimes (all unconditional except Regime 2's RH margin check):
+The first three certificates concern Robin's inequality. The fourth checks Lagarias's inequality up to $5040$.
 
 1. **Regime 0 ($q = 13$, `robinQuotient_lt_exp_gamma_of_regime0`):** An exhaustive pure-`Nat` certificate bounds $v_p(N)$ for $p \in \lbrace 2, 3, 5, 7, 11, 13 \rbrace$ and checks $\log I(N) < \gamma + \log\log\log N$.
 2. **Regime 1 ($17 \le q \le 100{,}000$, `robinQuotient_lt_exp_gamma_of_regime1`):** Ten chunks cover $17$ through $100000$. For primes up to $460$, the certificate bounds the exponents block by block. It adds the contributions of larger primes as it scans the range. An upper bound for $\log I(N)$ and a lower bound for $\log N$ certify $\log I(N)<\gamma+\log\log\log N$ without RH.
@@ -155,21 +145,21 @@ These blocks power four certified regimes (all unconditional except Regime 2's R
 
 ---
 
-## 5. Zero-Calculus Regime 3 and Robin's Equivalence
+## 5. Regime 3 and Robin's criterion
 
-For CA numbers $N \ge 720{,}720$ with $q = p_{\max}(N) \ge 200{,}000{,}000$, `RobinTheorem.lean` resolves the margin inequality asymptotically without differentiation inside the regime proof (`robinQuotient_lt_exp_gamma_of_regime3`). Setting $B_p := 1.01 q$, $Y_2 := 1.43\sqrt{q}$, and $Y_3 := 1.45 q^{1/3}$:
+For CA numbers $N \ge 720{,}720$ with $q = p_{\max}(N) \ge 200{,}000{,}000$, `RobinTheorem.lean` proves the margin inequality by algebraic estimates (`robinQuotient_lt_exp_gamma_of_regime3`). Setting $B_p := 1.01 q$, $Y_2 := 1.43\sqrt{q}$, and $Y_3 := 1.45 q^{1/3}$:
 
 - Combining `ca_log_sub_psi_le_coarse` with $\log\log B_p \le 12.12 q^{1/12}$ and $q^{1/3} \ge 584$ yields $|\log N - q| \le 0.495 q^{3/4}$.
 - Elementary algebraic factorizations yield the left-hand upper bound in the margin inequality: $0.131/(\sqrt{q}\log q)$ for the concavity term (`regime3_concav_ub`) plus $0.255/(\sqrt{q}\log q)$ for $\mathrm{mertensPsiTailUB}(q)$ (`regime3_tail_ub`), totalling $< 0.39/(\sqrt{q}\log q)$.
-- Evaluating every negative fractional power in `abelS2LB` at $Y_2 = 1.43\sqrt{q}$ and $q \ge 2\cdot 10^8$ bounds the right-hand side below by $0.4999 \cdot 0.874/(\sqrt{q}\log q) > 0.43/(\sqrt{q}\log q)$, closing the margin strictly.
+- Evaluating every negative fractional power in `abelS2LB` at $Y_2 = 1.43\sqrt{q}$ and $q \ge 2\cdot 10^8$ bounds the right-hand side below by $0.4999 \cdot 0.874/(\sqrt{q}\log q) > 0.43/(\sqrt{q}\log q)$.
 
-Combining PaperLib's 5,040–55,440 CA reduction with Regimes 0–3 establishes all CA numbers $N > 5040$, and PaperLib's CA characterization transfers the bound to every integer $n > 5040$:
+Combining PaperLib's 5,040–55,440 CA reduction with Regimes 0–3 proves the inequality for all CA numbers $N > 5040$, and PaperLib's CA characterization transfers the bound to every integer $n > 5040$:
 
 **Theorem 5.1 (Robin's inequality, Ramanujan positivity, and RH equivalences).**
 
 1. (`robin_inequality_of_rh`, `ramanujanT_pos_of_rh`) *Under `RiemannHypothesis`, every integer $n > 5040$ satisfies $\sigma(n) < e^\gamma n \log\log n$ (equivalently $G(n) < e^\gamma$ and $T(n) > 0$).*
 2. (`robin_iff_riemannHypothesis`, `robinQuotient_iff_riemannHypothesis`, `ramanujanT_iff_riemannHypothesis`) *Conversely, using PaperLib's oscillation lemma under $\neg\mathrm{RiemannHypothesis}$, each of $\sigma(n) < e^\gamma n \log\log n$ for all $n > 5040$, $G(n) < e^\gamma$ for all $n > 5040$, and $T(n) > 0$ for all $n > 5040$ is equivalent to `RiemannHypothesis`.*
-3. (`robin_sharp_at_5040`) *Robin's inequality fails sharply at $n = 5040$, where $e^\gamma \cdot 5040 \cdot \log\log 5040 < \sigma(5040)$ unconditionally.*
+3. (`robin_sharp_at_5040`) *Robin's inequality fails at $n = 5040$, where $e^\gamma \cdot 5040 \cdot \log\log 5040 < \sigma(5040)$ unconditionally.*
 
 ---
 
@@ -190,25 +180,28 @@ $$
 4. *Converse oscillation (`exists_lagarias_counterexample_of_not_rh`):* If $\neg\mathrm{RiemannHypothesis}$, Nicolas's $\Omega_+$ oscillation $\mathrm{modifiedMertensRem}(y) > \delta y^{-b}$ ($0 < b < 1/2$, $\delta > 0$) applied to $N = \mathrm{lcm}(1, \dots, \lfloor y \rfloor)$ yields infinitely many integers $N \ge M$ with $G(N) > e^\gamma(1 + 6/\log N)$, strictly violating Lagarias's inequality.
 5. *Equivalences (`lagarias_iff_riemannHypothesis`, `lagarias_strict_iff_riemannHypothesis`, `robin_iff_lagarias`):* Both the non-strict ($n \ge 1$) and strict ($n \ge 2$) Lagarias inequalities are equivalent to `RiemannHypothesis`, and directly equivalent to Robin's global inequality ($n > 5040$).
 
-For part (4), $I(N)$ factors as $\exp(\mathrm{mertensLogSum}(y)) \prod_{p \le y} (1 - p^{-\lfloor \log_p y \rfloor - 1})$; splitting the product tail at $k_0 = \lfloor \sqrt{y} \rfloor$ bounds it below by $1 - 3/\sqrt{y}$, while $\psi(y) - \theta(y) \le 2.2\sqrt{y}$ ensures $\log\theta(y)/\log\psi(y) \ge 1 - 1/\sqrt{y}$ and $\delta y^{-b} > 10/\sqrt{y} \gg 6/\log N$ once $y > (10/\delta + 1)^{1/(1/2 - b)}$.
+For part (4), let $N=\mathrm{lcm}(1,\dots,\lfloor y\rfloor)$. The Euler product gives
+
+$$
+I(N)=\exp(\mathrm{mertensLogSum}(y))
+\prod_{p\le y}(1-p^{-\lfloor\log_p y\rfloor-1}).
+$$
+
+Splitting the product at $k_0=\lfloor\sqrt y\rfloor$ gives a lower bound of $1-3/\sqrt y$ for the product of the correction factors. The estimate $\psi(y)-\theta(y)\le2.2\sqrt y$ implies $\log\theta(y)/\log\psi(y)\ge1-1/\sqrt y$. For $y>(10/\delta+1)^{1/(1/2-b)}$, the error $6/\log N\le1/\sqrt y$ is smaller than the oscillation term $\delta y^{-b}>10/\sqrt y$.
 
 ---
 
-## 7. Unconditional Resolution via the 2026 Formal Proof of RH
+## 7. Dependence on the Riemann hypothesis
 
-Following the formalization of the Riemann Hypothesis by Alpöge [15] and the community edition [16], PaperLib registers the canonical megatheorem pillar:
+The equivalences with RH use no axiom asserting Robin's or Lagarias's inequality. Of the finite computations in Section 4, only the deduction of Robin's inequality from the Regime 2 certificate requires RH. The module `RobinLagariasDivisorBounds.Unconditional` uses `PaperLib.RiemannZeta.re_eq_half_of_eq_zero` for eight corollaries. They cover Regimes 2 and 3, the bounds for CA numbers and Robin's quotient, Robin's inequality, Ramanujan's positivity criterion and the two forms of Lagarias's inequality. None uses `robin_divisor_sum_inequality`.
 
-```lean
-PaperLib.RiemannZeta.re_eq_half_of_eq_zero : _root_.RiemannHypothesis
-```
-
-Module `RobinLagariasDivisorBounds.Unconditional` is the sole module importing `PaperLib.NumberTheory.LSeries.RiemannHypothesis`. Supplying this single term to our conditional core discharges all 8 unconditional theorem suites—Regime 2, Regime 3, CA numbers $N > 5040$, Robin's quotient and inequality for all $n > 5040$, Ramanujan positivity, and both strict ($n \ge 2$) and non-strict ($n \ge 1$) Lagarias inequalities—without modifying any proof in `Core` and without referencing PaperLib's upstream Robin pillars or `robin_divisor_sum_inequality`.
+PaperLib represents RH by a private axiom. The kernel checks these corollaries relative to that axiom. The build does not replay the proof announced by Alpöge [15] or its community edition [16].
 
 ---
 
-## 8. Lean 4 Formalization Architecture and Axiom Audit
+## 8. Lean formalization and axiom audit
 
-The Lean package in `04-robin-lagarias-divisor-bounds/lean` targets toolchain `leanprover/lean4:v4.36.0` (`autoImplicit = false`, `relaxedAutoImplicit = false`, `warn.sorry = true`, `warningAsError = true`), pinned to `FormalPapers` commit `5db6070952aefa02768874818dcfe51087ffacb2`. Running `lake build RobinLagariasDivisorBounds` succeeds with zero errors, zero warnings, and zero `sorry` across all 11,068 Lake build jobs. Exhaustive `#print axioms` auditing across all 148 public declarations in `Core` (68 definitions/abbreviations and 80 theorems) plus all 8 theorems in `Unconditional` (156 audited declarations total) confirms exact axiom boundaries:
+The Lean package in `04-robin-lagarias-divisor-bounds/lean` targets toolchain `leanprover/lean4:v4.36.0` (`autoImplicit = false`, `relaxedAutoImplicit = false`, `warn.sorry = true`, `warningAsError = true`), pinned to `FormalPapers` commit `5db6070952aefa02768874818dcfe51087ffacb2`. Running `lake build RobinLagariasDivisorBounds` succeeds with zero errors, zero warnings, and zero `sorry` across all 11,068 Lake build jobs. The table reports the `#print axioms` results for all 156 public declarations. The core contains 68 definitions or abbreviations and 80 theorems. The remaining eight theorems belong to `Unconditional`.
 
 | Module / Result | Key Public Declarations | Observed Axioms |
 |---|---|---|
@@ -220,11 +213,9 @@ The Lean package in `04-robin-lagarias-divisor-bounds/lean` targets toolchain `l
 | `LagariasTheorem` (Sec. 6, Thm. 6.1; 9 thms) | `exp_gamma_mul_log_log_lt_lagarias_rhs`, `lagarias_eq_at_one`, `lagarias_strict_of_rh`, `lagarias_inequality_of_rh`, `lagarias_rhs_le_exp_gamma_mul_one_add`, `exists_lagarias_counterexample_of_not_rh`, `lagarias_iff_riemannHypothesis`, `lagarias_strict_iff_riemannHypothesis`, `robin_iff_lagarias` | `propext`, `Classical.choice`, `Quot.sound` |
 | `Unconditional` (Sec. 7; 8 thms) | `MathPapers.RobinLagariasDivisorBounds.Unconditional.*` (all 8 unconditional theorems) | `propext`, `Classical.choice`, `Quot.sound`, `PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝` |
 
-PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
-
 ### AI-Assistance Disclosure
 
-The Lean 4 formalization, proof engineering, and manuscript drafting were carried out with assistance from AI coding agents under the human author's direction, review, and responsibility. In accordance with arXiv and formal-mathematics community standards, AI systems are not listed as co-authors; mathematical correctness rests on independent machine verification by the Lean 4 kernel (`v4.36.0`) with zero `sorry` and exhaustive `#print axioms` audits.
+Peter Hense is the sole author and takes responsibility for the mathematics, formalization and exposition. AI coding agents assisted with the proofs and manuscript. The Lean 4 kernel (`v4.36.0`) independently checked the proofs, and `#print axioms` identified the assumptions of each audited declaration.
 
 ---
 

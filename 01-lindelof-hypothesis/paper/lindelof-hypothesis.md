@@ -9,7 +9,7 @@
 
 ## Abstract
 
-We present a self-contained analytic treatment and complete machine-checked Lean 4 formalization of the vertical-line growth theory of the Riemann zeta function $\zeta(s)$, its Lindelöf $\mu$-function $\mu_\zeta(\sigma)$, all complex derivatives $\zeta^{(n)}(s)$, and its reciprocal $1/\zeta(s)$. Working first unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), we establish a Stirling and complex-cosine lower bound for the functional-equation factor $\chi(s)$, prove that $\zeta(s)$ cannot possess vertical-line growth order strictly below $\max(0, \tfrac12 - \sigma)$ at any real abscissa $\sigma \in \mathbb{R}$ (whence $\mu_\zeta(\sigma) \ge \max(0, \tfrac12 - \sigma)$ everywhere), and deduce the complete three-way equivalence between the classical Lindelöf hypothesis, $\mu_\zeta(\tfrac12) = 0$, and the global identity $\mu_\zeta(\sigma) = \max(0, \tfrac12 - \sigma)$ for all $\sigma \in \mathbb{R}$. Combining this lower bound with Littlewood's theorem ($\mathrm{RH} \Rightarrow \mathrm{LH}$), we derive exact conditional evaluations $\mu_\zeta(\sigma) = \max(0, \tfrac12 - \sigma)$, Cauchy upper bounds $\mu_{\zeta^{(n)}}(\sigma) \le \max(0, \tfrac12 - \sigma)$ for every $n \in \mathbb{N}$, the exact reciprocal growth exponent $\mu_{1/\zeta}(\sigma) = 0$ for all $\sigma > \tfrac12$, as well as Hardy $Z$-function, even-moment, and logarithmic-derivative bounds. Finally, instantiating the conditional core with the November 2026 formal proof of the Riemann hypothesis by Alpöge and its community Lean 4 verification renders all of these statements unconditional theorems in Lean 4 with an explicit, mechanically audited axiom boundary.
+We prove in Lean 4 that the vertical growth exponent of the Riemann zeta function satisfies $\mu_\zeta(\sigma)\ge \max(0,1/2-\sigma)$ for every real $\sigma$. Interpolation on a vertical strip rules out negative exponents because $|\zeta(\sigma+it)|\ge1/4$ for $\sigma\ge2$. The functional equation gives the stronger lower bound to the left of the critical line. Equality at every $\sigma$ is equivalent to the Lindelöf hypothesis, as is the single condition $\mu_\zeta(1/2)=0$. Under the Riemann hypothesis, Littlewood's theorem gives equality. We also deduce uniform bounds for all derivatives of $\zeta$ on compact ranges of real parts, the exponent $\mu_{1/\zeta}(\sigma)=0$ for $\sigma>1/2$, and estimates for Hardy's $Z$-function, even moments and the logarithmic derivative.
 
 ---
 
@@ -21,14 +21,11 @@ $$
 \zeta\left(\tfrac12 + it\right) = O_\varepsilon(t^\varepsilon) \qquad (t \to +\infty),
 $$
 
-equivalently $\mu_\zeta(\tfrac12) = 0$. Shortly thereafter, Littlewood [3] announced—and Hardy and Littlewood [4] systematically developed—the fundamental implication that the Riemann hypothesis [1] ($\mathrm{RH}$) entails the Lindelöf hypothesis, alongside subpolynomial bounds for $1/\zeta(s)$ to the right of the critical line. Standard modern expositions appear in Edwards [5], Titchmarsh [6, Ch. V and Ch. XIV], Patterson [7], Iwaniec–Kowalski [8], and Montgomery–Vaughan [9].
+or equivalently $\mu_\zeta(1/2)=0$. Littlewood [3] announced that the Riemann hypothesis (RH) [1] implies LH. Hardy and Littlewood [4] developed the argument and studied the subpolynomial growth of $1/\zeta(s)$ to the right of the critical line. For accounts of this theory see Edwards [5], Titchmarsh [6, Ch. V and Ch. XIV], Patterson [7], Iwaniec–Kowalski [8] and Montgomery–Vaughan [9].
 
-In November 2026, Levent Alpöge (working with Claude) released a formal Lean 4 proof of both the classical Riemann hypothesis for $\zeta(s)$ and the Generalized Riemann Hypothesis (GRH) for Dirichlet $L$-functions $L(s, \chi)$ [10], subsequently reorganized and independently kernel-checked by Luke Sernau and the Lean community in `leanprover-community/riemann-hypothesis` [11]. Crucially, the scope of that proof covers $\zeta(s)$ and Dirichlet $L$-functions, and does **not** establish the Extended Riemann Hypothesis for general non-abelian number fields, Hecke $L$-functions, or higher-rank automorphic $L$-functions. Even within classical $\zeta(s)$ theory, transforming conditional consequences into clean, reusable formal mathematics benefits from separating:
+Under RH, PaperLib's version of Littlewood's theorem gives $\mu_\zeta(\sigma)\le\max(0,1/2-\sigma)$. The reverse inequality holds without RH. If the exponent were negative on any vertical line, Phragmén–Lindelöf interpolation would give a negative exponent on a line with $\sigma\ge2$. This contradicts the lower bound $|\zeta(\sigma+it)|\ge1/4$. For $\sigma<1/2$, a lower bound for the factor in the functional equation gives $\mu_\zeta(\sigma)\ge 1/2-\sigma$ by reflection across the critical line.
 
-1. an axiomatically pure **core module** ([`LindelofHypothesis/Core.lean`](../lean/LindelofHypothesis/Core.lean)) proving unconditional lower bounds, equivalences, and conditional $\mathrm{RH} \Rightarrow (\cdots)$ theorems using only Lean's standard logical axioms (`propext`, `Classical.choice`, `Quot.sound`); and
-2. a thin **instantiation module** ([`LindelofHypothesis/Unconditional.lean`](../lean/LindelofHypothesis/Unconditional.lean)) discharging the $\mathrm{RH}$ hypothesis via PaperLib's canonical registered pillar `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`.
-
-While PaperLib already formalizes the upper-bound half of Littlewood's theorem ($\mathrm{RH} \Rightarrow \mathrm{LH}$ and $\mu_\zeta(\sigma) \le \max(0, \tfrac12 - \sigma)$ via Borel–Carathéodory, Hadamard three-circles, and Phragmén–Lindelöf strip convexity), it does not prove the matching unconditional lower bound $\mu_\zeta(\sigma) \ge \max(0, \tfrac12 - \sigma)$ everywhere on $\mathbb{R}$, the non-decay of $\zeta$ and $1/\zeta$ on vertical lines, the exact evaluation $\mu_\zeta(\sigma) = \max(0, \tfrac12 - \sigma)$, the uniform Cauchy bounds for all iterated derivatives $\zeta^{(n)}$, or the exact reciprocal exponent $\mu_{1/\zeta}(\sigma) = 0$ on $\sigma > \tfrac12$. The present work supplies complete proofs of all of these results and packages both conditional and unconditional forms in Lean 4.
+The lower bound in Theorem 3.3 and the equivalences in Theorem 4.1 use only the standard axioms of Lean. In `LindelofHypothesis.Core`, the evaluation of the exponent and the bounds for derivatives and the reciprocal take RH as a hypothesis.
 
 ---
 
@@ -60,7 +57,7 @@ $$
 **Definition 2.2 (Lindelöf hypothesis and Hardy's $Z$-function).**
 For $\sigma \in \mathbb{R}$, `LindelofHypothesisOn σ` asserts that $\zeta(\sigma + it) = O(t^\varepsilon)$ as $t \to +\infty$ for every $\varepsilon > 0$. The classical *Lindelöf hypothesis* (`LindelofHypothesis`) is the critical-line case $\zeta(\tfrac12 + it) = O(t^\varepsilon)$ as $t \to +\infty$ for every $\varepsilon > 0$. Hardy's $Z$-function (`hardyZ` in Mathlib) is a real-valued smooth function of $t \in \mathbb{R}$ satisfying $|Z(t)| = |\zeta(\tfrac12 + it)|$ for all $t \in \mathbb{R}$.
 
-We build on two foundational analytic packages from PaperLib:
+We use the following estimates from PaperLib.
 - **Phragmén–Lindelöf vertical-strip interpolation** (`Lindelof.exists_uniform_strip_bound_of_boundary_orders`): if $f$ is holomorphic on $\lbrace z \in \mathbb{C} : \sigma_1 < \mathrm{Re}(z) < \sigma_2,\quad |\mathrm{Im}(z)| > T_p \rbrace$, continuous on its closure, satisfies $f(w) = O(\exp(B \lVert w \rVert^A))$ on the strip, and has vertical-line orders $k_1$ at $\sigma_1$ and $k_2$ at $\sigma_2$, then for every $\sigma \in [\sigma_1, \sigma_2]$ the function $f$ has vertical-line order $\frac{(\sigma_2 - \sigma)k_1 + (\sigma - \sigma_1)k_2}{\sigma_2 - \sigma_1}$ uniformly in $\sigma \in [\sigma_1, \sigma_2]$.
 - **Quantitative strip & Stirling bounds**: polynomial strip growth `RiemannZeta.exists_norm_riemannZeta_le_on_strip`, Stirling bounds `RiemannZeta.exists_stirling_bounds_on_strip`, and the right half-plane bounds $|\zeta(\sigma + it)| \le 1 + \frac{1}{\sigma - 1}$ ($\sigma > 1$) and $|\zeta(\sigma + it)| \ge \frac{1}{4}$ ($\sigma \ge 2$).
 
@@ -148,13 +145,15 @@ Assume `RiemannHypothesis`. Then $Z(t) = O_\varepsilon(t^\varepsilon)$, $\int_0^
 
 ---
 
-## 5. Unconditional Resolution via the 2026 Formal Proof of RH
+## 5. Dependence on the Riemann hypothesis
 
-In November 2026, Alpöge [10] released a formal Lean 4 proof of both RH and Dirichlet GRH, verified against multiple independent kernels in `leanprover-community/riemann-hypothesis` [11] under Mathlib's exact type `_root_.RiemannHypothesis` using only `[propext, Classical.choice, Quot.sound]`. Passing PaperLib's canonical registered pillar `PaperLib.RiemannZeta.re_eq_half_of_eq_zero : _root_.RiemannHypothesis` to our conditional results in `LindelofHypothesis.Core` upgrades Corollary 4.2, Theorem 4.3, Theorem 4.4, and Proposition 4.5 to unconditional Lean 4 theorems inside `LindelofHypothesis.Unconditional` without altering a single proof in `Core`.
+In `LindelofHypothesis.Core`, the proof of Corollary 4.2 applies Littlewood's theorem to RH. Theorems 4.3 and 4.4 and Proposition 4.5 also take RH as a hypothesis. The fourteen corollaries in `LindelofHypothesis.Unconditional` supply `PaperLib.RiemannZeta.re_eq_half_of_eq_zero` for this argument. The lower bound in Theorem 3.3 and the equivalences in Theorem 4.1 are independent of RH.
+
+PaperLib represents RH by a private axiom. The kernel checks these corollaries relative to that axiom. The build does not replay the proof announced by Alpöge [10] or its community edition [11].
 
 ---
 
-## 6. Lean 4 Formalization Architecture and Axiom Audit
+## 6. Lean formalization and axiom audit
 
 Built on `leanprover/lean4:v4.36.0` with `autoImplicit = false`, `relaxedAutoImplicit = false`, `warn.sorry = true`, and `warningAsError = true` (8,998 Lake jobs, zero `sorry`, zero warnings).
 
@@ -168,13 +167,11 @@ Built on `leanprover/lean4:v4.36.0` with `autoImplicit = false`, `relaxedAutoImp
 | Theorem 4.3 (cond.) | `MathPapers.LindelofHypothesis.lindelofMu_iteratedDeriv_riemannZeta_le_max_of_rh`, `exists_uniform_iteratedDeriv_bound_of_rh`, `iteratedDeriv_critical_line_isBigO_of_rh` | `propext`, `Classical.choice`, `Quot.sound` |
 | Theorem 4.4 (cond.) | `MathPapers.LindelofHypothesis.not_hasVerticalLineOrder_inv_riemannZeta_of_lt_zero_of_rh`, `lindelofMu_inv_riemannZeta_eq_zero_of_rh` | `propext`, `Classical.choice`, `Quot.sound` |
 | Proposition 4.5 (cond.) | `MathPapers.LindelofHypothesis.hardyZ_isBigO_of_rh`, `integral_even_moment_isBigO_of_rh`, `integral_hardyZ_pow_isBigO_of_rh`, `exists_norm_logDeriv_riemannZeta_le_log_rpow_of_rh` | `propext`, `Classical.choice`, `Quot.sound` |
-| Unconditional suite | `MathPapers.LindelofHypothesis.Unconditional.*` (14 theorems) | `propext`, `Classical.choice`, `Quot.sound`, `PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝` |
-
-PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
+| Corollaries using RH | `MathPapers.LindelofHypothesis.Unconditional.*` (14 theorems) | `propext`, `Classical.choice`, `Quot.sound`, `PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝` |
 
 ### AI-Assistance Disclosure
 
-The Lean 4 formalization, proof engineering, and manuscript drafting were carried out with assistance from AI coding agents under the human author's direction, review, and responsibility. In accordance with arXiv and formal-mathematics community standards, AI systems are not listed as co-authors; mathematical correctness rests on independent machine verification by the Lean 4 kernel (`v4.36.0`) with zero `sorry` and explicit `#print axioms` audits.
+Peter Hense is the sole author and takes responsibility for the mathematics, formalization and exposition. AI coding agents assisted with the proofs and manuscript. The Lean 4 kernel (`v4.36.0`) independently checked the proofs, and `#print axioms` identified the assumptions of each audited declaration.
 
 ---
 

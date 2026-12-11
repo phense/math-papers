@@ -8,27 +8,19 @@
 
 ## Abstract
 
-We formalize in Lean 4 (`v4.36.0`) a suite of Cramér-style and Selberg-style prime-gap theorems derived directly from the Riemann Hypothesis (`RH`). Rather than passing through global error bounds $|\psi(x)-x| \ll \sqrt{x}(\log x)^2$ (which yield only $p_{n+1} - p_n \ll \sqrt{p_n}(\log p_n)^2$), we develop from first principles a smoothed **Hann difference explicit formula** for $\psi_L(y) - \psi_L(x)$ in which the Hann transform decays as $O((L|\gamma|)^{-3})$ for $|\gamma|>3\pi/L$. Under `RiemannHypothesis`, a three-band Abel summation analysis of this Hann difference yields:
-
-1. Explicit prime-existence intervals $(x, x + 2\sqrt{x}\log x]$ for every $x \ge 2$ (certified below $e^{14}$ via a 106-prime computational ladder), together with the global prime-gap bound $p_{n+1} - p_n \le 2\sqrt{p_n}\log p_n$ and the sharper asymptotic bound $\frac{8}{5}\sqrt{x}\log x$ for $x \ge e^{20}$;
-2. The Schoenfeld short-interval benchmark $\sqrt{x}(\log x)^2/(4\pi)$ for $x \ge e^{21}$, primes between consecutive cubes $x^3 < p < (x+1)^3$ for every real $x \ge 1$ (using a 99-prime ladder below $x = 75$), and primes in $(x^\alpha, (x+1)^\alpha)$ for each $\alpha > 2$ and all sufficiently large $x$;
-3. Short-interval prime-number-theorem asymptotics for $\psi$, $\theta$, and $\pi$ for $y \le x$ with $y/(\sqrt{x}\log x) \to \infty$, covering every power interval $(x, x + x^\theta]$ with $\theta \in (1/2, 1]$.
-
-Building further on the Hann difference formula via a continuous Fejér kernel on $\log x$ and a uniform unit-strip zero-count bound, we prove Selberg's mean-square estimate for $\psi_L(x e^\eta) - \psi_L(x)$, derive an explicit measure bound for prime-free short intervals on $[X, 2X]$, deduce Selberg's almost-all prime existence theorem in $(x, x + \varphi(X)(\log X)^2]$ whenever $\varphi(X) \to \infty$, and establish both Selberg's second moment $\sum_{p_n \le X}(p_{n+1}-p_n)^2 \le C X(\log X)^3$ and Cramér's (1921) weighted second moment $\sum_{p_n \le X}(p_{n+1}-p_n)^2 / p_n \le C(\log X)^4$. All conditional core declarations verify strictly under `[propext, Classical.choice, Quot.sound]`, and a separate `Unconditional` module instantiates all 19 conditional main theorems using PaperLib's registered 2026 RH proof pillar.
+Assuming the Riemann hypothesis, we prove in Lean 4 that $(x,x+2\sqrt{x}\log x]$ contains a prime for every real $x\ge2$. For $x\ge e^{20}$ the constant $2$ can be replaced by $8/5$. We subtract two smoothed explicit formulas for the Chebyshev function before estimating the sum over zeros. The resulting bound also gives a prime strictly between $x^3$ and $(x+1)^3$ for every real $x\ge1$ and short-interval prime number asymptotics for $y\le x$ with $y/(\sqrt{x}\log x)\to\infty$. A mean-square estimate bounds the measure of the set of starting points $x$ for which $(x,x+y]$ contains no prime. Writing $g_n=p_{n+1}-p_n$ for consecutive prime gaps, we deduce $\sum_{p_n\le X}g_n^2\ll X(\log X)^3$ and $\sum_{p_n\le X}g_n^2/p_n\ll(\log X)^4$.
 
 ---
 
 ## 1. Introduction
 
-Understanding the size of gaps $g_n := p_{n+1} - p_n$ between consecutive primes and the distribution of primes in short intervals $(x, x + y]$ lies at the center of analytic prime number theory [1, 11]. Inserting von Koch's global RH bound $\psi(x) = x + O(\sqrt{x}(\log x)^2)$ [2, 8] directly into $\psi(x + y) - \psi(x)$ loses a factor of $\log x$, proving only $p_{n+1} - p_n = O(\sqrt{p_n}(\log p_n)^2)$ (for instance $\sqrt{x}(\log x)^2/(4\pi)$). To recover Cramér's sharp $O(\sqrt{x}\log x)$ scale [3, 5] and Selberg's mean-square estimates [7], one must difference the explicit formula *before* taking absolute values.
+For $0<y\le x$, the difference $\psi(x+y)-\psi(x)$ counts prime powers in $(x,x+y]$ with von Mangoldt weights [1, 9, 11]. Under the Riemann hypothesis (RH), von Koch's estimate [2, 8] gives an error of order $\sqrt{x}(\log x)^2$ if applied separately at the two endpoints. This error bound is too large to imply the existence of a prime when $y$ has size $\sqrt{x}\log x$.
 
-Our conditional core is split across three focused modules in `CramerPrimeGaps.Core`:
+To obtain Cramér's bound [3, 5], we subtract the two contour formulas first. For zeros of small ordinate, the difference of the two terms is bounded by the interval length divided by the square root of the lower endpoint. For large ordinates $\gamma$, the transform of the Hann window decays as $O((L|\gamma|)^{-3})$, where $L$ is the smoothing width. Section 3 gives the resulting estimates in three ranges of $\gamma$.
 
-- `CramerPrimeGaps.HannDiff`: construction of the Hann-smoothed Chebyshev function $\psi_L(x)$, the contour-shifted Hann difference explicit formula on $[x_1, x_2]$, and a three-band Abel-summation bound on the zero sum under `RiemannHypothesis`.
-- `CramerPrimeGaps.ShortIntervals`: explicit Cramér prime gaps ($C = 2$ globally for $x \ge 2$ and $C = 8/5$ for $x \ge e^{20}$), Schoenfeld's benchmark at $e^{21}$, Ingham–Cramér primes between consecutive cubes [6, 12] for all real $x \ge 1$ and, for each $\alpha > 2$, between consecutive $\alpha$-powers for sufficiently large $x$, and short-interval prime-counting asymptotics for $y \le x$ with $y/(\sqrt{x}\log x) \to \infty$.
-- `CramerPrimeGaps.MeanSquare`: Selberg's $L^2$ Hann-difference estimate on $[X, 2X]$ via a continuous Fejér kernel and uniform unit-strip zero sums, exceptional-set measure bounds, almost-all primes in $(x, x + \varphi(X)(\log X)^2]$, and both Selberg's and Cramér's [4] prime-gap second moments.
+Section 4 combines these estimates with finite checks using lists of 106 and 99 primes for the gap and cube bounds, respectively. We also treat intervals between consecutive powers with real exponent $\alpha>2$ for sufficiently large $x$. For earlier results on cubes see Ingham [6] and Dudek [12].
 
-Following the formal verification of RH and Dirichlet GRH by Alpöge [14] and the community edition [15], our separate `CramerPrimeGaps.Unconditional` module instantiates all 19 RH-conditional theorems using PaperLib's canonical RH pillar without altering any standard-axiom proof in `Core`.
+In Section 5 we integrate the squared difference over $[X,2X]$ using a Fejér kernel in the variable $\log x$. Selberg's mean-square estimate [7] implies that the proportion of $x$ in this interval for which $(x,x+\varphi(X)(\log X)^2]$ contains no prime tends to zero whenever $\varphi(X)\to\infty$. Summing the measure bounds over dyadic intervals gives the second moments of Selberg [7] and Cramér [4].
 
 ---
 
@@ -36,7 +28,7 @@ Following the formal verification of RH and Dirichlet GRH by Alpöge [14] and th
 
 Let $\psi(x) = \sum_{n \le x} \Lambda(n)$ and $\theta(x) = \sum_{p \le x} \log p$ denote Chebyshev's prime-power and prime counting functions, and write $p_n$ ($n \ge 0$, $p_0 = 2$) for the $n$-th prime, with prime gap $g_n = p_{n+1} - p_n$. Throughout, $L \in (0, 1]$ and $\eta > 0$ denote logarithmic smoothing and interval step parameters, and $\rho = \sigma + i\gamma$ ranges over nontrivial zeros of $\zeta(s)$ (zeros of the entire completion $\xi(s)$ counted with analytic multiplicity).
 
-We make frequent use of a uniform upper bound on $\psi(x) - \theta(x)$ verified in `psi_sub_theta_le_const_sqrt`:
+We use the following estimate for $\psi(x) - \theta(x)$ verified in `psi_sub_theta_le_const_sqrt`:
 
 $$
 0 \le \psi(x) - \theta(x) \le 150\sqrt{x} \qquad (x \ge 1).
@@ -49,7 +41,7 @@ $$
 \le 200(\log 2)\sqrt{x} < 150\sqrt{x}.
 $$
 
-Moreover, $t \mapsto \psi(t) - \theta(t)$ is nondecreasing on $\mathbb{R}$ because $\psi(t) - \theta(t)$ sums $\Lambda(n)$ over non-prime $n \le \lfloor t \rfloor$.
+$t \mapsto \psi(t) - \theta(t)$ is nondecreasing on $\mathbb{R}$ because $\psi(t) - \theta(t)$ sums $\Lambda(n)$ over non-prime $n \le \lfloor t \rfloor$.
 
 ---
 
@@ -114,9 +106,9 @@ $$
 
 These estimates bound the three parts of $S_L(T)$ uniformly in $T$ (`zetaZeroDiffSum_le_three_bands_of_rh`).
 
-- **Band 1 ($0<\gamma \le Y_1$):** Chord bound + zero-counting bound $N(Y_1) = O(Y_1\log Y_1)$ gives $(x_2 - x_1) x_1^{-1/2} \cdot O(Y_1 \log Y_1)$.
-- **Band 2 ($Y_1 < \gamma \le Y_2$):** Triangle bound + Abel summation on $\sum |\gamma|^{-1}$ (`zetaZeroPowSumDiff_one_le`) gives $\sqrt{x_2}\cdot O((\log Y_2)^2 - (\log Y_1)^2 + \log Y_2)$.
-- **Band 3 ($Y_2 < \gamma \le T$):** Triangle bound + cubic Hann decay + Abel summation on $\sum |\gamma|^{-4}$ (`zetaZeroPowSumDiff_four_tail_le`) absorbs the high-frequency tail into $\sqrt{x_2}/(L^3 D Y_2^3)\cdot O(\log Y_2)$.
+- **Band 1 ($0<\gamma \le Y_1$):** The chord bound together with $N(Y_1) = O(Y_1\log Y_1)$ gives $(x_2 - x_1) x_1^{-1/2} \cdot O(Y_1 \log Y_1)$.
+- **Band 2 ($Y_1 < \gamma \le Y_2$):** The triangle inequality followed by Abel summation on $\sum |\gamma|^{-1}$ (`zetaZeroPowSumDiff_one_le`) gives $\sqrt{x_2}\cdot O((\log Y_2)^2 - (\log Y_1)^2 + \log Y_2)$.
+- **Band 3 ($Y_2 < \gamma \le T$):** Combining the triangle inequality with the cubic decay of the Hann transform and Abel summation on $\sum |\gamma|^{-4}$ (`zetaZeroPowSumDiff_four_tail_le`) bounds the tail by $\sqrt{x_2}/(L^3 D Y_2^3)\cdot O(\log Y_2)$.
 
 ---
 
@@ -144,7 +136,7 @@ $$
 
 Thus $D=5/9$. Both cutoffs have order $\sqrt{x}/\log x$ for fixed $C$, so $\log(Y_2/Y_1)$ stays bounded. Each band contributes $O(\sqrt{x}\log x)$. The shift to $x_1$ ensures $\psi(x)\le\psi_L(x_1)$, while $\psi_L(x_2)\le\psi(x_2)$.
 
-For $x \ge e^{20}$ (so $\sqrt{x} \ge 20{,}589$ and $x \ge 750{,}000$) and for $x \ge e^{14}$ at constant $C = 2$ (so $\sqrt{x} \ge 1{,}046$ and $x \ge 750{,}000$), PaperLib's comparison $\psi(t) - \theta(t) \le 2.2\sqrt{t}$ and the explicit margin check `hannMarginOk` show that the three-band error plus left-line bound stays strictly smaller than the main term $(x_2 - x_1)\mathrm{Re}\Phi_L(1)$. On the compact region $[2, 1{,}220{,}000] \supset [2, e^{14}]$, a **106-prime certified ladder** (`IsCramerLadder`) terminating at $q_{105} = 1{,}220{,}839$ verifies the interval computationally via kernel reflection. Notice that Carneiro–Milinovich–Soundararajan [13] achieved the sharper asymptotic constant $21/25 = 0.84$ by Fourier optimization; Hann smoothing yields the fully explicit constants $C = 8/5$ above $e^{20}$ and $C = 2$ globally on $[2, \infty)$.
+For $x \ge e^{20}$ (so $\sqrt{x} \ge 20{,}589$ and $x \ge 750{,}000$) and for $x \ge e^{14}$ at constant $C = 2$ (so $\sqrt{x} \ge 1{,}046$ and $x \ge 750{,}000$), PaperLib's comparison $\psi(t) - \theta(t) \le 2.2\sqrt{t}$ and the explicit margin check `hannMarginOk` show that the three-band error plus left-line bound stays strictly smaller than the main term $(x_2 - x_1)\mathrm{Re}\Phi_L(1)$. On the compact region $[2, 1{,}220{,}000] \supset [2, e^{14}]$, a list of 106 primes (`IsCramerLadder`) terminating at $q_{105} = 1{,}220{,}839$ verifies the interval computationally via kernel reflection. Carneiro, Milinovich and Soundararajan [13] obtained the smaller asymptotic constant $21/25=0.84$ by Fourier optimization.
 
 ### 4.2 Schoenfeld Benchmark, Cubes, $\alpha$-Powers, and Short-Interval Asymptotics
 
@@ -154,7 +146,7 @@ For $x \ge e^{20}$ (so $\sqrt{x} \ge 20{,}589$ and $x \ge 750{,}000$) and for $x
 2. *Primes between consecutive cubes (`exists_prime_between_cubes_of_rh`):* for every real $x \ge 1$, there exists a prime $p$ satisfying $x^3 < p < (x+1)^3$ (matching Ingham [6] and Dudek [12]).
 3. *Primes between consecutive $\alpha$-powers (`exists_prime_between_rpow_of_rh`):* for every real $\alpha > 2$, there exists $X_0 \ge 1$ such that $(x^\alpha, (x+1)^\alpha)$ contains a prime for every $x \ge X_0$.
 
-For part (2), Theorem 4.1(1) covers $x \ge 75$ since $(x+1)^3 - x^3 > 3x^2 > 6 x^{3/2}\log x$, while $[1, 75]$ is covered by a **99-prime cube ladder** reaching $430{,}357 > 75^3$.
+For part (2), Theorem 4.1(1) covers $x \ge 75$ since $(x+1)^3 - x^3 > 3x^2 > 6 x^{3/2}\log x$, while $[1, 75]$ is covered by a list of 99 primes reaching $430{,}357 > 75^3$.
 
 **Theorem 4.3 (Short-interval asymptotics under RH).** *Assume `RiemannHypothesis`, and let $\varepsilon > 0$. There exist $A > 0$ and $X_0 \ge 2$ such that for all $x \ge X_0$ and all $y$ with $A\sqrt{x}\log x \le y \le x$:*
 
@@ -162,7 +154,7 @@ $$
 |\psi(x+y) - \psi(x) - y| \le \varepsilon y, \qquad |\theta(x+y) - \theta(x) - y| \le \varepsilon y, \qquad \left|\sum_{x < p \le x + y} 1 - \frac{y}{\log x}\right| \le \varepsilon \frac{y}{\log x}.
 $$
 
-*In particular, `Nat.IsShortIntervalPrimeAsymptotic` holds at every $\theta \in (1/2, 1]$ (improving Heath-Brown's unconditional $\theta > 7/12$ [10] down to $\theta > 1/2$).*
+*In particular, `Nat.IsShortIntervalPrimeAsymptotic` holds at every $\theta \in (1/2, 1]$ under RH. Heath-Brown [10] proved the result unconditionally for $\theta>7/12$.*
 
 ---
 
@@ -218,13 +210,15 @@ $$
 
 ---
 
-## 6. Unconditional Resolution via the 2026 Formal Proof of RH
+## 6. Dependence on the Riemann hypothesis
 
-In November 2026, Alpöge [14] released a formal Lean 4 proof of both RH and Dirichlet GRH, verified against multiple independent kernels in `leanprover-community/riemann-hypothesis` [15] under Mathlib's exact type `_root_.RiemannHypothesis` using only `[propext, Classical.choice, Quot.sound]`. Passing PaperLib's canonical registered pillar `PaperLib.RiemannZeta.re_eq_half_of_eq_zero : _root_.RiemannHypothesis` to our conditional theorems in `CramerPrimeGaps.Core` converts all 19 conditional results—explicit and asymptotic Cramér prime gaps ($C = 2$ and $C = 8/5$), Schoenfeld's benchmark, consecutive cubes and $\alpha$-powers, short-interval asymptotics ($\psi$, $\theta$, $\pi$, and $\theta \in (1/2, 1]$), Selberg's Hann $L^2$ bound, the prime-free measure bound, almost-all short-interval primes, and both prime-gap second moments—into unconditional Lean 4 theorems inside `CramerPrimeGaps.Unconditional` without modifying any proof in `Core`.
+The contour identity in Section 3 holds without RH. We use RH in the estimate of the sum over zeros, where it fixes the real part of each zero at $1/2$. The module `CramerPrimeGaps.Unconditional` supplies `PaperLib.RiemannZeta.re_eq_half_of_eq_zero` to fourteen results in `ShortIntervals` and five in `MeanSquare`.
+
+PaperLib represents RH by a private axiom. The kernel checks these corollaries relative to that axiom. The build does not replay the proof announced by Alpöge [14] or its community edition [15].
 
 ---
 
-## 7. Lean 4 Formalization Architecture and Axiom Audit
+## 7. Lean formalization and axiom audit
 
 Built on `leanprover/lean4:v4.36.0` with `autoImplicit = false`, `relaxedAutoImplicit = false`, `warn.sorry = true`, and `warningAsError = true` (10,482 Lake jobs, zero `sorry`, zero warnings).
 
@@ -236,13 +230,11 @@ Built on `leanprover/lean4:v4.36.0` with `autoImplicit = false`, `relaxedAutoImp
 | Theorem 4.3 (cond.) | `exists_shortInterval_psi_asymptotic_of_rh`, `exists_shortInterval_theta_asymptotic_of_rh`, `exists_shortInterval_primeCount_asymptotic_of_rh`, `isShortIntervalPrimeAsymptotic_of_rh` | `propext`, `Classical.choice`, `Quot.sound` |
 | Lemma 5.1 & Theorem 5.2 (cond.) | `fejer_integral_bound`, `exists_unit_strip_zero_sum_le`, `exists_hann_diff_l2_bound_of_rh` | `propext`, `Classical.choice`, `Quot.sound` |
 | Theorem 5.3 & Theorem 5.4 (cond.) | `exists_primeFree_measure_bound_of_rh`, `exists_almost_all_shortInterval_prime_of_rh`, `exists_sum_primeGap_sq_le_of_rh`, `exists_sum_primeGap_sq_div_prime_le_of_rh` | `propext`, `Classical.choice`, `Quot.sound` |
-| Unconditional suite (Section 6) | `MathPapers.CramerPrimeGaps.Unconditional.*` (all 19 theorems) | `propext`, `Classical.choice`, `Quot.sound`, `PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝` |
-
-PaperLib represents RH by a private axiom. The local Lean kernel checks each instantiation using that axiom. It does not replay the external proof of RH. The core results use only standard Lean axioms, with RH explicit wherever required.
+| Corollaries using RH (Section 6) | `MathPapers.CramerPrimeGaps.Unconditional.*` (all 19 theorems) | `propext`, `Classical.choice`, `Quot.sound`, `PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝` |
 
 ### AI-Assistance Disclosure
 
-The Lean 4 formalization, proof engineering, and manuscript drafting were carried out with assistance from AI coding agents under the human author's direction, review, and responsibility. In accordance with arXiv and formal-mathematics community standards, AI systems are not listed as co-authors; mathematical correctness rests on independent machine verification by the Lean 4 kernel (`v4.36.0`) with zero `sorry` and explicit `#print axioms` audits.
+Peter Hense is the sole author and takes responsibility for the mathematics, formalization and exposition. AI coding agents assisted with the proofs and manuscript. The Lean 4 kernel (`v4.36.0`) independently checked the proofs, and `#print axioms` identified the assumptions of each audited declaration.
 
 ---
 
