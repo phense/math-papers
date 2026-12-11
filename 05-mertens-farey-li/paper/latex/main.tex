@@ -1,0 +1,266 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{microtype}
+\fi
+
+\usepackage{arxiv}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{natbib}
+\usepackage{xurl}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=arxivlink,
+  citecolor=arxivlink,
+  urlcolor=arxivlink,
+  pdftitle={The Mertens Function, Farey Discrepancies, and Li's Criterion Equivalent to the Riemann Hypothesis in Lean 4},
+  pdfauthor={Peter Hense}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\us}{\_\allowbreak}
+
+\title{The Mertens Function, Farey Discrepancies, and Li's Criterion Equivalent to the Riemann Hypothesis in Lean~4}
+\shorttitle{Mertens, Farey Discrepancies, and Li's Criterion in Lean~4}
+\author{Peter Hense}
+\date{2026-12-11}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present a modular, machine-checked Lean~4 (\code{v4.36.0}) formalization unifying four classical equivalences and analytic consequences surrounding the Riemann Hypothesis ($\mathrm{RH}$): (i) Littlewood's M\"obius partial-sum bound $M(x) = O_\varepsilon(x^{1/2+\varepsilon})$, discrete Abel-summation equivalences for $\sum_{n \le N} \mu(n)/n$, the exact ordinary convergence abscissa $\sigma_c(\mu) = 1/2$ of $\sum_{n \ge 1} \mu(n)n^{-s}$, and the squarefree counting error $Q(x) - \frac{6}{\pi^2}x = O_\varepsilon(x^{2/5+\varepsilon})$ via Axer-type hyperbola balancing alongside the unconditional bound $|Q(x) - \frac{6}{\pi^2}x| \le 3\sqrt{x}$; (ii) the Franel--Landau--Mikol\'as theory of Farey sequence discrepancies, including Franel's exact $L^2$ identity, Landau's $L^1$ lower bound $|M(N)| \le 2\pi \sum_{i=1}^{A_N} |\delta_i|$ ($N \ge 2$), Mikol\'as's continuous $L^1$ and $L^2$ discrepancy formulas, the explicit $L^\infty$ failure lower bound $|D_N(1/(2N))| \ge N/8$, and four bidirectional $\mathrm{RH}$ equivalences; and (iii) Xian-Jin Li's positivity criterion $\lambda_n > 0$ ($n \ge 1$), together with the Keiper--Li power-series generating function, the exact evaluation $\lambda_1 = 1 + \gamma/2 - \frac{1}{2}\log(4\pi) \in (0.0225, 0.0235)$, and a self-contained Bombieri--Lagarias simultaneous box-pigeonhole proof that $\liminf_{n \to \infty} \lambda_n = -\infty$ whenever $\mathrm{RH}$ fails. All \code{82} public declarations in the conditional core verify strictly under standard Lean axioms \code{[propext, Classical.choice, Quot.sound]}, while \code{Unconditional} (\code{14} public declarations) instantiates all main results via PaperLib's November~2026 formalization of $\mathrm{RH}$.
+\end{abstract}
+
+\subjclass{11M26, 11N37, 11B57 (Primary); 11M06, 68V20 (Secondary)}
+\keywords{Mertens function, squarefree integers, Farey sequences, Franel--Landau theorem, Li's criterion, Keiper--Li coefficients, Riemann Hypothesis, Lean 4}
+
+\section{Introduction}
+
+The Riemann Hypothesis ($\mathrm{RH}$), asserting that all nontrivial zeros $\rho = \beta + i\gamma$ of $\zeta(s)$ satisfy $\beta = \tfrac{1}{2}$, admits remarkably diverse equivalent formulations spanning Dirichlet series inversion, uniform spacing of Farey fractions, and positivity of zero sums over the unit disk. While Littlewood~\cite{Littlewood1912} first characterized $\mathrm{RH}$ by the growth $M(x) := \sum_{n \le x} \mu(n) = O_\varepsilon(x^{1/2+\varepsilon})$, later authors translated this oscillatory arithmetic barrier into geometric discrepancy laws for Farey series~\cite{Franel1924,Landau1924,Mikolas1949} and into real positivity inequalities on the Keiper--Li coefficients~\cite{Keiper1992,Li1997,BombieriLagarias1999}.
+
+Building on Littlewood's M\"obius equivalence in \code{PaperLib} and following the November~2026 formalization of $\mathrm{RH}$ by Alp\"oge~\cite{Alpoege2026RH} and its community edition~\cite{LeanRHCommunity2026}, this work develops a unified, self-contained formalization in Lean~4 (\code{v4.36.0}) covering:
+\begin{enumerate}
+  \item \textbf{M\"obius partial sums, convergence abscissa, and squarefree integers} (\code{Mertens\allowbreak Bounds}): Abel-summation transfers between $M(x)$ and the reciprocal sum $\sum_{n=1}^N \mu(n)/n$, the exact convergence abscissa $\sigma_c(\mu) = \tfrac12$, the unconditional error $|Q(x) - \tfrac{6}{\pi^2}x| \le 3\sqrt{x}$, and Axer's~\cite{Axer1911} bound $Q(x) - \tfrac{6}{\pi^2}x = O_\varepsilon(x^{2/5+\varepsilon})$ under $\mathrm{RH}$.
+  \item \textbf{Discrete and continuous Farey discrepancies} (\code{Farey\allowbreak Franel\allowbreak Landau}): the Fourier and Bernoulli-$B_1$ proof of Franel's identity~\cite{Franel1924}, Landau's $L^1$ bound~\cite{Landau1924}, Mikol\'as's continuous $L^1$ and $L^2$ relations~\cite{Mikolas1949}, an explicit witness showing the failure of sublinear $L^\infty$ bounds, and all four equivalences to $\mathrm{RH}$.
+  \item \textbf{Li's positivity criterion and generating series} (\code{LiCriterion}): absolute convergence of the zero sum for $\lambda_n$, explicit evaluation and numerical bracketing of $\lambda_1$, analytic continuation and power-series expansion of the Keiper--Li generating function~\cite{Keiper1992,Li1997}, strict positivity $\lambda_n > 0$ via high zeta zeros under $\mathrm{RH}$, and unboundedness below via simultaneous box-pigeonhole~\cite{BombieriLagarias1999} when $\mathrm{RH}$ fails.
+  \item \textbf{Twelve-way TFAE consolidation and isolated unconditional layer} (\code{Core} and \code{Unconditional}): packaging twelve equivalent statements into a single \code{List.TFAE} theorem and isolating all dependence on PaperLib's $\mathrm{RH}$ pillar inside \code{Unconditional}.
+\end{enumerate}
+
+\section{M\"obius Partial Sums, Abscissa of Convergence, and Squarefree Integers}
+\label{sec:mertens}
+
+Let $\mu(n)$ denote the M\"obius function, $M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$ the Mertens function, and $R(N) = \sum_{n=1}^N \mu(n)/n$ its reciprocal partial sum, formalized in PaperLib as \code{Arithmetic\allowbreak Function.\allowbreak moebius\allowbreak Recip\allowbreak Partial\allowbreak Sum}. Using finite discrete Abel summation identities on $[1,N]$ and $(A,B]$ (\code{abel\us sum\us Icc} and \code{abel\us sum\us Ioc}), power bounds on $M(x)$ transfer quantitatively to $R(N)$ and conversely.
+
+\begin{proposition}[Abel-summation transfer]
+Let $C \ge 0$ and $\theta \in (0,1]$.
+\begin{enumerate}
+  \item Under $\mathrm{RH}$, \code{moebius\allowbreak Recip\allowbreak Partial\allowbreak Sum\us isBigO\us of\us rh} establishes
+  \[
+    R(N) = O_\varepsilon\!\left(N^{-1/2+\varepsilon}\right) \qquad (N \to \infty)
+  \]
+  for every $\varepsilon > 0$. More generally, when $|M(x)| \le C x^\theta$ ($x \ge 1$) with $\theta < 1$, Cauchy tail estimates combined with $R(M) \to 0$ yield quantitative bounds at scale $N^{\theta - 1}$ (\code{abs\us moebius\allowbreak Recip\allowbreak Partial\allowbreak Sum\us le\us of\us abs\us mertens\us le}).
+  \item Conversely, if $|R(n)| \le C n^{\theta-1}$ for every integer $n \ge 1$, then for all real $x \ge 1$ (\code{abs\us mertens\us le\us of\us abs\us moebius\allowbreak Recip\allowbreak Partial\allowbreak Sum\us le}),
+  \[
+    |M(x)| \le C\left(1 + \frac{1}{\theta}\right) x^\theta.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+From Littlewood's bound $|M(x)| = O_\eta(x^{1/2+\eta})$ ($\eta > 0$) and the limit $R(M) \to 0$ (derived in PaperLib), applying \code{abel\us sum\us Ioc} over $(N, M]$ gives
+\[
+  |R(N)| \le |R(M)| + \sum_{k=N}^{M-1} |M(k)|\left(\frac{1}{k} - \frac{1}{k+1}\right) + \frac{|M(N)|}{N} + \frac{|M(M)|}{M},
+\]
+whose limit as $M \to \infty$ is bounded by $O_\varepsilon(N^{-1/2+\varepsilon})$. Conversely, writing $\mu(n) = n \cdot (\mu(n)/n)$ and applying \code{abel\us sum\us Icc} with weights $w(n) = n$ yields $|M(\lfloor x \rfloor)| \le N|R(N)| + \sum_{k=1}^{N-1} |R(k)| \le C(1 + 1/\theta) x^\theta$.
+\end{proof}
+
+Combining this bidirectional transfer with Cahen's formula for the ordinary convergence abscissa $\sigma_c(\mu) = \code{TauCeti.\allowbreak LSeries.\allowbreak abscissaOfConv}(\mu)$ gives the Dirichlet-series characterization of $\mathrm{RH}$.
+
+\begin{theorem}[M\"obius abscissa and convergence]
+Unconditionally, $\sigma_c(\mu) \ge \tfrac12$ (\code{half\us le\us abscissaOfConv\us moebius}). Moreover, the following are equivalent:
+\begin{enumerate}
+  \item $\mathrm{RH}$;
+  \item $R(N) = O_\varepsilon(N^{-1/2+\varepsilon})$ for every $\varepsilon > 0$ (\code{riemann\allowbreak Hypothesis\us iff\us moebius\allowbreak Recip\allowbreak PartialSum\us isBigO});
+  \item $\sigma_c(\mu) = \tfrac12$ (\code{riemann\allowbreak Hypothesis\us iff\us abscissa\allowbreak OfConv\us moebius\us eq\us half});
+  \item $\sum_{n \ge 1} \mu(n) n^{-s}$ converges conditionally at every $s \in \mathbb{C}$ with $\RePart(s) > \tfrac12$ (\code{riemann\allowbreak Hypothesis\us iff\us forall\us LSeries\allowbreak Converges\us moebius}).
+\end{enumerate}
+\end{theorem}
+
+For the counting function $Q(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)^2$ of squarefree integers (\code{squarefreeCount}), using $\mu(n)^2 = \sum_{d^2 \mid n} \mu(d)$ yields the exact representation $Q(x) = \sum_{1 \le d \le \lfloor \sqrt{x} \rfloor} \mu(d) \lfloor x/d^2 \rfloor$ (\code{squarefreeCount\us eq\us sum\us moebius\us floor\us div\us sq}). Comparing this with $\sum_{d=1}^\infty d^{-2} = \pi^2/6$ gives the unconditional estimate
+\[
+  \left|Q(x) - \frac{6}{\pi^2} x\right| \le 3\sqrt{x} \qquad (x \ge 1)
+\]
+(\code{abs\us squarefreeCount\us sub\us six\us div\us pi\us sq\us le\us three\us sqrt}). Balancing a cutoff parameter $y = x^{2/5}$ against the $\mathrm{RH}$ bound $|M(u)| = O_\varepsilon(u^{1/2+\varepsilon})$ yields Axer's~\cite{Axer1911} sharp conditional improvement:
+
+\begin{theorem}[Squarefree asymptotic under $\mathrm{RH}$]
+\label{thm:squarefree}
+Assume $\mathrm{RH}$. For every $\varepsilon > 0$,
+\[
+  Q(x) - \frac{6}{\pi^2} x = O_\varepsilon\!\left(x^{2/5 + \varepsilon}\right) \qquad (x \to \infty),
+\]
+formalized in \code{squarefreeCount\us error\us isBigO\us two\us fifths\us of\us rh}, and there exists a constant $C_\varepsilon > 0$ such that $|Q(x) - \tfrac{6}{\pi^2}x| \le C_\varepsilon x^{2/5+\varepsilon}$ for all $x \ge 1$ (\code{exists\us abs\us squarefreeCount\us sub\us le\us two\us fifths\us of\us rh}).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Splitting at $y = x^{2/5}$, the lower sum $\sum_{d \le y} \mu(d)\lfloor x/d^2 \rfloor$ gives $\frac{6}{\pi^2}x + O(x/y + y)$, while the upper sum over $y < d \le \sqrt{x}$ decomposes into level sets $m = \lfloor x/d^2 \rfloor \le \lfloor x/y^2 \rfloor$:
+\[
+  \sum_{y < d \le \sqrt{x}} \mu(d) \left\lfloor \frac{x}{d^2} \right\rfloor = \sum_{1 \le m \le \lfloor x/y^2 \rfloor} \left( M\!\left(\sqrt{\frac{x}{m}}\right) - M(y) \right).
+\]
+Applying $|M(u)| \ll_\eta u^{1/2+\eta}$ bounds the inner sum by $\sum_{m \le x^{1/5}} (x/m)^{1/4+\eta/2}$, which is $O(x^{1/4+\eta/2} (x^{1/5})^{3/4-\eta/2}) \le O(x^{2/5+\varepsilon})$ for small $\eta$, matching $O(x/y + y) = O(x^{2/5})$.
+\end{proof}
+
+\section{Farey Sequences and the Franel--Landau--Mikol\'as Equivalences}
+\label{sec:farey}
+
+For $N \ge 1$, let $0 = r_0 < r_1 < \dots < r_{A_N} = 1$ enumerate the Farey sequence of order $N$ (\code{Rat.\allowbreak fareyElem}), where $A_N = \code{Rat.\allowbreak fareyCard}(N) = \sum_{n=1}^N \varphi(n)$ is its positive-fraction cardinality (\code{fareyCount\us one\us eq\us fareyCard}). We formalize the discrete discrepancy $\delta_i := r_i - \frac{i}{A_N}$ (\code{fareyDelta}), the continuous discrepancy $D_N(x) := \#\{1 \le i \le A_N : r_i \le x\} - x A_N$ (\code{Rat.\allowbreak fareyDiscrepancy}), and the four discrepancy functionals
+\begin{align*}
+  \code{fareyL1Sum}(N) &= \sum_{i=1}^{A_N} |\delta_i|, &
+  \code{fareyL2Sum}(N) &= \sum_{i=1}^{A_N} \delta_i^2, \\
+  \code{fareyContL1}(N) &= \int_0^1 |D_N(x)|\,\mathrm{d}x, &
+  \code{fareyContL2}(N) &= \int_0^1 D_N(x)^2\,\mathrm{d}x.
+\end{align*}
+
+Evaluating the elementary Bernoulli cross-integrals $\int_0^1 (\{ax\} - \tfrac12)(\{bx\} - \tfrac12)\,\mathrm{d}x = \frac{\gcd(a,b)^2}{12ab}$ for integers $a,b \ge 1$ (\code{integral\us bernoulli1\us mul\us bernoulli1}) and expanding $D_N(x) + \tfrac12 = \sum_{a=1}^N M(\lfloor N/a \rfloor)(\tfrac12 - \{ax\})$ outside jump points yields both Mikol\'as's continuous-to-discrete bridge and Franel's~\cite{Franel1924} classical identity.
+
+\begin{theorem}[Franel's $L^2$ identity and continuous bridge]
+For every integer $N \ge 1$ (\code{integral\us fareyDiscrepancy}, \code{fareyContL2\us eq\us fareyCard\us mul\us fareyL2Sum\us add}, \code{franel\us identity}),
+\[
+  \int_0^1 D_N(x)\,\mathrm{d}x = -\frac{1}{2}, \qquad
+  \int_0^1 D_N(x)^2\,\mathrm{d}x = A_N \sum_{i=1}^{A_N} \delta_i^2 + \frac{1}{3},
+\]
+and
+\[
+  A_N \sum_{i=1}^{A_N} \delta_i^2
+  = \frac{1}{12} \left( \sum_{a=1}^N \sum_{b=1}^N M\!\left(\left\lfloor \frac{N}{a} \right\rfloor\right) M\!\left(\left\lfloor \frac{N}{b} \right\rfloor\right) \frac{\gcd(a,b)^2}{ab} - 1 \right).
+\]
+\end{theorem}
+
+For the reverse direction from Farey discrepancies to $M(N)$, the Ramanujan-sum identity (\code{sum\us exp\us two\us pi\us I\us coprime\us div\us eq\us moebius}) gives $\sum_{k=1}^{A_N} e^{2\pi i r_k} = M(N)$ (\code{sum\us exp\us two\us pi\us I\us fareyElem\us eq\us mertens}). Comparing against $\sum_{k=1}^{A_N} e^{2\pi i k/A_N} = 0$ via $|e^{i\alpha} - e^{i\beta}| \le |\alpha - \beta|$, and integrating $D_N(x) e^{2\pi i x}$ by parts (\code{integral\us fareyDiscrepancy\us mul\us exp}), yields Landau's~\cite{Landau1924} and Mikol\'as's~\cite{Mikolas1949} $L^1$ bounds without logarithmic loss:
+
+\begin{theorem}[Landau--Mikol\'as $L^1$ bounds and $L^\infty$ failure]
+For every integer $N \ge 2$, $|M(N)| \le 2\pi \sum_{i=1}^{A_N} |\delta_i|$ (\code{abs\us mertens\us le\us two\us pi\us mul\us fareyL1Sum}); and for every $N \ge 1$, $|M(N)| \le 2\pi \int_0^1 |D_N(x)|\,\mathrm{d}x$ (\code{abs\us mertens\us le\us two\us pi\us mul\us fareyContL1}). In contrast, the supremum norm satisfies
+\[
+  \left| D_N\!\left(\frac{1}{2N}\right) \right| \ge \frac{N}{8} \qquad (N \ge 1)
+\]
+(\code{abs\us fareyDiscrepancy\us inv\us two\us mul\us ge}), ruling out $O(N^{1-\delta})$ $L^\infty$ bounds.
+\end{theorem}
+
+Using $A_N \asymp N^2$ from PaperLib's totient asymptotics alongside Cauchy--Schwarz between $L^1$ and $L^2$ yields all four bidirectional equivalences.
+
+\begin{theorem}[Franel--Landau--Mikol\'as equivalences]
+Each of the following four asymptotic bounds for all $\varepsilon > 0$ is equivalent to $\mathrm{RH}$:
+\begin{enumerate}
+  \item $\sum_{i=1}^{A_N} \delta_i^2 = O_\varepsilon(N^{-1+\varepsilon})$ (\code{riemannHypothesis\us iff\us fareyL2Sum\us isBigO});
+  \item $\sum_{i=1}^{A_N} |\delta_i| = O_\varepsilon(N^{1/2+\varepsilon})$ (\code{riemannHypothesis\us iff\us fareyL1Sum\us isBigO});
+  \item $\int_0^1 D_N(x)^2\,\mathrm{d}x = O_\varepsilon(N^{1+\varepsilon})$ (\code{riemannHypothesis\us iff\us fareyContL2\us isBigO});
+  \item $\int_0^1 |D_N(x)|\,\mathrm{d}x = O_\varepsilon(N^{1/2+\varepsilon})$ (\code{riemannHypothesis\us iff\us fareyContL1\us isBigO}).
+\end{enumerate}
+\end{theorem}
+
+\section{Li's Criterion and the Keiper--Li Generating Function}
+\label{sec:li}
+
+Let $\rho$ range over the multiset index \code{Complex.\allowbreak ZetaZeroIdx} of nontrivial zeros of $\zeta$ counted with multiplicity, and define the M\"obius zero transform $w(\rho) = 1 - 1/\rho$ (\code{liZeroTransform}), satisfying $w(1 - \rho) = w(\rho)^{-1}$ (\code{liZeroTransform\us one\us sub}), $w(\overline{\rho}) = \overline{w(\rho)}$ (\code{liZeroTransform\us conj}), and
+\[
+  \|w(\rho)\|^2 = 1 + \frac{1 - 2\RePart(\rho)}{\|\rho\|^2} \qquad (\rho \ne 0)
+\]
+(\code{norm\us sq\us liZeroTransform}), whence $\|w(\rho)\| = 1 \iff \RePart(\rho) = \tfrac12$ and $\|w(\rho)\| > 1 \iff \RePart(\rho) < \tfrac12$ (\code{norm\us liZeroTransform\us eq\us one\us iff}, \code{one\us lt\us norm\us liZeroTransform\us iff}).
+
+Expanding $1 - (1 - 1/\rho)^n = \frac{n}{\rho} - \sum_{k=2}^n \binom{n}{k} (-1/\rho)^k$ via \code{abs\us liRealTerm\us binomial\us bound} shows that the $n$-th summand decays as $O_n(\|\rho\|^{-2})$ uniformly over critical-strip zeros (\code{abs\us liRealTerm\us le}), so the sum defining the $n$-th Li coefficient (\code{liCoeff})
+\[
+  \lambda_n := \sum_{i \in \mathrm{ZetaZeroIdx}} \RePart\!\left( 1 - \left(1 - \frac{1}{\rho_i}\right)^n \right)
+\]
+converges absolutely for all $n \in \mathbb{N}$ (\code{summable\us liRealTerm}). In particular, $\lambda_0 = 0$ (\code{liCoeff\us zero}), $\lambda_1 = 1 + \frac{\gamma}{2} - \frac{1}{2}\log(4\pi) = \frac{1}{2}\tau_{\mathrm{Ram}} \in \left(\frac{45}{2000}, \frac{47}{2000}\right)$ (\code{liCoeff\us one\us eq}, \code{liCoeff\us one\us pos}), and symmetric truncations $|\ImPart(\rho)| \le T$ and $\|\rho\| \le R$ approximate $\lambda_n$ arbitrarily closely (\code{tendsto\us sum\us liRealTerm\us im\us le}, \code{tendsto\us sum\us liRealTerm\us norm\us le}).
+
+\begin{theorem}[Keiper--Li generating function]
+\label{thm:keiper-li}
+Let $\xi(s)$ denote \code{TauCeti.\allowbreak LFunctions.\allowbreak zeta\allowbreak Entire\allowbreak Completion} and define
+\[
+  G(z) := (1 - z)^{-2} \frac{\xi'}{\xi}\!\left((1 - z)^{-1}\right)
+  \qquad (\code{liGeneratingFun } z).
+\]
+There exists $r > 0$ such that on the open disk $|z| < r$, $G(z)$ admits the convergent power series (\code{hasFPowerSeriesAt\us liGeneratingFun})
+\[
+  G(z) = \sum_{n=0}^\infty \lambda_{n+1} z^n,
+\]
+and hence for every $n \in \mathbb{N}$ (\code{liCoeff\us succ\us eq\us iteratedDeriv}),
+\[
+  \lambda_{n+1} = \frac{1}{n!} \left. \frac{\mathrm{d}^n}{\mathrm{d}z^n} G(z) \right|_{z=0}.
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Grouping paired zeros $\{\rho, 1 - \rho\}$ via \code{pairLiTerm} gives $\| \code{pairLiTerm}(n, i) \| \le C R^n \|\rho_i\|^{-2}$ where $R = \sup_i \|w(\rho_i)\| < \infty$. Applying geometric-series expansion on $|z| < 1/(2R)$ and Fubini interchange (\code{Summable.\allowbreak tsum\us comm}) matches $\sum_i \frac{1}{2}(1-z)^{-2}\bigl(((1-z)^{-1} - \rho_i)^{-1} + ((1-z)^{-1} - (1-\rho_i))^{-1}\bigr)$ with $(1-z)^{-2}(\xi'/\xi)((1-z)^{-1})$ via PaperLib's Hadamard series for $\xi'/\xi$. Comparing formal multilinear series yields $\lambda_{n+1} = G^{(n)}(0)/n!$.
+\end{proof}
+
+\begin{theorem}[Li's criterion]
+\label{thm:li}
+\leavevmode
+\begin{enumerate}
+  \item (\code{liCoeff\us pos\us of\us rh}): Under $\mathrm{RH}$, every zero satisfies $\|w(\rho)\| = 1$ so $1 - \RePart(w(\rho)^n) \ge 0$; picking a zero ordinate $t = \code{Complex.\allowbreak zetaZeroPosOrd}(k) > 2n + 1$ via \code{Complex.\allowbreak tendsto\us zetaZeroPosOrd\us atTop} forces $0 < n \arctan(t / (t^2 - \tfrac14)) < 1 < \pi$, giving $\RePart(w^n) = \cos(n\theta) < 1$ and strictly $\lambda_n > 0$ for all $n \ge 1$.
+  \item (\code{exists\us liCoeff\us lt\us of\us not\us rh}): Conversely, if $\mathrm{RH}$ fails, choosing a zero off the critical line (or its $1 - \rho$ reflection) yields $M := \max_i \|w(\rho_i)\| > 1$ attained on a nonempty finite set $F_{\max}$, separated by a spectral gap $r_2 < M$ from all remaining zeros. Quantizing the circle factors $u_i = w(\rho_i)/M$ into $8 \times 8$ coordinate boxes and applying Dirichlet's pigeonhole principle (\code{exists\us unitCircle\us simultaneous\us re\us ge\us half}) gives arbitrarily large $n$ where $\RePart(u_i^n) \ge \tfrac12$ for all $i \in F_{\max}$. For large such $n$, the negative contribution $-\tfrac12 |F_{\max}| M^n$ overwhelms the mid-strip $O(r_2^n)$ and tail $O(n^2 r_2^n)$ bounds, yielding $\lambda_n < B$ for every prescribed $B \in \mathbb{R}$.
+\end{enumerate}
+Consequently, $\mathrm{RH} \iff (\forall n \ge 1,\; \lambda_n \ge 0) \iff (\forall n \ge 1,\; \lambda_n > 0) \iff (\lambda_n)_{n \in \mathbb{N}}$ is bounded below (\code{riemannHypothesis\us iff\us forall\us liCoeff\us nonneg}, \code{riemannHypothesis\us iff\us forall\us liCoeff\us pos}, \code{riemannHypothesis\us iff\us bddBelow\us liCoeff}).
+\end{theorem}
+
+\section{Twelve-Way Equivalence, Unconditional Instantiation, and Audit}
+\label{sec:audit}
+
+Theorem~\code{MathPapers.\allowbreak Mertens\allowbreak Farey\allowbreak Li.\allowbreak riemann\allowbreak Hypothesis\us tfae} in \code{Core} proves the twelve-way \code{List.\allowbreak TFAE} equivalence tying (1)~\code{Riemann\allowbreak Hypothesis} to (2)~Littlewood's Mertens bound $|M(x)| \le C_\varepsilon x^{1/2+\varepsilon}$; (3)~$R(N) = O_\varepsilon(N^{-1/2+\varepsilon})$; (4)~$\sigma_c(\mu) = \tfrac12$; (5)~ordinary convergence of $\sum \mu(n)n^{-s}$ on $\RePart(s) > \tfrac12$; (6)--(9)~the discrete and continuous Franel--Landau--Mikol\'as $L^2$ and $L^1$ Farey bounds; and (10)--(12)~Li's nonnegativity, positivity, and lower-boundedness criteria.
+
+All unconditional results reside exclusively in \code{Mertens\allowbreak Farey\allowbreak Li.\allowbreak Un\allowbreak conditional}, which instantiates all fourteen main theorems---including \code{mertens\us bound}, \code{abscissa\allowbreak Of\allowbreak Conv\us moebius\us eq\us half}, \code{squarefree\allowbreak Count\us error\us isBigO\us two\us fifths}, all four Farey bounds, \code{liCoeff\us pos}, \code{liCoeff\us nonneg}, and \code{bddBelow\us liCoeff}---via \code{PaperLib.\allowbreak Riemann\allowbreak Zeta.\allowbreak re\us eq\us half\us of\us eq\us zero}.
+
+An exhaustive \code{\#print axioms} audit over all \code{96} public declarations across the five compiled modules (\code{5,397} lines total, built with \code{warningAsError = true}, zero \code{sorry}, zero \code{native\_decide}) confirms the exact axiom boundary in Table~\ref{tab:axioms}.
+
+\begin{table}[h]
+\centering
+\caption{Lean~4 module structure and exhaustive \code{\#print axioms} audit (\code{v4.36.0}).}
+\label{tab:axioms}
+\small
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+Module & Lines & Public decls & Verified axiom dependencies \\
+\midrule
+\code{MertensBounds}     & 1,421 & 18 & \code{[propext, Classical.choice, Quot.sound]} \\
+\code{FareyFranelLandau} & 2,219 & 28 & \code{[propext, Classical.choice, Quot.sound]} \\
+\code{LiCriterion}       & 1,564 & 35 & \code{[propext, Classical.choice, Quot.sound]} \\
+\code{Core}              &    78 &  1 & \code{[propext, Classical.choice, Quot.sound]} \\
+\code{Unconditional}     &   111 & 14 & \code{propext}, \code{Classical.\allowbreak choice}, \code{Quot.\allowbreak sound}, \code{PaperLib.\allowbreak RiemannZeta.\allowbreak re\us eq\us half\us of\us eq\us zero.\allowbreak megatheoremAx\textdagger} \\
+\code{MertensFareyLi}    &     4 &  0 & Root re-export module \\
+\midrule
+\textbf{Total}           & \textbf{5,397} & \textbf{96} & Zero \code{sorryAx}, zero \code{native\_decide} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{AI-assistance disclosure.}
+The Lean~4 formalization, proof engineering, and manuscript drafting were carried out with assistance from AI coding agents under the human author's direction, review, and responsibility. In accordance with arXiv and formal-mathematics community standards, AI systems are not listed as co-authors; mathematical correctness rests on independent machine verification by the Lean~4 kernel (\code{v4.36.0}) with zero \code{sorry} and exhaustive \code{\#print axioms} audits.
+
+{\raggedright
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+\end{document}
