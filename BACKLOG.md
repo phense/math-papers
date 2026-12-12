@@ -50,7 +50,7 @@ Ordered by stage and paper queue priority (items 2.1–2.5 cover RH ($\zeta$) co
 
 - ✅ **2.7.2 Locate the real zero forced by an exception (2026-12-12)**
   - [QuasiList](07-euler-idoneal-numbers/lean/EulerIdonealNumbers/QuasiList.lean) proves the real interval version of Theorem 1 and specializes it to PaperLib's generalized quasi-Riemann hypothesis at $11/12$. The analytic part uses one six-coordinate inequality. The finite part reuses the sieve below $34^4$.
-  - [Pole](07-euler-idoneal-numbers/lean/EulerIdonealNumbers/Pole.lean) proves the bound $1-\beta<4h/\sqrt q$ for small class numbers. [Exceptional](07-euler-idoneal-numbers/lean/EulerIdonealNumbers/Exceptional.lean) proves $(1-\beta)\log q<1/800$ for one class per genus and $q\ge10^{20}$. The external zero-free estimates discussed in the paper are not dependencies.
+  - [Pole](07-euler-idoneal-numbers/lean/EulerIdonealNumbers/Pole.lean) proves the bound $1-\beta<4h/\sqrt q$ for small class numbers. [Exceptional](07-euler-idoneal-numbers/lean/EulerIdonealNumbers/Exceptional.lean) proves $(1-\beta)\log q<1/800$ for one class per genus and $q\ge10^{20}$. Corollary 4 of the manuscript applies the external $7/8$ theorem to Theorem 1. The local Lean package does not import either external zero-free estimate.
 
 - ⭕ **2.8 `08-deterministic-miller-rabin` — Deterministic Miller–Rabin Primality Test (Miller 1976 / Bach 1990) [Dirichlet GRH]:**
   - **Target:** Formalize an executable deterministic Miller–Rabin algorithm testing bases $2 \le a \le \min(n - 1, \lfloor 2(\ln n)^2 \rfloor)$ and prove soundness and completeness under Dirichlet GRH (and unconditionally via Alpöge GRH).

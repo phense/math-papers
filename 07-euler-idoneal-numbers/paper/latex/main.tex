@@ -49,12 +49,12 @@
 \makeatother
 
 \begin{abstract}
-An addition to Euler's list of 65 idoneal numbers would force a real zero in $(11/12,1)$ of a quadratic Dirichlet $L$-function of fundamental discriminant $-4m$ with $m\ge34^4$.
-The proof uses a single binomial sum and a residue sieve below $34^4$.
-For every fundamental $D<-4$ the ramified ideals in the theta integral give a lower bound for the size of the principal genus in terms of $L(1/2,\chi_D)$.
-When each genus contains one class, nonnegativity at $1/2$ or $0.53$ gives $|D|\le3315$ for odd $D$ and $|D|\le5460$ for even $D$, without a search over discriminants.
-For $|D|\ge10^{20}$ one class per genus would force a real zero $\beta$ with $(1-\beta)\log|D|<1/800$.
-Lean~4 verifies these implications without assuming GRH.
+Any idoneal number outside Euler's list would force $L(s,\chi_{-4m})=0$ for some real $11/12<s<1$ and fundamental discriminant $-4m$ with $m\ge34^4$.
+A binomial sum and a sieve below $34^4$ give this implication.
+Combining this implication with OpenAI's separately formalized zero-free region $\mathrm{Re}(s)>7/8$ proves that Euler's list of 65 numbers is complete.
+For fundamental $D<-4$ we bound the size of the principal genus using ramified ideals and $L(1/2,\chi_D)$.
+With one class per genus, nonnegativity at $1/2$ or $0.53$ gives $|D|\le3315$ for odd $D$ and $|D|\le5460$ for even $D$.
+For $|D|\ge10^{20}$ one class per genus forces a real zero $\beta$ with $(1-\beta)\log|D|<1/800$.
 \end{abstract}
 
 \section{Euler's list}
@@ -88,7 +88,7 @@ For example, the entry $n=16$ corresponds to $\mathbb Z[4i]$, of discriminant $-
 
 Enamakel proved the equivalence of conditions 1 and 3 under GRH in Lean~\citep{Split}.
 His proof finds a small split prime for every $n\ge10^8$.
-Section 4 proves Theorem 1 by averaging over the ramified primes.
+Section 4 proves Theorem 1 by averaging over the ramified primes. Corollary 4 applies the $7/8$ bound to conclude that $E$ is complete.
 Under Dirichlet GRH we also give two proofs with different cutoffs.
 The central value argument of Section 3 rules out every $n>1848$.
 Pairing successive powers of each prime in Section 5 lowers the split-prime cutoff to $34^4$.
@@ -502,6 +502,16 @@ The October 5 preprint on the quasi-Riemann hypothesis~\citep{QRH} states zero-f
 Its introduction derives completeness from the class group computation of Elsenhans, Klüners and Nicolae and the reduction to fundamental discriminants.
 Our proof replaces that computation by the binomial sum and the sieve below $34^4$.
 
+\begin{corollary}
+The 65 entries of $E$ are precisely the idoneal numbers. The largest is $1848$.
+\end{corollary}
+
+\begin{proof}
+Theorem 1.1 of OpenAI's September 30 preprint~\citep{QRHSeven} gives $L(s,\chi)\ne0$ for every Dirichlet character $\chi$ when $\mathrm{Re}(s)>7/8$, apart from the pole at $s=1$ for the principal character.
+Since $7/8<11/12$, this excludes zeros of $L(s,\chi_{-4m})$ throughout the open interval $(11/12,1)$ for every discriminant in Theorem 1.
+Theorem 1 and the count in Section 4.1 finish the proof.
+\end{proof}
+
 \section{A lower bound for the weight of split primes}
 
 Let $\Lambda$ denote the von Mangoldt function. For a positive integer $x$ put
@@ -593,12 +603,12 @@ After these substitutions and subtraction of $t^2/128$, the right side is bounde
 \[
 \frac{157}{384}(t-34)^2+\frac{22811}{1440}(t-34)+\frac{32699}{36000}>0.
 \]
-This proves Theorem 4.
+This proves Theorem 5.
 
 \begin{proof}[Classification by split primes under GRH]
 For $n\ge34^4$ let $t=\lfloor\sqrt{\lfloor\sqrt n\rfloor}\rfloor$.
 Then $t^4\le n<(t+1)^4$.
-Since $W_n(t^2)>0$ by Theorem 4, there is an odd prime $p<t^2$ with $p\nmid n$ and $(-n/p)=1$.
+Since $W_n(t^2)>0$ by Theorem 5, there is an odd prime $p<t^2$ with $p\nmid n$ and $(-n/p)=1$.
 Choose a root $b$ of $-n$ modulo $p$ with $0<2b<p$.
 As $p$ is prime, $\gcd(p,2b)=1$.
 Put $C=(n+b^2)/p$. Since $n>p^2$, we have $C>p$.
@@ -618,7 +628,10 @@ The definitions of the ternary condition and the known list come from \code{Wein
 We prove that the set obtained from $E$ equals the imported finite set.
 \code{Central.zero\us of\us extra} proves the existence of the zero in Section 4.3.
 \code{Central.classification\us of\us real\us nonvanishing} assumes precisely the real interval in Theorem 1.
-Three theorems conclude \code{Idoneal.IdonealCompletenessStatement}.
+The separate Lean~4.34.1 formalization~\citep{QRHSeven} proves the $7/8$ bound.
+Corollary 4 combines the two results in the manuscript. Our Lean~4.36.0 package does not import the external proof.
+
+The package gives three conditional proofs of \code{Idoneal.IdonealCompletenessStatement}.
 \code{Central.completeness} assumes the central sign, \code{Central.completeness\us of\us quasi} assumes zero-freeness in the half-plane $\mathrm{Re}(s)>11/12$, and \code{completeness\us of\us grh} uses Dirichlet GRH.
 
 \subsection{Normalization of the Mellin transform}
@@ -639,7 +652,7 @@ Folding at $x=1$ and substituting $x=u^2$ gives \code{Central.ideal\us identity}
 \code{Central.sharp\us bounds} specializes to the central sign.
 \code{CentralList} completes the proof from central signs with the two checks through $1848$.
 
-Theorem 4 is \code{splitWeight\us lower} in \code{EulerIdonealNumbers.Riesz}.
+Theorem 5 is \code{splitWeight\us lower} in \code{EulerIdonealNumbers.Riesz}.
 The split-prime proof uses \code{classification\us below}, checked by \code{decide +kernel}.
 The separate theorem \code{classification} verifies the list below $10^8$ without GRH.
 Neither proof imports the \code{native\us decide} certificates in \code{Weinberger.Compute}~\citep{Split}.
@@ -661,7 +674,7 @@ The script replays each module in a separate process.
 Of the 113 public theorems, the length and distinctness checks use no axioms.
 The other 101 theorems outside \code{Unconditional} and both imported character sum estimates use only the three standard axioms.
 The ten corollaries in \code{Unconditional} use PaperLib's Dirichlet GRH declaration.
-The package contains no proof of GRH or of the zero-free half-plane at $11/12$.
+The package contains no proof of GRH.
 
 {\scriptsize\ttfamily\noindent\begin{minipage}{\linewidth}\raggedright
 'MathPapers.EulerIdonealNumbers.Central.zero\_of\_extra' depends on axioms: [propext, Classical.choice, Quot.sound]\\

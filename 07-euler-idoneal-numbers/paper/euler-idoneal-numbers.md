@@ -4,12 +4,12 @@ Peter Hense · 2026-12-12
 
 ## Abstract
 
-An addition to Euler's list of 65 idoneal numbers would force a real zero in $(11/12,1)$ of a quadratic Dirichlet $L$-function of fundamental discriminant $-4m$ with $m\ge34^4$.
-The proof uses a single binomial sum and a residue sieve below $34^4$.
-For every fundamental $D<-4$ the ramified ideals in the theta integral give a lower bound for the size of the principal genus in terms of $L(1/2,\chi_D)$.
-When each genus contains one class, nonnegativity at $1/2$ or $0.53$ gives $|D|\le3315$ for odd $D$ and $|D|\le5460$ for even $D$, without a search over discriminants.
-For $|D|\ge10^{20}$ one class per genus would force a real zero $\beta$ with $(1-\beta)\log|D|<1/800$.
-Lean 4 verifies these implications without assuming GRH.
+Any idoneal number outside Euler's list would force $L(s,\chi_{-4m})=0$ for some real $11/12<s<1$ and fundamental discriminant $-4m$ with $m\ge34^4$.
+A binomial sum and a sieve below $34^4$ give this implication.
+Combining this implication with OpenAI's separately formalized zero-free region $\mathrm{Re}(s)>7/8$ proves that Euler's list of 65 numbers is complete.
+For fundamental $D<-4$ we bound the size of the principal genus using ramified ideals and $L(1/2,\chi_D)$.
+With one class per genus, nonnegativity at $1/2$ or $0.53$ gives $|D|\le3315$ for odd $D$ and $|D|\le5460$ for even $D$.
+For $|D|\ge10^{20}$ one class per genus forces a real zero $\beta$ with $(1-\beta)\log|D|<1/800$.
 
 ## Euler's list
 
@@ -41,7 +41,7 @@ For example, the entry $n=16$ corresponds to $\mathbb Z[4i]$, of discriminant $-
 
 Enamakel proved the equivalence of conditions 1 and 3 under GRH in Lean [3].
 His proof finds a small split prime for every $n\ge10^8$.
-Section 4 proves Theorem 1 by averaging over the ramified primes.
+Section 4 proves Theorem 1 by averaging over the ramified primes. Corollary 4 applies the $7/8$ bound to conclude that $E$ is complete.
 Under Dirichlet GRH we also give two proofs with different cutoffs.
 The central value argument of Section 3 rules out every $n>1848$.
 Pairing successive powers of each prime in Section 5 lowers the split-prime cutoff to $34^4$.
@@ -509,6 +509,12 @@ The October 5 preprint on the quasi-Riemann hypothesis [11] states zero-freeness
 Its introduction derives completeness from the class group computation of Elsenhans, Klüners and Nicolae and the reduction to fundamental discriminants.
 Our proof replaces that computation by the binomial sum and the sieve below $34^4$.
 
+**Corollary 4.** The 65 entries of $E$ are precisely the idoneal numbers. The largest is $1848$.
+
+*Proof.* Theorem 1.1 of OpenAI's September 30 preprint [12] gives $L(s,\chi)\ne0$ for every Dirichlet character $\chi$ when $\mathrm{Re}(s)>7/8$, apart from the pole at $s=1$ for the principal character.
+Since $7/8<11/12$, this excludes zeros of $L(s,\chi_{-4m})$ throughout the open interval $(11/12,1)$ for every discriminant in Theorem 1.
+Theorem 1 and the count in Section 4.1 finish the proof.
+
 ## A lower bound for the weight of split primes
 
 Let $\Lambda$ denote the von Mangoldt function. For a positive integer $x$ put
@@ -526,7 +532,7 @@ $$
 where $(-n/p)$ is the Legendre symbol.
 Any prime counted by $W_n(x)$ with $x\le\sqrt n$ gives a witness in (1).
 
-**Theorem 4.** Assume Dirichlet GRH. For integers $t\ge34$ and $1\le n<(t+1)^4$,
+**Theorem 5.** Assume Dirichlet GRH. For integers $t\ge34$ and $1\le n<(t+1)^4$,
 
 $$
 W_n(t^2)\ge t^2/256.
@@ -561,7 +567,7 @@ $$
 B_\chi(x)=\sum_{1\le m<x} w_x(m)\chi(m).
 $$
 
-We use the following two formalized estimates under GRH for integers $x\ge1$ [3, 12].
+We use the following two formalized estimates under GRH for integers $x\ge1$ [3, 13].
 
 $$
 \begin{aligned}
@@ -617,11 +623,11 @@ $$
 \frac{157}{384}(t-34)^2+\frac{22811}{1440}(t-34)+\frac{32699}{36000}>0.
 $$
 
-This proves Theorem 4.
+This proves Theorem 5.
 
 *Classification by split primes under GRH.* For $n\ge34^4$ let $t=\lfloor\sqrt{\lfloor\sqrt n\rfloor}\rfloor$.
 Then $t^4\le n<(t+1)^4$.
-Since $W_n(t^2)>0$ by Theorem 4, there is an odd prime $p<t^2$ with $p\nmid n$ and $(-n/p)=1$.
+Since $W_n(t^2)>0$ by Theorem 5, there is an odd prime $p<t^2$ with $p\nmid n$ and $(-n/p)=1$.
 Choose a root $b$ of $-n$ modulo $p$ with $0<2b<p$.
 As $p$ is prime, $\gcd(p,2b)=1$.
 Put $C=(n+b^2)/p$. Since $n>p^2$, we have $C>p$.
@@ -635,12 +641,15 @@ The next prime, $37$, yields $2335+12^2=37\cdot67$ and hence the triple $(12,25,
 
 ## Lean verification
 
-The package pins Lean 4.36.0 and a common Mathlib revision for all dependencies [13].
-The definitions of the ternary condition and the known list come from `Weinberger.Statement`, which reproduces the statement in Formal Conjectures [3, 14].
+The package pins Lean 4.36.0 and a common Mathlib revision for all dependencies [14].
+The definitions of the ternary condition and the known list come from `Weinberger.Statement`, which reproduces the statement in Formal Conjectures [3, 15].
 We prove that the set obtained from $E$ equals the imported finite set.
 `Central.zero_of_extra` proves the existence of the zero in Section 4.3.
 `Central.classification_of_real_nonvanishing` assumes precisely the real interval in Theorem 1.
-Three theorems conclude `Idoneal.IdonealCompletenessStatement`.
+The separate Lean 4.34.1 formalization [12] proves the $7/8$ bound.
+Corollary 4 combines the two results in the manuscript. Our Lean 4.36.0 package does not import the external proof.
+
+The package gives three conditional proofs of `Idoneal.IdonealCompletenessStatement`.
 `Central.completeness` assumes the central sign, `Central.completeness_of_quasi` assumes zero-freeness in the half-plane $\mathrm{Re}(s)>11/12$, and `completeness_of_grh` uses Dirichlet GRH.
 
 ### Normalization of the Mellin transform
@@ -661,7 +670,7 @@ Folding at $x=1$ and substituting $x=u^2$ gives `Central.ideal_identity`.
 `Central.sharp_bounds` specializes to the central sign.
 `CentralList` completes the proof from central signs with the two checks through $1848$.
 
-Theorem 4 is `splitWeight_lower` in `EulerIdonealNumbers.Riesz`.
+Theorem 5 is `splitWeight_lower` in `EulerIdonealNumbers.Riesz`.
 The split-prime proof uses `classification_below`, checked by `decide +kernel`.
 The separate theorem `classification` verifies the list below $10^8$ without GRH.
 Neither proof imports the `native_decide` certificates in `Weinberger.Compute` [3].
@@ -685,7 +694,7 @@ The script replays each module in a separate process.
 Of the 113 public theorems, the length and distinctness checks use no axioms.
 The other 101 theorems outside `Unconditional` and both imported character sum estimates use only the three standard axioms.
 The ten corollaries in `Unconditional` use PaperLib's Dirichlet GRH declaration.
-The package contains no proof of GRH or of the zero-free half-plane at $11/12$.
+The package contains no proof of GRH.
 
 ```text
 'MathPapers.EulerIdonealNumbers.Central.zero_of_extra' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -774,6 +783,7 @@ The Lean 4.36.0 kernel checked the formalized results. We used `#print axioms` t
 9. Manvir Jaswal. [Imaginary quadratic fields of class number at most 3000](https://doi.org/10.5281/zenodo.23251443). Preprint, October 9, 2026. Proposition 2.2.
 10. William D. Banks. [On the OpenAI proof that Landau–Siegel zeros do not exist](https://arxiv.org/abs/2610.15483). Preprint, 2026.
 11. OpenAI. [The Quasi-Riemann Hypothesis](https://github.com/openai/math/blob/main/preprints/The-Quasi-Riemann-Hypothesis-October-5-2026/build/paper2.tex). October 5, 2026. Section 1.
-12. Steven Enamakel. [Erdős Problem 985 in Lean](https://github.com/senamakel/erdos-985/tree/9538edb73dc72c8fdc04b4e0df076c8930ee2fba). 2026. Modules Erdos985.Analytic.Principal and Erdos985.Statement.
-13. The mathlib Community. [Mathlib, Lean 4 mathematical library](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842). 2026.
-14. The Formal Conjectures contributors. [Idoneal completeness](https://github.com/google-deepmind/formal-conjectures/blob/86a2f58a4d7a3a0637d15d5b2ce627592b54b956/FormalConjectures/Wikipedia/IdonealCompleteness.lean). 2026.
+12. OpenAI. [The Quasi-Riemann Hypothesis. A Zero-Free Half-Plane $\mathrm{Re}(s)>7/8$](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/The-Quasi-Riemann-Hypothesis-September-30-2026/paper.pdf). September 30, 2026. Theorem 1.1, p. 4. [Lean formalization](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean#L18-L23), `openai/math`, revision `231fff3d8465`.
+13. Steven Enamakel. [Erdős Problem 985 in Lean](https://github.com/senamakel/erdos-985/tree/9538edb73dc72c8fdc04b4e0df076c8930ee2fba). 2026. Modules Erdos985.Analytic.Principal and Erdos985.Statement.
+14. The mathlib Community. [Mathlib, Lean 4 mathematical library](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842). 2026.
+15. The Formal Conjectures contributors. [Idoneal completeness](https://github.com/google-deepmind/formal-conjectures/blob/86a2f58a4d7a3a0637d15d5b2ce627592b54b956/FormalConjectures/Wikipedia/IdonealCompleteness.lean). 2026.
