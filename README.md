@@ -20,6 +20,8 @@ In the [package](07-euler-idoneal-numbers/lean), build `EulerIdonealNumbers.Resu
 
 ## Methodology & AI-Assistance Disclosure
 
+The [research standard](.claude/skills/paper-research/SKILL.md) guides the choice of proof and the mathematical review after a first proof succeeds. We look for algebraic explanations, test weaker hypotheses and distinguish the contribution of the argument from that of the Lean formalization.
+
 The Lean 4 formalizations, proof engineering, and manuscript drafts in this repository are produced with assistance from AI coding agents under the human author's direction, review, and sole responsibility. In accordance with arXiv and formal-mathematics community standards:
 
 - AI systems are **not** listed as co-authors; all mathematical claims, citations, and editorial decisions remain the responsibility of the human author.

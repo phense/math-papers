@@ -6,6 +6,10 @@ Catalog of implemented repository infrastructure (`v0.1.0`). Updated whenever ne
 
 `math-papers` publishes Peter Hense's original Lean 4 formalizations and scientific manuscripts under the MIT License (`LICENSE`). Completed research topics live in self-contained `<NN-slug>/` directories containing a dedicated `lean/` package, a Markdown paper `<slug>.md` alongside its compiled `<slug>.pdf` under `paper/`, and arXiv-compatible LaTeX sources under `paper/latex/`. Repository governance (`AGENTS.md`, `CLAUDE.md`) and `.gitignore` exclude multi-GB Lean build directories (`.lake/`) and transient LaTeX outputs while tracking compiled PDFs alongside their Markdown counterparts. Unfinished queue entries remain documented in `BACKLOG.md` until ready and are scaffolded on demand via `scripts/new_paper.sh` so only finished papers are published to GitHub.
 
+## Mathematical research and proof selection
+
+The [paper-research skill](../.claude/skills/paper-research/SKILL.md) guides the literature search, comparison of proof strategies and a separate mathematical review after the first complete proof. It favors structural explanations, especially algebraic ones, and asks authors to account for every remaining hypothesis and finite check.
+
 ## Portable Lean 4.36 Harness & Optional Shared Cache
 
 Each `<NN-slug>/lean/` package targets `leanprover/lean4:v4.36.0` (`lakefile.toml` with `autoImplicit = false`, `warn.sorry = true`, `warningAsError = true`) and pins `FormalPapers` (`https://github.com/google-deepmind/formal-papers.git`, commit `5db6070952aefa02768874818dcfe51087ffacb2`) in both `lakefile.toml` and `lake-manifest.json` so external readers can run `lake build` directly. Maintainers working alongside a local `formal-papers` checkout at the matching commit can run `scripts/setup_lean_links.sh` to symlink `.lake/packages/FormalPapers` and all 12 transitive dependency packages into that shared cache without duplicating clones or mutating the shared checkout.

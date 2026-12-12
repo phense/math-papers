@@ -12,6 +12,8 @@ Ordered by stage and paper queue priority (items 2.1–2.5 cover RH ($\zeta$) co
 
 - ✅ **1.1 Project scaffold, portable Lean 4.36 harness & arXiv LaTeX pipeline (`v0.1.0`):** Initialized `math-papers` git repository (`main`), MIT `LICENSE`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, arXiv-compatible `templates/arxiv/{arxiv.sty,main.tex,references.bib,paper.md}` with AI-assistance disclosure, `scripts/build_paper.sh` (`tectonic 0.17.0`), `scripts/setup_lean_links.sh` (per-package symlinks for local shared cache with pinned `FormalPapers` commit guard), `scripts/new_paper.sh` (on-demand folder scaffolding so only completed papers are committed to GitHub), `README.md`, `BACKLOG.md`, and `docs/FEATURES.md`.
 
+- ✅ **1.2 Research standard for new papers and substantive revisions (2026-12-12).** [Paper research](.claude/skills/paper-research/SKILL.md) covers prior work, proof selection and a final attempt to simplify or strengthen the result before publication.
+
 ## Stage 2 — Formal Proofs & Scientific Papers (Ordered Queue)
 
 - ✅ **2.1 `01-lindelof-hypothesis` — The Lindelöf Hypothesis [RH ($\zeta$)]:**

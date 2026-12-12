@@ -4,6 +4,7 @@ Standalone repository for Peter Hense's original Lean 4 formalizations and publi
 
 ## Scope & Hard Rails
 
+- **Research standard.** For every new paper or substantive mathematical revision, use [paper-research](.claude/skills/paper-research/SKILL.md) before choosing a proof and again after the first complete proof. Seek an explanation of the underlying structure, especially an algebraic one. Check alternatives, hypotheses and prior work before settling on the contribution. The final mathematical review is separate from the prose review.
 - **GitHub publication rule (on-demand folders):** Only completed, verified `<NN-slug>/` folders (Lean build green with zero `sorry`, `#print axioms` audited, dated Markdown paper, arXiv LaTeX sources, and compiled PDF) are committed and published to GitHub. Never commit empty or unstarted scaffold directories; create a new folder only when starting work on that item via `scripts/new_paper.sh <NN-slug> <LeanModuleName>`.
 - **Per-paper folder layout:** Each project item lives in `<NN-slug>/` with:
   - `<NN-slug>/lean/` — standalone Lean 4 (`v4.36.0`) package;
