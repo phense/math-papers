@@ -1,6 +1,7 @@
 import EulerIdonealNumbers.Analytic
+import EulerIdonealNumbers.Theta
 
-/-! Check the analytic exclusion in isolation from the finite verification and GRH pillar. -/
+/-! Check the analytic arguments in isolation from the finite verification and GRH pillar. -/
 
 open Lean
 
@@ -12,3 +13,5 @@ run_cmd do
       throwError "Unexpected import in the analytic proof: {m}"
 
 #print axioms MathPapers.EulerIdonealNumbers.not_idoneal_of_ge_fourth_power
+#print axioms MathPapers.EulerIdonealNumbers.Central.positive_of_counterexample
+#print axioms MathPapers.EulerIdonealNumbers.Central.exclusion

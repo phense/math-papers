@@ -42,6 +42,30 @@ import EulerIdonealNumbers
 #print axioms MathPapers.EulerIdonealNumbers.Unconditional.completeness
 #print axioms MathPapers.EulerIdonealNumbers.Unconditional.pic_iff
 
+#print axioms MathPapers.EulerIdonealNumbers.Idoneal.reflection
+#print axioms MathPapers.EulerIdonealNumbers.Idoneal.div_four
+#print axioms MathPapers.EulerIdonealNumbers.Idoneal.squarefree
+#print axioms MathPapers.EulerIdonealNumbers.Idoneal.reduce
+#print axioms MathPapers.EulerIdonealNumbers.Central.kernel_le_exp
+#print axioms MathPapers.EulerIdonealNumbers.Central.convex_kernel
+#print axioms MathPapers.EulerIdonealNumbers.Central.mono_kernel
+#print axioms MathPapers.EulerIdonealNumbers.Central.convex_signs
+#print axioms MathPapers.EulerIdonealNumbers.Central.spread
+#print axioms MathPapers.EulerIdonealNumbers.Central.signs_mono
+#print axioms MathPapers.EulerIdonealNumbers.Central.signs_le
+#print axioms MathPapers.EulerIdonealNumbers.Central.signs_append_pos
+#print axioms MathPapers.EulerIdonealNumbers.Central.balance_two
+#print axioms MathPapers.EulerIdonealNumbers.Central.balance_three
+#print axioms MathPapers.EulerIdonealNumbers.Central.evalSigns_eq
+#print axioms MathPapers.EulerIdonealNumbers.Central.even_bound
+#print axioms MathPapers.EulerIdonealNumbers.Central.odd_bound
+#print axioms MathPapers.EulerIdonealNumbers.Central.kernel_le_term
+#print axioms MathPapers.EulerIdonealNumbers.Central.score_le_theta
+#print axioms MathPapers.EulerIdonealNumbers.Central.centralSign_of_grh
+#print axioms MathPapers.EulerIdonealNumbers.Central.positive_of_counterexample
+#print axioms MathPapers.EulerIdonealNumbers.Central.sharp_bounds
+#print axioms MathPapers.EulerIdonealNumbers.Central.exclusion
+
 -- Check the last entry, its neighbours and both sides of the analytic cutoff.
 open MathPapers.EulerIdonealNumbers
 
@@ -56,3 +80,25 @@ example : _root_.Idoneal.IdonealCompletenessStatement := Unconditional.completen
 example : ¬ Idoneal 1336335 := mt (classification_below (by decide : 1336335 < 34 ^ 4)).mp (by decide)
 example (h : GeneralizedRiemannHypothesis) : ¬ Idoneal 1336336 :=
   not_idoneal_of_ge_fourth_power h le_rfl
+
+-- The comparison with the central value remains an explicit argument.
+example (h : GeneralizedRiemannHypothesis) (hc : Central.Comparison)
+    {n : ℕ} (hn : 1848 < n) : ¬ Idoneal n := Central.exclusion h hc hn
+example : Idoneal 462 := idoneal_of_mem (by decide)
+example : Idoneal 1365 := idoneal_of_mem (by decide)
+
+-- Rational lower bounds in the central-value table, in thousandths.
+open MathPapers.EulerIdonealNumbers.Central in
+example : ([
+    ([693,2639,2639], 0, 1315),
+    ([693,1098,1609,3135], 0, 1502),
+    ([693,1098,1945,2833], 0, 1076),
+    ([693,1098,2397,2564], 0, 2431),
+    ([693,1609,1945,2397], 0, 78),
+    ([693,1098,1609,1945,2397], 0, 5818),
+    ([693,2397,2397,2397], -694, 3087),
+    ([693,1098,1609,1945,2833], -694, 124),
+    ([693,1098,1609,2397,2564], -694, 2517),
+    ([693,1098,1609,1945,2397,2564], -694, 40029)] : List (List ℤ × ℤ × ℤ)).all
+    (fun (xs,s,b) ↦ decide (b * 360 * 4000^6 < 1000 * evalSigns xs s)) = true := by
+  decide +kernel

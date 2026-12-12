@@ -49,12 +49,13 @@
 \makeatother
 
 \begin{abstract}
-Under the generalized Riemann hypothesis for Dirichlet $L$-functions, we prove in Lean~4 that the 65 integers on Euler's list are exactly the positive integers $n$ for which every ideal class of the order of discriminant $-4n$ has square one.
-We also prove the equivalent classification by the absence of representations $n=ab+bc+ca$ with $0<a<b<c$.
-Pairing the powers $p^{2j}$ and $p^{2j+1}$ in a weighted prime sum gives a lower bound for the weight of split primes.
-This bound excludes every $n\ge34^4=1\,336\,336$.
-For smaller $n$ the Lean kernel verifies the list by reduction without GRH.
-The proof with GRH as a hypothesis uses only standard Lean axioms.
+We prove the sharp upper bound $1848$ for Euler's idoneal numbers without enumerating discriminants.
+We assume that the quadratic Dirichlet $L$-functions in Theorem 3 are nonnegative at $1/2$, as Dirichlet GRH implies.
+In the theta integral for an imaginary quadratic field we retain ideals of norm $dj^2$, where $d$ is a squarefree product of ramified primes.
+Convexity reduces the estimate to ten inequalities in the logarithms of small integers.
+The sharp bounds are $1365$ for odd idoneal numbers and $462$ for those congruent to $2$ modulo $4$.
+A reflection argument gives an elementary reduction to fundamental discriminants. Lean~4 verifies the reduction and the contradiction from a theta comparison that we prove in the text.
+A separate Lean proof establishes the completeness of Euler's list of 65 numbers under Dirichlet GRH by combining a finite verification with a weighted split-prime bound for $n\ge34^4$.
 \end{abstract}
 
 \section{Euler's list}
@@ -81,7 +82,10 @@ Assume Dirichlet GRH. For every positive integer $n$ the following conditions ar
 \end{enumerate}
 \end{theorem}
 
-For $n\ge34^4$ the analytic argument produces an odd prime $p<\sqrt n$ for which $-n$ is a nonzero square modulo $p$.
+A hypothetical idoneal number above 1848 gives two incompatible bounds on a theta sum.
+The central value bounds it above by zero. Convexity in the logarithms of the ramified primes makes it strictly positive. Section 3 gives both inequalities.
+
+For $n\ge34^4$, the complete Lean proof uses Theorem 4 to produce an odd prime $p<\sqrt n$ for which $-n$ is a nonzero square modulo $p$.
 Such a prime yields a triple and an ideal class whose square is nontrivial.
 
 Weinberger's result concerns imaginary quadratic fields~\citep{Weinberger}.
@@ -128,6 +132,157 @@ In the reverse direction, a triple gives $A=b+u$ and $C=b+v$, but the coefficien
 For instance, $(b,u,v)=(2,4,6)$ gives $n=44$ and the form $[6,4,8]$.
 We check the absence of triples directly for the members of $E$.
 
+\section{The upper bound from the central value}
+
+\begin{theorem}
+Assume $L(1/2,\chi_{-4m})\ge0$ for every squarefree $m>462$ congruent to $1$ or $2$ modulo $4$.
+Then every idoneal number $n$ satisfies $n\le1848$.
+If $n$ is odd then $n\le1365$, and if $n\equiv2\pmod4$ then $n\le462$.
+\end{theorem}
+
+Dirichlet GRH implies the sign hypothesis. Here $\chi_D$ denotes the Kronecker character of discriminant $D$. For $D=-4m$ it is real and nonprincipal.
+Its $L$-function is positive on the real axis to the right of $1$ by the Euler product and has no zero on $(1/2,\infty)$ under GRH. Continuity gives the weak inequality at the endpoint.
+
+Suppose an idoneal $n$ violates one of the three bounds.
+If $4\mid n$ then $n>1848$ and we put $m=n/4$. Otherwise put $m=n$.
+By Kani's Corollary 14~\citep{Kani}, $m$ is squarefree and idoneal.
+Section 7 proves this reduction directly by reflection.
+We have either $m\equiv1\pmod4$ with $m>1365$ or $m\equiv2\pmod4$ with $m>462$.
+In particular $D=-4m$ is fundamental.
+
+Write $K=\mathbb Q(\sqrt{-m})$, $h=h(K)$ and $R=\prod_{p\mid D}p$.
+Since every class has square one, Gauss's genus formula gives $2h=2^{\omega(R)}$, the number of divisors of $R$~\citep{Kani}.
+
+\subsection{The contribution of ramified ideals}
+
+For $u>0$ we sum over nonzero integral ideals of $K$ with Gaussian weight,
+\[
+ A(u)=\sum_{\mathfrak a}\exp(-\pi u^2 N\mathfrak a/\sqrt m).
+\]
+We group the ideals by class~\citep{Males}.
+Choose an integral representative $I$ of each class.
+The ideals in its inverse class are $(\alpha)I^{-1}$ for $0\ne\alpha\in I$, with exactly two generators $\pm\alpha$ for each principal ideal since $m>462$.
+The lattice $I\subset\mathbb C$ has covolume $\sqrt{m}\,N(I)$, since $I$ has index $N(I)$ in $\mathbb Z[\sqrt{-m}]$.
+Dividing by the square root of that covolume gives a lattice $L_I$ of covolume one, with squared lengths $N((\alpha)I^{-1})/\sqrt m$.
+Thus $2A(u)+h$ is the sum of the theta series of the $L_I$, including their origins.
+The dual of a planar lattice of covolume one is its rotation by a right angle, as one sees from an oriented basis and its dual.
+Poisson summation therefore gives
+\[
+ A(u)=u^{-2}A(1/u)+\tfrac{h}{2}(u^{-2}-1).
+\]
+
+Termwise integration for $\mathrm{Re}(s)>1$ and the Euler product for $\zeta_K$ give
+\[
+ 2\int_0^\infty A(u)u^{2s-1}\,du
+ =(\sqrt m/\pi)^s\Gamma(s)\zeta(s)L(s,\chi_D)=Z(s).
+\]
+Splitting the integral at one and substituting the formula for $A(u)$ on $(0,1)$ gives
+\[
+ Z(s)=2\int_1^\infty A(u)(u^{2s-1}+u^{1-2s})\,du
+       +\tfrac{h}{2}\left(\frac1{s-1}-\frac1s\right).
+\]
+The integral converges locally uniformly by Gaussian decay.
+Since $\zeta(1/2)<0$ by the alternating series for the eta function,
+\[
+ 4\int_1^\infty A(u)\,du-2h
+ =Z(1/2)=m^{1/4}\zeta(1/2)L(1/2,\chi_D)\le0.
+\]
+
+For every $d\mid R$, take the product of the ramified prime ideals over $p\mid d$.
+Multiplication by $(j)$ for $j=1,2,\ldots$ gives ideals of norms $dj^2$.
+All these norms are distinct by uniqueness of the squarefree part.
+Put $z_d=\tfrac14\log m-\tfrac12\log d$ and
+$\theta(v)=\sum_{j\in\mathbb Z}\exp(-\pi j^2v)$.
+Retain only these ideals and integrate each family up to $\max(1,e^{z_d})$.
+Indeed $dj^2/\sqrt m=j^2 e^{-2z_d}$, and the sum over $j\ge1$ is half the theta series with its constant term removed.
+All omitted terms are nonnegative. Subtracting one per divisor accounts for $2h$ and gives
+\[
+ \sum_{d\mid R} T(z_d)\le Z(1/2)\le0,\qquad
+ T(z)=2\int_1^{\max(1,e^z)}\bigl(\theta(u^2e^{-2z})-1\bigr)\,du-1.
+\]
+
+\subsection{A convex lower bound}
+
+For $z\ge0$, Jacobi's identity gives $\theta(u^2e^{-2z})=(e^z/u)\theta(e^{2z}/u^2)\ge e^z/u$.
+Integration yields $T(z)\ge1+2e^z(z-1)$.
+The derivative of the last expression is $2ze^z$.
+Replacing $e^z$ in the derivative by its Taylor polynomial of degree four and integrating from zero gives $T(z)\ge P(z)$, where
+\[
+ P(z)=-1+v^2+\tfrac23v^3+\tfrac14v^4+\tfrac{1}{15}v^5+\tfrac{1}{72}v^6,
+ \qquad v=\max(z,0).
+\]
+For $z\le0$ both functions equal $-1$. Each positive power of $v$ here is convex and nondecreasing, hence so is $P$.
+
+Let $p_1<\cdots<p_k$ be the odd prime divisors of $m$, and put $a(p)=\tfrac14\log p$.
+The divisors of $R$ correspond to signs $\epsilon_p=\pm1$, with the negative sign for $p\mid d$.
+Set $x=(a(2),a(p_1),\ldots,a(p_k))$ and $t=\tfrac14\log(m/R)$.
+Thus $t=0$ for even $m$ and $t=-a(2)$ for odd $m$.
+Since $z_d=t+\sum_{p\mid R}\epsilon_p a(p)$, we obtain
+\[
+ U(t,x)=\sum_{\epsilon\in\{-1,1\}^{k+1}}
+ P\left(t+\sum_{i=0}^k\epsilon_i x_i\right)\le0.
+\]
+For fixed $t$ this sum is convex in the vector $x$, symmetric in its coordinates and even in each coordinate.
+It therefore increases weakly with each nonnegative coordinate.
+Averaging a group of coordinates cannot increase the sum, by convexity applied to their permutations. The sum is also nondecreasing in $t$.
+Appending a zero coordinate doubles the sum. Appending any other coordinate gives at least twice the original sum.
+
+\subsection{Bounds by the number of odd prime factors}
+
+The table gives lower bounds for $U$ at the indicated coordinates.
+Each row includes $a(2)$ in addition to the coordinates $a(b)$ for the displayed tuple $b$.
+For the rational evaluation replace $a(b)$ by $\ell(b)/4000$, including $b=2$.
+Use $t=0$ in the even rows and round $t$ down to $-694/4000$ in the odd rows.
+\[
+\begin{array}{c|rrrrrrrrr}
+ b&2&3&5&7&11&13&14&17&23\\ \hline
+ \ell(b)&693&1098&1609&1945&2397&2564&2639&2833&3135
+\end{array}
+\]
+\[
+\begin{array}{c|l|r@{\qquad}c|l|r}
+ m & b & U> & m & b & U> \\ \hline
+ \text{even}&(14,14)&1.315 & \text{odd}&(11,11,11)&3.087\\
+ &(3,5,23)&1.502 &&(3,5,7,17)&0.124\\
+ &(3,7,17)&1.076 &&(3,5,11,13)&2.517\\
+ &(3,11,13)&2.431 &&(3,5,7,11,13)&40.029\\
+ &(5,7,11)&0.078 \\
+ &(3,5,7,11)&5.818
+\end{array}
+\]
+To verify the logarithms, write $b=2^j(1+y)/(1-y)$ with $0\le y<1/3$ and use
+$\log b\ge j\log 2+2\sum_{r=0}^3 y^{2r+1}/(2r+1)$.
+The same series at $y=1/3$ through $r=6$, with the tail bounded by a geometric series, gives $0.693147<\log 2<0.694$.
+For the second table start with $P$ and replace the current function $f(u)$ by $f(u+x_i)+f(u-x_i)$ for each rounded coordinate.
+Evaluation at the rounded $t$ uses only rational arithmetic.
+For example, the row $(5,7,11)$ uses the four numerators $693,1609,1945,2397$ and gives $U>78/1000$.
+
+Suppose first that $m$ is even and $m>462$.
+If $k\le2$, pad the odd coordinates with zeros to length two.
+Their mean is $\log(m/2)/8>a(14)$ since $m/2>231>14^2$.
+If $k\ge4$, the first four odd primes are at least $3,5,7,11$ respectively.
+
+For $k=3$ write $m=2pqr$ with $p<q<r$.
+If $p\ge5$, use $(5,7,11)$. If $p=3$ and $q\ge11$, use $(3,11,13)$.
+For $m=30r$, the size bound gives $r>15$.
+The classes $r\equiv3,5\pmod7$ give $7\mid m+1$ and $7\mid m+4$, respectively.
+Both yield a witness~\eqref{witness} for $m$ with $A=7$ and $b=1$ or $2$, contradicting idoneality.
+The primes 17 and 19 lie in these classes, so $r\ge23$.
+For $m=42r$ we have $r>11$, and $r\equiv3\pmod5$ gives $5\mid m+4$, a witness with $A=5$ and $b=2$.
+Since $13\equiv3\pmod5$, we get $r\ge17$.
+
+Now suppose $m$ is odd and $m>1365$.
+For $k\le3$, pad to length three and average. The mean is $\log(m)/12>a(11)$ since $1365>11^3$.
+For $k\ge5$, use $(3,5,7,11,13)$.
+For $k=4$, either $p_3\ge11$, giving $(3,5,11,13)$, or the first three primes are $3,5,7$.
+In the latter case $p_4>1365/105=13$, so $p_4\ge17$.
+
+In either case we have proved
+\[
+ 0<U(t,x)\le\sum_{d\mid R}T(z_d)\le Z(1/2)\le0.
+\]
+The contradiction proves Theorem 3. The entries $1365$, $462$ and $1848$ attain the three bounds.
+
 \section{Finite verification}
 
 \subsection{The two searches through 1848}
@@ -144,6 +299,8 @@ The integers $1\le n\le1848$ for which the search finds no witness form exactly 
 The kernel also verifies that $E$ has length 65 and no repetitions.
 For every entry the second search omits the gcd test and uses $A<50$, since $4\cdot1848<3\cdot50^2$.
 It finds no triple. Every omitted integer in this range has a primitive witness and hence a triple.
+
+Together with Theorem 3, this proves Theorem 1. The full Lean proof uses the sieve below and Theorem 4 in place of Theorem 3.
 
 \subsection{A residue sieve for $1849\le n<34^4$}
 
@@ -258,18 +415,18 @@ After these substitutions and subtraction of $t^2/128$, the right side is bounde
 \[
 \frac{157}{384}(t-34)^2+\frac{22811}{1440}(t-34)+\frac{32699}{36000}>0.
 \]
-This proves Theorem 3.
+This proves Theorem 4.
 
-\begin{proof}[Completion of the proof of Theorem 1]
+\begin{proof}[Proof of Theorem 1 by split primes]
 For $n\ge34^4$ let $t=\lfloor\sqrt{\lfloor\sqrt n\rfloor}\rfloor$.
 Then $t^4\le n<(t+1)^4$.
-Since $W_n(t^2)>0$ by Theorem 3, there is an odd prime $p<t^2$ with $p\nmid n$ and $(-n/p)=1$.
+Since $W_n(t^2)>0$ by Theorem 4, there is an odd prime $p<t^2$ with $p\nmid n$ and $(-n/p)=1$.
 Choose a root $b$ of $-n$ modulo $p$ with $0<2b<p$.
 As $p$ is prime, $\gcd(p,2b)=1$.
 Put $C=(n+b^2)/p$. Since $n>p^2$, we have $C>p$.
 The primitive form $[p,2b,C]$ satisfies~\eqref{witness}.
 The integers $b,p-b,C-b$ are positive, strictly increasing and have sum of pairwise products $n$.
-This excludes every $n\ge34^4$. Section 3 covers all smaller $n$.
+This excludes every $n\ge34^4$. Section 4 covers all smaller $n$.
 \end{proof}
 
 The rounded choice of $t$ cannot give $W_n(t^2)>0$ for every $n>1848$.
@@ -289,13 +446,20 @@ lake build
 lake env lean checks/Audit.lean
 bash checks/replay.sh
 \end{verbatim}
-The audit covers 38 public theorems, both character sum estimates and the GRH declaration.
+The audit covers 61 public theorems, both character sum estimates and the GRH declaration.
 The script replays each module in a separate process.
 The length and distinctness checks use no axioms.
-The other 28 theorems outside \code{Unconditional} and both imported estimates use only the three standard axioms.
+The other 51 theorems outside \code{Unconditional} and both imported estimates use only the three standard axioms.
 
-Theorem 3 is \code{splitWeight\us lower} in \code{EulerIdonealNumbers.Riesz}.
-The analytic proof imports no finite sieve.
+The theorem \code{Central.positive\us of\us counterexample} in \code{EulerIdonealNumbers.Theta} proves that a violation of any of the three bounds forces $\sum_{d\mid R}T(z_d)>0$ for a fundamental discriminant $-4m$.
+This deduction requires no hypothesis on zeros.
+\code{Central.sharp\us bounds} takes the central sign and one additional argument, \code{Central.Comparison}.
+The latter is the inequality $\sum_{d\mid R}T(z_d)\le Z(1/2)$ proved in Section 3.1. Its formalization remains open.
+\code{Central.exclusion} obtains the sign from Dirichlet GRH and retains that comparison as an explicit hypothesis.
+The audit also checks the ten rational lower bounds.
+The command \code{lake env lean checks/AnalyticImports.lean} checks that neither analytic argument imports the sieve or the GRH axiom.
+
+Theorem 4 is \code{splitWeight\us lower} in \code{EulerIdonealNumbers.Riesz}.
 For Theorem 1 we combine it with \code{classification\us below}, checked by \code{decide +kernel}.
 The separate theorem \code{classification} verifies the list below $10^8$ without GRH.
 Neither proof imports the \code{native\us decide} certificates in \code{Weinberger.Compute}~\citep{Split}.
@@ -311,11 +475,66 @@ This package does not compile a proof of GRH.
 \ Quot.sound,\\
 \ PaperLib.DirichletCharacter.re\_eq\_half\_of\_LFunction\_eq\_zero.megatheoremAx\textdagger{}]\par}
 
+\section{An elementary proof of the reduction}
+
+The proof of \code{Idoneal.reduce} recovers the part of Kani's Corollary 14 needed in Section 3.
+We use the fact that a form whose class has square one is properly equivalent to its reflection~\citep{PaperLib,TauCeti}.
+
+\subsection{A divisibility bound}
+
+Suppose $n$ is idoneal and $[A,2b,C]$ is primitive with $A>0$ and $AC=n+b^2$.
+Composing a proper equivalence to its reflection with $(X,Y)\mapsto(X,-Y)$ gives an integral automorphism $M$ of determinant $-1$.
+Write $(x,y)$ for its first column and $H$ for the symmetric matrix of the form.
+The first diagonal entry of $M^tHM=H$ and the lower left entry of $HM=M^{-t}H$ give
+\[
+ A^2=(Ax+by)^2+ny^2,\qquad A\mid 2bx+Cy.
+\]
+If $A\nmid 2b$, then $y\ne0$, since otherwise $x=\pm1$.
+For any $d\mid\gcd(A,2b)$ we have $\gcd(d,C)=1$, so $d\mid y$.
+Hence
+\[
+ A\nmid 2b\quad\Longrightarrow\quad nd^2\le A^2.
+\]
+
+If $4m$ is idoneal, then $m$ is idoneal.
+Indeed, a witness $[A,2b,C]$ for $m$ has $3A^2<4m$.
+For odd $A$ use $[A,4b,4C]$ at $4m$. It is primitive and $A\nmid4b$ since $0<2b<A$.
+The bound with $d=1$ gives $4m\le A^2$.
+For even $A$ we have odd $C$ and use $[4A,4b,C]$ with $d=4$, again giving $4m\le A^2$.
+Both conclusions are impossible.
+
+\subsection{Odd square divisors}
+
+Let $n=p^2s>462$ be idoneal, with $p$ an odd prime.
+Whenever $0<2u<p$ and $p\nmid s+u^2$, the form $[p^2,2pu,s+u^2]$ is primitive.
+Taking $d=p$ gives $s\le1$.
+If $s=1$, then $p>5$ and we may use $u=2$.
+Since $p\mid y$, put $y=pv$. The norm equation reduces to $(x+2v)^2+v^2=1$ with $v\ne0$.
+Thus $v=\pm1$ and $x=-2v$. The divisibility $p^2\mid4px+5pv$ would force $p\mid3$.
+
+For $s>1$ and $p\ge5$, one of $u=1,2$ works because $s+1$ and $s+4$ differ by three.
+For $p=3$ we can use $u=1$ unless $3\mid s+1$.
+In that case take $A=27$ and $b=3$ or $6$. The two possible values of $C=(n+b^2)/27$ are consecutive integers, so we can take $3\nmid C$.
+The bound with $d=3$ gives $9n\le27^2$, a contradiction.
+
+\subsection{Powers of two}
+
+An idoneal $m>64$ cannot be $3$ modulo $4$.
+For $m\equiv3\pmod8$, take $(A,b)=(4,1)$ in~\eqref{witness}.
+For $m\equiv7\pmod8$, take $(8,1)$ or $(8,3)$, choosing the odd value of $C$.
+These choices give primitive witnesses since $m>64$.
+
+If $4m$ is idoneal and $m>64$, then $m$ is even.
+Descent excludes $m\equiv3\pmod4$, and for $m\equiv1\pmod4$ the form $[8,4,(m+1)/2]$ is a witness at $4m$.
+If $16k>1848$ were idoneal, then $4k$ would be idoneal and $k>64$ would be even.
+But $[16,8,k+1]$ is then a witness at $16k$.
+Thus an idoneal $n>1848$ divisible by four has $m=n/4\equiv2\pmod4$, and $m>462$ is squarefree by the preceding argument.
+
 \section*{AI-Assistance Disclosure}
 
 Peter Hense is the sole author and takes responsibility for the proofs, citations and exposition.
 AI coding agents assisted with the Lean formalization, testing and writing.
-The Lean~4.36.0 kernel independently checked the proofs, and \code{\#print axioms} identified their assumptions.
+The Lean~4.36.0 kernel checked the formalized results. We used \code{\#print axioms} to audit dependencies and inspected the theorem statements for explicit hypotheses.
 
 \setlength{\bibsep}{2pt}
 \renewcommand{\bibfont}{\small\raggedright}
