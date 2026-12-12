@@ -32,16 +32,19 @@ noncomputable section
 private abbrev pair (K : Type) [Field K] [NumberField K] :=
   rayClassFEPair (1 : PrimitiveRayClassCharacter K)
 
-private theorem normalize {q : ℕ} (hq : 0 < q) (s : ℂ) :
-    (q:ℂ) ^ (s/2) * Gammaℂ s = 2 * Gamma s / (rate (base q) : ℂ) ^ s := by
+private theorem rate_base {q : ℕ} (hq : 0 < q) :
+    rate (base q) = (2 * π) / Real.sqrt q := by
   have hb : (Real.exp (base q))^2 = Real.sqrt q / 2 := by
     rw [← Real.exp_nat_mul, Real.sqrt_eq_rpow, Real.rpow_def_of_pos (by positivity)]
     unfold base coord
     push_cast
     rw [show 2 * (Real.log q / 4 - 2 * (Real.log 2 / 4)) =
       Real.log q * (1/2) - Real.log 2 by ring, Real.exp_sub, Real.exp_log (by norm_num)]
-  have he : rate (base q) = (2 * π) / Real.sqrt q := by
-    rw [rate,hb,div_div_eq_mul_div,mul_comm]
+  rw [rate,hb,div_div_eq_mul_div,mul_comm]
+
+private theorem normalize {q : ℕ} (hq : 0 < q) (s : ℂ) :
+    (q:ℂ) ^ (s/2) * Gammaℂ s = 2 * Gamma s / (rate (base q) : ℂ) ^ s := by
+  have he := rate_base hq
   have hp := cpow_mul_ofReal_nonneg (Nat.cast_nonneg (α := ℝ) q) (1/2) s
   rw [← Real.sqrt_eq_rpow] at hp
   push_cast at hp
@@ -188,10 +191,25 @@ private theorem polar (P : WeakFEPair ℂ) (hk : P.k = 1) (he : P.ε = 1) (hc : 
   rw [WeakFEPair.Λ₀_eq, hk, he, hc, ofReal_one, smul_eq_mul, smul_eq_mul, ← ofReal_one,
     ← ofReal_sub, ← ofReal_div, ← ofReal_div, add_re, add_re, re_ofReal_mul, re_ofReal_mul]
 
-/-- At 53/100 the loss relative to the central polar term is 9/2491. -/
-theorem center_of_sign [NeZero q] (hq : 4 < q) (hd : Int.IsFundamentalDiscr (-(q : ℤ)))
-    (hs : 0 ≤ realValue hd (53/100)) :
-    Real.exp (base q) * (riemannZeta (1/2)).re * value hd ≤ margin * (2 * classCount hd) := by
+private theorem completed_nonpos [NeZero q] (hq : 4 < q) (hd : Int.IsFundamentalDiscr (-(q : ℤ)))
+    {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (hs : 0 ≤ realValue hd t) :
+    ((pair (Quad q)).Λ t).re ≤ 0 := by
+  have hK : Module.finrank ℚ (Quad q) = 2 := QuadraticAlgebra.finrank_eq_two _ _
+  have hdisc : discr (Quad q) = -(q:ℤ) := QuadraticAlgebra.discr_eq_iff_isFundamentalDiscr.mpr hd
+  have := complex_field hd
+  have hr : 0 < rate (base q) := by unfold rate; positivity
+  rw [completed_eq hK hdisc (by omega) ht (by simpa using ht1.ne), Gamma_ofReal,
+    ← ofReal_cpow hr.le, ← ofReal_ofNat, ← ofReal_mul, ← ofReal_div, re_ofReal_mul,
+    zeta_re hd ht ht1]
+  have := Real.Gamma_pos_of_pos ht
+  exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
+    (mul_nonpos_of_nonpos_of_nonneg (PaperLib.DirichletEta.riemannZeta_ofReal_neg ht ht1).2.le hs)
+
+/-- The extra polar mass available when the sign is known at t. -/
+theorem center_of_sign_at [NeZero q] (hq : 4 < q) (hd : Int.IsFundamentalDiscr (-(q : ℤ)))
+    {t : ℝ} (ht : 0 < t) (ht1 : t < 1) (hs : 0 ≤ realValue hd t) :
+    2 * (Real.exp (base q) * (riemannZeta (1/2)).re * value hd) ≤
+      (1/t + 1/(1-t) - 4) * classCount hd := by
   have hK : Module.finrank ℚ (Quad q) = 2 := QuadraticAlgebra.finrank_eq_two _ _
   have hdisc : discr (Quad q) = -(q:ℤ) := QuadraticAlgebra.discr_eq_iff_isFundamentalDiscr.mpr hd
   have := complex_field hd
@@ -199,25 +217,21 @@ theorem center_of_sign [NeZero q] (hq : 4 < q) (hd : Int.IsFundamentalDiscr (-(q
     simp [pair, rayClassFEPair, PrimitiveRayClassCharacter.inv_one]
   have hc : (pair (Quad q)).g₀ = (pair (Quad q)).f₀ := by
     rw [pair, rayClassFEPair_f₀, rayClassFEPair_g₀, PrimitiveRayClassCharacter.inv_one]
-  let t : ℝ := 53/100
-  have ht : 0 < t := by norm_num [t]
-  have ht1 : t < 1 := by norm_num [t]
   have he : (pair (Quad q)).ε = 1 := by simp [pair,rayClassRootNumber_one]
-  have hu : ((pair (Quad q)).Λ t).re ≤ 0 := by
-    have hr : 0 < rate (base q) := by unfold rate; positivity
-    rw [completed_eq hK hdisc (by omega) ht (by simpa using ht1.ne), Gamma_ofReal,
-      ← ofReal_cpow hr.le, ← ofReal_ofNat, ← ofReal_mul, ← ofReal_div, re_ofReal_mul,
-      zeta_re hd ht ht1]
-    have := Real.Gamma_pos_of_pos ht
-    exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
-      (mul_nonpos_of_nonpos_of_nonneg (PaperLib.DirichletEta.riemannZeta_ofReal_neg ht ht1).2.le hs)
+  have hu := completed_nonpos hq hd ht ht1 hs
   have hl := center_min _ _ (pair (Quad q)) rfl he hg hc (trace_ae hK hdisc (by omega)) t
   have hp := polar (pair (Quad q)) rfl he hc (1/2)
   rw [ofReal_div, ofReal_one, ofReal_ofNat, half_re hq hd] at hp
   rw [hp, polar _ rfl he hc, constant_eq hq hd, natCast_re] at hl
-  unfold t at hl hu
+  linarith only [hl, hu]
+
+/-- At 53/100 the loss relative to the central polar term is 9/2491. -/
+theorem center_of_sign [NeZero q] (hq : 4 < q) (hd : Int.IsFundamentalDiscr (-(q : ℤ)))
+    (hs : 0 ≤ realValue hd (53/100)) :
+    Real.exp (base q) * (riemannZeta (1/2)).re * value hd ≤ margin * (2 * classCount hd) := by
+  have hl := center_of_sign_at hq hd (by norm_num) (by norm_num) hs
   unfold margin
-  linarith only [hl, hu, Nat.cast_nonneg (α := ℝ) (classCount hd)]
+  linarith only [hl, Nat.cast_nonneg (α := ℝ) (classCount hd)]
 
 end
 end MathPapers.EulerIdonealNumbers.Central

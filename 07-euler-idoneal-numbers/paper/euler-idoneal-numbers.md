@@ -4,13 +4,12 @@ Peter Hense · 2026-12-12
 
 ## Abstract
 
-For a fundamental discriminant $D<-4$ we give a lower bound for the number of classes in the principal genus in terms of $L(1/2,\chi_D)$ and the primes dividing $D$.
-The bound comes from the ideals of norm $dj^2$ in the theta integral, where $d$ runs over squarefree products of ramified primes.
-If each genus contains one class and $L(s,\chi_D)\ge0$ at $s=1/2$ or $s=0.53$, the individual divisor contributions give $|D|\le3315$ for odd $D$ and $|D|\le5460$ for even $D$.
-Any exception would force a real zero of $L(s,\chi_D)$ in $(0.53,1)$.
-Under Dirichlet GRH the upper bounds for Euler's idoneal numbers are $1365$ for odd numbers, $462$ for numbers congruent to $2$ modulo $4$, and $1848$ overall.
-Lean 4 verifies the analytic proof without a search over discriminants.
-Two finite checks through $1848$ then give Euler's list of 65 numbers.
+An addition to Euler's list of 65 idoneal numbers would force a real zero in $(11/12,1)$ of a quadratic Dirichlet $L$-function of fundamental discriminant $-4m$ with $m\ge34^4$.
+The proof uses a single binomial sum and a residue sieve below $34^4$.
+For every fundamental $D<-4$ the ramified ideals in the theta integral give a lower bound for the size of the principal genus in terms of $L(1/2,\chi_D)$.
+When each genus contains one class, nonnegativity at $1/2$ or $0.53$ gives $|D|\le3315$ for odd $D$ and $|D|\le5460$ for even $D$, without a search over discriminants.
+For $|D|\ge10^{20}$ one class per genus would force a real zero $\beta$ with $(1-\beta)\log|D|<1/800$.
+Lean 4 verifies these implications without assuming GRH.
 
 ## Euler's list
 
@@ -27,9 +26,10 @@ $$
 
 For $n>0$ put $\mathcal O_n=\mathbb Z[\sqrt{-n}]$.
 Its discriminant is $-4n$ even when $\mathcal O_n$ is a proper suborder of the ring of integers.
-We write $\mathrm{Pic}(\mathcal O_n)$ for the group of invertible fractional ideals modulo principal ideals.
+Write $\mathrm{Pic}(\mathcal O_n)$ for the group of invertible fractional ideals modulo principal ideals and $\chi_D$ for the Kronecker character of discriminant $D$.
 
-**Theorem 1.** Assume Dirichlet GRH. For every positive integer $n$ the following conditions are equivalent.
+**Theorem 1.** Suppose $L(s,\chi_{-4m})\ne0$ for real $11/12<s<1$ whenever $m\ge34^4$ and $-4m$ is a fundamental discriminant.
+For every positive integer $n$ the following conditions are equivalent.
 
 1. $n$ belongs to $E$.
 2. Every $x\in\mathrm{Pic}(\mathcal O_n)$ satisfies $x^2=1$.
@@ -41,18 +41,19 @@ For example, the entry $n=16$ corresponds to $\mathbb Z[4i]$, of discriminant $-
 
 Enamakel proved the equivalence of conditions 1 and 3 under GRH in Lean [3].
 His proof finds a small split prime for every $n\ge10^8$.
-We give two proofs of Theorem 1.
-The first uses the factorization of the discriminant to rule out every $n>1848$.
-The second lowers the split-prime cutoff to $34^4$ by pairing successive powers of each prime.
+Section 4 proves Theorem 1 by averaging over the ramified primes.
+Under Dirichlet GRH we also give two proofs with different cutoffs.
+The central value argument of Section 3 rules out every $n>1848$.
+Pairing successive powers of each prime in Section 5 lowers the split-prime cutoff to $34^4$.
 
 For fundamental discriminants, every class has square one precisely when the principal genus contains just one class.
 Kani records the odd endpoint $-3315$ in his account of the computations of Townes and Dickson [2].
 Elsenhans, Klüners and Nicolae computed the fields of class group exponent dividing eight under a hypothesis excluding Siegel zeros [4].
-Our argument for exponent dividing two uses twenty rational inequalities in place of a search over discriminants.
+The sharp bounds in Theorem 3 use twenty rational inequalities and require a sign at one of two points.
 
 Hopkins and Stopple obtained lower bounds for the size of the principal genus from Tatuzawa's class number estimate, with at most one exceptional discriminant [5].
 Theorem 3 applies to every fundamental discriminant $D<-4$.
-Its right side has two terms. One depends only on the ramified primes and the power of two dividing $D$. The other is a positive multiple of $L(1/2,\chi_D)$.
+The ramified primes and the power of two dividing $D$ determine the first term. The second is a positive multiple of $L(1/2,\chi_D)$.
 
 ## Primitive reduced forms
 
@@ -128,7 +129,7 @@ Then every idoneal $n$ satisfies $n\le1848$, with $n\le1365$ if $n$ is odd and $
 The quadratic character is real and nonprincipal. Its $L$-function is positive at $1$ by the class number formula.
 Hence a negative value at $53/100$ forces the stated zero.
 Dirichlet GRH excludes such zeros and implies nonnegativity at the center by continuity.
-A possible real zero close to $1$ remains an obstruction to an unconditional classification.
+Section 3.7 bounds the distance of a real zero from $1$ when the class number is small.
 
 ### The contribution of ramified ideals
 
@@ -353,7 +354,69 @@ Thus $D=-4m$ is fundamental and violates the corresponding field bound.
 This proves Theorem 3. In particular, a violation of the idoneal bounds would force a real zero in $(53/100,1)$ for $\chi_{-4m}$ with $m=n$ or $n/4$.
 The entries $1365$ and $462$ attain the even discriminant bounds, and $4\cdot462=1848$ attains the bound for all orders.
 
-## Finite verification
+### The distance of a real zero from one
+
+Let $Y=\sqrt q$. We now drop the assumption $h=g$.
+For $q\ge10^4$ we prove
+
+$$
+ 32h\log q\le Y
+ \quad\Longrightarrow\quad
+ L(\beta,\chi_D)=0\quad\text{for some }1-4h/Y<\beta<1.
+$$
+
+We use Hecke's class number argument. Jaswal's Proposition 2.2 [9] retains all ideals $(j)$ in both halves of the integral.
+The unit ideal in the first half suffices for the constant here.
+
+Suppose $19/20\le s<1$, $(1-s)\log q\le1/8$ and $L(s,\chi_D)\ge0$.
+Then $Z(s)\le0$ by Section 3.1.
+Retaining the term of norm one and putting $x=u^2$ gives
+
+$$
+ \frac{h}{s(1-s)}\ge 2\int_1^\infty x^{s-1}e^{-2\pi x/Y}dx.
+$$
+
+Since $\log(x/Y)\le x/Y-1$ and $2\pi+1-s<13/2$, the integrand is at least $\exp(-1/16-13x/(2Y))$.
+Integration gives
+
+$$
+ h\ge s(1-s)\frac{4Y}{13}\exp\left(-\frac1{16}-\frac{13}{2Y}\right)
+   >\frac{(1-s)Y}{4}.
+$$
+
+Indeed $Y\ge100$ and $e^v\ge1+v$ give an exponential factor greater than $0.87$.
+Under $32h\log q\le Y$ the choice $s=1-4h/Y$ satisfies both restrictions on $s$ and contradicts this strict inequality.
+Thus $L(s,\chi_D)<0$, proving the implication.
+
+If $h=g$ and $q\ge10^{20}$, we obtain a zero satisfying
+
+$$
+ 0<(1-\beta)\log q<1/800.
+$$
+
+Since $2h=2^r$, dropping the factors $32/p<1$ and including the missing primes below $32$ gives
+
+$$
+ \frac{(2h)^5}{q}\le\prod_{p\mid q}\frac{32}{p}
+ \le\prod_{p<32}\frac{32}{p}
+ =\frac{32^{11}}{200560490130}<12^5.
+$$
+
+Hence $Y/h>q^{3/10}/6$. For $w=\log(q/10^{20})\ge0$,
+
+$$
+ \frac{\log q}{50}\le1+\frac{w}{50}\le e^{3w/10}
+ =\frac{q^{3/10}}{10^6}.
+$$
+
+Hence $Y/h>(10^6/300)\log q>3200\log q$, so $4h/Y<1/(800\log q)$.
+
+Banks's preprint [10] gives $(1-\beta)\log q\ge 3/1000$ for primitive real characters of conductor $q\ge10^{10}$.
+Since $\chi_D$ is primitive, that estimate excludes $h=g$ for $q\ge10^{20}$.
+The computation of Elsenhans, Klüners and Nicolae in their Theorem 1 [4] extends to $3.1\cdot10^{20}$ and gives $5460$ as the largest $q$ in that range for which the class group has exponent two.
+Our Lean proof ends with the bound $1/800$ and uses neither external result.
+
+## Classification from the real interval
 
 ### The two searches through 1848
 
@@ -372,7 +435,8 @@ The kernel also verifies that $E$ has length 65 and no repetitions.
 For every entry the second search omits the gcd test and uses $A<50$, since $4\cdot1848<3\cdot50^2$.
 It finds no triple. Every omitted integer in this range has a primitive witness and hence a triple.
 
-Together with Theorem 3, this proves Theorem 1. The second proof uses the following sieve and Theorem 4 in place of Theorem 3.
+These checks complete the classification under the sign condition in Theorem 3.
+The proof from the interval $(11/12,1)$ also needs to exclude the integers from $1849$ to $34^4-1$.
 
 ### A residue sieve for $1849\le n<34^4$
 
@@ -397,6 +461,53 @@ Otherwise discard the first $(s-A^2)\bmod A$ bits.
 Each set bit at position $i$ now supplies a witness for $n=s+i$.
 The kernel verifies that the union of the masks has all $34^4-1849=1334487$ required bits set.
 This proves `classification_below`.
+
+### A real zero above $11/12$
+
+Suppose that an idoneal $n$ lies outside $E$.
+By Section 4.2, $n\ge34^4$.
+Section 7 gives an idoneal $m=n$ or $n/4$ with $D=-4m$ fundamental.
+If $m<34^4$, the same sieve puts $m$ in $E$, so $n\le4\cdot1848$, a contradiction.
+Thus $m\ge34^4$.
+
+We show that $L(11/12,\chi_D)<0$ whenever $m$ is idoneal, $D=-4m$ is fundamental and the odd part of $m$ is at least $9^6$.
+Since $h=g$, a nonnegative value would give, by Sections 3.1 and 3.3,
+
+$$
+ \frac{U(t,x)}{2^r}\le\frac{Z(1/2)}{2h}
+ \le\frac{1}{4(11/12)(1/12)}-1=\frac{25}{11}.
+$$
+
+Delete the coordinate $a(2)$ and lower $t$ to $-694/4000$.
+Neither operation increases the average.
+If $m$ has at most six odd prime factors, append ones until there are six entries. Their product is at least $9^6$, so their geometric mean is at least nine.
+For seven or more primes the same conclusion follows from
+
+$$
+ 3\cdot5\cdot7\cdot11\cdot13\cdot17\cdot19=4849845>9^7
+$$
+
+and the fact that every subsequent prime exceeds nine.
+
+Replace all remaining coordinates by their arithmetic mean, which is at least $a(9)\ge2197/4000$ by the series in Section 3.3.
+Lower each to $2197/4000$ and keep just six.
+Convexity and symmetry give a single rational lower bound
+
+$$
+ \frac{U(t,x)}{2^r}\ge
+ \frac1{64}\sum_{j=0}^6\binom{6}{j}
+ P\left(\frac{2197(2j-6)-694}{4000}\right)
+ >\frac{23}{10}>\frac{25}{11}.
+$$
+
+For our $m$ the odd part is at least $34^4/2>9^6$, so $L(11/12,\chi_D)<0$.
+Continuity and positivity at $1$ now give a real zero in $(11/12,1)$.
+Under the hypothesis of Theorem 1 this rules out every idoneal $n$ outside $E$.
+Proposition 2 and the two checks in Section 4.1 give both equivalences.
+
+The October 5 preprint on the quasi-Riemann hypothesis [11] states zero-freeness in $\mathrm{Re}(s)>11/12$ for all Dirichlet characters.
+Its introduction derives completeness from the class group computation of Elsenhans, Klüners and Nicolae and the reduction to fundamental discriminants.
+Our proof replaces that computation by the binomial sum and the sieve below $34^4$.
 
 ## A lower bound for the weight of split primes
 
@@ -450,7 +561,7 @@ $$
 B_\chi(x)=\sum_{1\le m<x} w_x(m)\chi(m).
 $$
 
-We use the following two formalized estimates under GRH for integers $x\ge1$ [3, 9].
+We use the following two formalized estimates under GRH for integers $x\ge1$ [3, 12].
 
 $$
 \begin{aligned}
@@ -508,7 +619,7 @@ $$
 
 This proves Theorem 4.
 
-*Proof of Theorem 1 by split primes.* For $n\ge34^4$ let $t=\lfloor\sqrt{\lfloor\sqrt n\rfloor}\rfloor$.
+*Classification by split primes under GRH.* For $n\ge34^4$ let $t=\lfloor\sqrt{\lfloor\sqrt n\rfloor}\rfloor$.
 Then $t^4\le n<(t+1)^4$.
 Since $W_n(t^2)>0$ by Theorem 4, there is an odd prime $p<t^2$ with $p\nmid n$ and $(-n/p)=1$.
 Choose a root $b$ of $-n$ modulo $p$ with $0<2b<p$.
@@ -524,11 +635,13 @@ The next prime, $37$, yields $2335+12^2=37\cdot67$ and hence the triple $(12,25,
 
 ## Lean verification
 
-The package pins Lean 4.36.0 and a common Mathlib revision for all dependencies [10].
-The definitions of the ternary condition and the known list come from `Weinberger.Statement`, which reproduces the statement in Formal Conjectures [3, 11].
+The package pins Lean 4.36.0 and a common Mathlib revision for all dependencies [13].
+The definitions of the ternary condition and the known list come from `Weinberger.Statement`, which reproduces the statement in Formal Conjectures [3, 14].
 We prove that the set obtained from $E$ equals the imported finite set.
-Both `Central.completeness` and `completeness_of_grh` conclude `Idoneal.IdonealCompletenessStatement`.
-The first assumes the central sign for fundamental $-4m$ with $m>462$. The second assumes Dirichlet GRH.
+`Central.zero_of_extra` proves the existence of the zero in Section 4.3.
+`Central.classification_of_real_nonvanishing` assumes precisely the real interval in Theorem 1.
+Three theorems conclude `Idoneal.IdonealCompletenessStatement`.
+`Central.completeness` assumes the central sign, `Central.completeness_of_quasi` assumes zero-freeness in the half-plane $\mathrm{Re}(s)>11/12$, and `completeness_of_grh` uses Dirichlet GRH.
 
 ### Normalization of the Mellin transform
 
@@ -538,13 +651,15 @@ The constant $P.f_0$ equals $h$ because the regulator is one and there are two u
 The Mellin transforms of $P.f(x)-P.f_0$ and $2A(\sqrt x)$ agree on $\mathrm{Re}(s)=2$ by absolute convergence of the ideal series.
 Hence the functions agree almost everywhere on the positive axis.
 Folding at $x=1$ and substituting $x=u^2$ gives `Central.ideal_identity`.
-`Central.center_of_sign` compares the folded integrals before subtracting the polar terms.
+`Central.center_of_sign_at` compares the folded integrals for every real $0<s<1$.
+`Central.zero_near_one` and `Central.exceptional_zero` prove the two implications in Section 3.7.
+`Central.signs_balance` proves the averaging step of Section 4.3 for any convex function on the real line.
 
 `Central.principal_genus_with_value` proves the first inequality of Theorem 3 by a supporting line at $\mathbb E X^2$.
 `Central.field_bound` and `Central.sharp_bounds_of_sign` allow the evaluation point to depend on $D$.
 `Central.zero_of_counterexample` gives the real zero for a violation of the idoneal bounds without any hypothesis on zeros.
 `Central.sharp_bounds` specializes to the central sign.
-Only `CentralList` adds the two finite checks through $1848$ to this argument.
+`CentralList` completes the proof from central signs with the two checks through $1848$.
 
 Theorem 4 is `splitWeight_lower` in `EulerIdonealNumbers.Riesz`.
 The split-prime proof uses `classification_below`, checked by `decide +kernel`.
@@ -563,16 +678,18 @@ lake env lean checks/Audit.lean
 bash checks/replay.sh
 ```
 
-Both import checks exclude the GRH axiom. They also exclude the finite searches from the analytic arguments and the sieve from the classification by central signs.
-The audit checks all twenty rational bounds and the endpoint $q=3315$.
+Both import checks exclude the GRH axiom. The first also excludes the finite searches from the analytic arguments. The second excludes the sieve from the classification by central signs.
+The audit checks the twenty table bounds, the binomial sum and the endpoint $q=3315$.
 The script replays each module in a separate process.
 
-Of the 103 public theorems, the length and distinctness checks use no axioms.
-The other 91 theorems outside `Unconditional` and both imported character sum estimates use only the three standard axioms.
+Of the 113 public theorems, the length and distinctness checks use no axioms.
+The other 101 theorems outside `Unconditional` and both imported character sum estimates use only the three standard axioms.
 The ten corollaries in `Unconditional` use PaperLib's Dirichlet GRH declaration.
-This package does not compile a proof of GRH.
+The package contains no proof of GRH or of the zero-free half-plane at $11/12$.
 
 ```text
+'MathPapers.EulerIdonealNumbers.Central.zero_of_extra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.EulerIdonealNumbers.Central.exceptional_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MathPapers.EulerIdonealNumbers.Central.completeness' depends on axioms: [propext, Classical.choice, Quot.sound]
 'MathPapers.EulerIdonealNumbers.Unconditional.central_completeness' depends on axioms: [propext,
  Classical.choice,
@@ -582,7 +699,7 @@ This package does not compile a proof of GRH.
 
 ## An elementary proof of the reduction
 
-We prove the part of Kani's Corollary 14 needed in Section 3.
+We prove the part of Kani's Corollary 14 needed in Sections 3 and 4.
 We use the fact that a form whose class has square one is properly equivalent to its reflection [6, 7].
 
 ### A divisibility bound
@@ -651,9 +768,12 @@ The Lean 4.36.0 kernel checked the formalized results. We used `#print axioms` t
 3. Steven Enamakel. [Completeness of Euler's idoneal numbers under GRH in Lean](https://github.com/senamakel/weinberger-grh/tree/5d3c42b16ab217a82fcfe74e75cd7ddc65ce7c66). 2026. Modules Weinberger.Character, Weinberger.GRH, Weinberger.Large and Weinberger.Statement.
 4. Andreas-Stephan Elsenhans, Jürgen Klüners and Florin Nicolae. [Imaginary quadratic number fields with class groups of small exponent](https://doi.org/10.4064/aa180220-20-3). *Acta Arithmetica* 193 (3), 217–233, 2020.
 5. Kimberly Hopkins and Jeffrey Stopple. [Lower bounds for the principal genus of definite binary quadratic forms](https://math.colgate.edu/~integers/k21/k21.pdf). *Integers* 10, A21, 257–264, 2010. Theorem 2.
-6. The PaperLib contributors. [Formal Papers. PaperLib, number theory](https://github.com/google-deepmind/formal-papers/tree/5db6070952aefa02768874818dcfe51087ffacb2/PaperLib). 2026. Modules Analysis/MellinTransform/Strip and, under NumberTheory, ClassFieldHecke/HeckeAnalytic/RayClassAnalytic, BinaryQuadraticForm/Ambiguous, ModularForms/JacobiTheta/RealTheta, RiemannHypothesis/Generalized and LSeries/GeneralizedRiemannHypothesis.
+6. The PaperLib contributors. [Formal Papers. PaperLib, number theory](https://github.com/google-deepmind/formal-papers/tree/5db6070952aefa02768874818dcfe51087ffacb2/PaperLib). 2026. Modules Analysis/MellinTransform/Strip and, under NumberTheory, ClassFieldHecke/HeckeAnalytic/RayClassAnalytic, BinaryQuadraticForm/Ambiguous, ModularForms/JacobiTheta/RealTheta, RiemannHypothesis/Generalized, RiemannHypothesis/DirichletQuasi and LSeries/GeneralizedRiemannHypothesis.
 7. The Tau Ceti contributors. [Tau Ceti. Quadratic forms, class groups and discriminants](https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/NumberTheory). 2026.
 8. Joshua Males. [Automorphic Forms and L-functions over the Rationals](https://www.mi.uni-koeln.de/~jmales/topics-in-modular-forms.pdf). MMath thesis, Durham University, Section 8.2.1, Theorem 8.2.3, 2016.
-9. Steven Enamakel. [Erdős Problem 985 in Lean](https://github.com/senamakel/erdos-985/tree/9538edb73dc72c8fdc04b4e0df076c8930ee2fba). 2026. Modules Erdos985.Analytic.Principal and Erdos985.Statement.
-10. The mathlib Community. [Mathlib, Lean 4 mathematical library](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842). 2026.
-11. The Formal Conjectures contributors. [Idoneal completeness](https://github.com/google-deepmind/formal-conjectures/blob/86a2f58a4d7a3a0637d15d5b2ce627592b54b956/FormalConjectures/Wikipedia/IdonealCompleteness.lean). 2026.
+9. Manvir Jaswal. [Imaginary quadratic fields of class number at most 3000](https://doi.org/10.5281/zenodo.23251443). Preprint, October 9, 2026. Proposition 2.2.
+10. William D. Banks. [On the OpenAI proof that Landau–Siegel zeros do not exist](https://arxiv.org/abs/2610.15483). Preprint, 2026.
+11. OpenAI. [The Quasi-Riemann Hypothesis](https://github.com/openai/math/blob/main/preprints/The-Quasi-Riemann-Hypothesis-October-5-2026/build/paper2.tex). October 5, 2026. Section 1.
+12. Steven Enamakel. [Erdős Problem 985 in Lean](https://github.com/senamakel/erdos-985/tree/9538edb73dc72c8fdc04b4e0df076c8930ee2fba). 2026. Modules Erdos985.Analytic.Principal and Erdos985.Statement.
+13. The mathlib Community. [Mathlib, Lean 4 mathematical library](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842). 2026.
+14. The Formal Conjectures contributors. [Idoneal completeness](https://github.com/google-deepmind/formal-conjectures/blob/86a2f58a4d7a3a0637d15d5b2ce627592b54b956/FormalConjectures/Wikipedia/IdonealCompleteness.lean). 2026.

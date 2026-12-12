@@ -46,6 +46,16 @@ import EulerIdonealNumbers
 #print axioms MathPapers.EulerIdonealNumbers.Idoneal.div_four
 #print axioms MathPapers.EulerIdonealNumbers.Idoneal.squarefree
 #print axioms MathPapers.EulerIdonealNumbers.Idoneal.reduce
+#print axioms MathPapers.EulerIdonealNumbers.Central.signs_balance
+#print axioms MathPapers.EulerIdonealNumbers.Central.center_of_sign_at
+#print axioms MathPapers.EulerIdonealNumbers.Central.negative_at_eleven_twelfths
+#print axioms MathPapers.EulerIdonealNumbers.Central.class_lower_of_sign
+#print axioms MathPapers.EulerIdonealNumbers.Central.zero_near_one
+#print axioms MathPapers.EulerIdonealNumbers.Central.exceptional_zero
+#print axioms MathPapers.EulerIdonealNumbers.Central.zero_of_extra
+#print axioms MathPapers.EulerIdonealNumbers.Central.classification_of_real_nonvanishing
+#print axioms MathPapers.EulerIdonealNumbers.Central.classification_of_quasi
+#print axioms MathPapers.EulerIdonealNumbers.Central.completeness_of_quasi
 #print axioms MathPapers.EulerIdonealNumbers.Central.kernel_le_exp
 #print axioms MathPapers.EulerIdonealNumbers.Central.convex_kernel
 #print axioms MathPapers.EulerIdonealNumbers.Central.mono_kernel
@@ -179,3 +189,8 @@ example : ambiguous 3315 := by
   have hu : f.a ≤ 33 := by nlinarith [sq_lt_sq' (by omega : -f.a < |f.b|) hb]
   exact hlt.not_ge (check f.a (Finset.mem_Icc.mpr ⟨ha,hu⟩) |f.b|
     (Finset.mem_Icc.mpr (by omega)) ⟨f.c,he⟩)
+
+-- The six equal coordinates in the proof at 11/12, before subtracting the margin.
+example : 23 * (360 * 4000^6) * (2:ℤ)^6 <
+    10 * (evalSigns (List.replicate 6 2197) (-694) + 5400 * 4000^5 * 2^6) := by
+  decide +kernel

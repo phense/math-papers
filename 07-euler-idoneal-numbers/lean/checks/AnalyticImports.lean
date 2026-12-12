@@ -1,5 +1,6 @@
 import EulerIdonealNumbers.Analytic
-import EulerIdonealNumbers.Results
+import EulerIdonealNumbers.Quasi
+import EulerIdonealNumbers.Exceptional
 
 /-! Check the analytic arguments in isolation from the finite verification and GRH pillar. -/
 
@@ -21,3 +22,9 @@ run_cmd do
 #print axioms MathPapers.EulerIdonealNumbers.Central.sharp_bounds_of_sign
 #print axioms MathPapers.EulerIdonealNumbers.Central.field_bound
 #print axioms MathPapers.EulerIdonealNumbers.Central.zero_of_counterexample
+#print axioms MathPapers.EulerIdonealNumbers.Central.signs_balance
+#print axioms MathPapers.EulerIdonealNumbers.Central.center_of_sign_at
+#print axioms MathPapers.EulerIdonealNumbers.Central.negative_at_eleven_twelfths
+#print axioms MathPapers.EulerIdonealNumbers.Central.class_lower_of_sign
+#print axioms MathPapers.EulerIdonealNumbers.Central.zero_near_one
+#print axioms MathPapers.EulerIdonealNumbers.Central.exceptional_zero
