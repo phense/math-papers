@@ -1,5 +1,5 @@
 import EulerIdonealNumbers.Core
-import EulerIdonealNumbers.Theta
+import EulerIdonealNumbers.CentralList
 import EulerIdonealNumbers.Comparison
 import EulerIdonealNumbers.Unconditional
 
@@ -8,7 +8,7 @@ import EulerIdonealNumbers.Unconditional
 
 `Core` proves completeness under Dirichlet GRH using the Picard criterion,
 a kernel-checked sieve below 34⁴ and a lower bound for the weight of split primes.
-The separate `Theta` argument proves the sharp upper bound from the comparison
-of the ramified ideal sum with the central value under Dirichlet GRH.
+`Results` proves sharp bounds from quadratic L-values, including the comparison
+with the ramified ideal sum. `CentralList` then needs only the list check through 1848.
 `Unconditional` supplies PaperLib's Dirichlet GRH pillar.
 -/

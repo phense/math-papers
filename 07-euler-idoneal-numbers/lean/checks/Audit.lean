@@ -66,6 +66,50 @@ import EulerIdonealNumbers
 #print axioms MathPapers.EulerIdonealNumbers.Central.sharp_bounds
 #print axioms MathPapers.EulerIdonealNumbers.Central.exclusion
 
+#print axioms MathPapers.EulerIdonealNumbers.Central.odd_field_positive
+#print axioms MathPapers.EulerIdonealNumbers.Central.gain_le_term
+#print axioms MathPapers.EulerIdonealNumbers.Central.margin_le_theta
+#print axioms MathPapers.EulerIdonealNumbers.Central.ordered_factors
+#print axioms MathPapers.EulerIdonealNumbers.Central.sharp_bounds_of_comparison
+#print axioms MathPapers.EulerIdonealNumbers.Central.odd_positive
+#print axioms MathPapers.EulerIdonealNumbers.Central.zero_of_negative
+#print axioms MathPapers.EulerIdonealNumbers.Central.zero_of_comparison
+#print axioms MathPapers.EulerIdonealNumbers.Central.genus_count
+#print axioms MathPapers.EulerIdonealNumbers.Central.even_genus_count
+#print axioms MathPapers.EulerIdonealNumbers.Central.moment_le_theta
+#print axioms MathPapers.EulerIdonealNumbers.Central.principal_genus_bound
+#print axioms MathPapers.EulerIdonealNumbers.Central.ideal_family
+#print axioms MathPapers.EulerIdonealNumbers.Central.family_le_ideal_sum
+#print axioms MathPapers.EulerIdonealNumbers.Central.signs_divisors
+#print axioms MathPapers.EulerIdonealNumbers.Central.truncated_le_integral
+#print axioms MathPapers.EulerIdonealNumbers.Central.summable_weight
+#print axioms MathPapers.EulerIdonealNumbers.Central.integrable_idealSum
+#print axioms MathPapers.EulerIdonealNumbers.Central.ramified_comparison
+#print axioms MathPapers.EulerIdonealNumbers.Central.comparison_of_identity
+#print axioms MathPapers.EulerIdonealNumbers.Central.field_bound_of_margin
+#print axioms MathPapers.EulerIdonealNumbers.Central.principal_genus_of_identity
+#print axioms MathPapers.EulerIdonealNumbers.Central.mellin_traceSum
+#print axioms MathPapers.EulerIdonealNumbers.Central.traceSum_converges
+#print axioms MathPapers.EulerIdonealNumbers.Central.center_min
+#print axioms MathPapers.EulerIdonealNumbers.Central.fold_half
+#print axioms MathPapers.EulerIdonealNumbers.Central.traceSum_tail
+#print axioms MathPapers.EulerIdonealNumbers.Central.folded_trace
+#print axioms MathPapers.EulerIdonealNumbers.Central.ideal_identity
+#print axioms MathPapers.EulerIdonealNumbers.Central.center_of_sign
+#print axioms MathPapers.EulerIdonealNumbers.Central.comparison
+#print axioms MathPapers.EulerIdonealNumbers.Central.principal_genus
+#print axioms MathPapers.EulerIdonealNumbers.Central.field_bound
+#print axioms MathPapers.EulerIdonealNumbers.Central.field_zero
+#print axioms MathPapers.EulerIdonealNumbers.Central.zero_of_counterexample
+#print axioms MathPapers.EulerIdonealNumbers.Central.classification
+#print axioms MathPapers.EulerIdonealNumbers.Central.triples_classification
+#print axioms MathPapers.EulerIdonealNumbers.Central.completeness
+#print axioms MathPapers.EulerIdonealNumbers.Unconditional.sharp_bounds
+#print axioms MathPapers.EulerIdonealNumbers.Unconditional.central_completeness
+
+#print axioms MathPapers.EulerIdonealNumbers.Central.principal_genus_with_value
+#print axioms MathPapers.EulerIdonealNumbers.Central.sharp_bounds_of_sign
+
 -- Check the last entry, its neighbours and both sides of the analytic cutoff.
 open MathPapers.EulerIdonealNumbers
 
@@ -81,13 +125,14 @@ example : ¬ Idoneal 1336335 := mt (classification_below (by decide : 1336335 < 
 example (h : GeneralizedRiemannHypothesis) : ¬ Idoneal 1336336 :=
   not_idoneal_of_ge_fourth_power h le_rfl
 
--- The comparison with the central value remains an explicit argument.
-example (h : GeneralizedRiemannHypothesis) (hc : Central.Comparison)
-    {n : ℕ} (hn : 1848 < n) : ¬ Idoneal n := Central.exclusion h hc hn
+-- The central argument has no comparison hypothesis.
+example (h : GeneralizedRiemannHypothesis)
+    {n : ℕ} (hn : 1848 < n) : ¬ Idoneal n := Central.exclusion h hn
 example : Idoneal 462 := idoneal_of_mem (by decide)
 example : Idoneal 1365 := idoneal_of_mem (by decide)
 
 -- Rational lower bounds in the central-value table, in thousandths.
+set_option maxHeartbeats 0 in
 open MathPapers.EulerIdonealNumbers.Central in
 example : ([
     ([693,2639,2639], 0, 1315),
@@ -99,6 +144,38 @@ example : ([
     ([693,2397,2397,2397], -694, 3087),
     ([693,1098,1609,1945,2833], -694, 124),
     ([693,1098,1609,2397,2564], -694, 2517),
-    ([693,1098,1609,1945,2397,2564], -694, 40029)] : List (List ℤ × ℤ × ℤ)).all
-    (fun (xs,s,b) ↦ decide (b * 360 * 4000^6 < 1000 * evalSigns xs s)) = true := by
+    ([693,1098,1609,1945,2397,2564], -694, 40029),
+    ([2639, 2639, 2639], -1388, 735),
+    ([1098, 1609, 1945, 3713], -1388, 600),
+    ([1098, 1609, 2397, 3367], -1388, 920),
+    ([1098, 1609, 2564, 3135], -1388, 220),
+    ([1098, 1609, 2833, 2944], -1388, 815),
+    ([1098, 1945, 2397, 3135], -1388, 1019),
+    ([1098, 1945, 2564, 2944], -1388, 706),
+    ([1098, 2397, 2564, 2833], -1388, 3183),
+    ([1609, 1945, 2397, 2833], -1388, 1122),
+    ([1098, 1609, 1945, 2397, 2564], -1388, 2590)] : List (List ℤ × ℤ × ℤ)).all
+    (fun (xs,s,b) ↦ decide (b * 360 * 4000^6 < 1000 * (evalSigns xs s + 5400 * 4000^5 * 2^xs.length))) = true := by
   decide +kernel
+
+open TauCeti TauCeti.BinaryQuadraticForm MathPapers.EulerIdonealNumbers.Central
+
+-- Sharpness at the largest odd discriminant. Only A and |B| need to be tested.
+example : ambiguous 3315 := by
+  have check : ∀ a ∈ Finset.Icc (1:ℤ) 33, ∀ b ∈ Finset.Icc 1 (a-1),
+      4*a ∣ 3315 + b^2 → 3315 + b^2 ≤ 4*a^2 := by decide +kernel
+  intro f hf
+  obtain ⟨hd, ⟨hba, hac, hs⟩, _⟩ := (mem_primitiveReducedForms (by decide : 3315 ≠ 0)).mp hf
+  simp only [discrim_def, discrim, Nat.cast_ofNat] at hd
+  by_contra! h
+  have hb : |f.b| < f.a := by
+    refine lt_of_le_of_ne hba fun he ↦ h.2.1 ?_
+    exact he.symm.trans (abs_of_nonneg (hs (.inl he)))
+  have hp := abs_pos.mpr h.1
+  have ha := hp.trans hb
+  have hc := lt_of_le_of_ne hac h.2.2
+  have he : 3315 + |f.b|^2 = 4*f.a*f.c := by rw [sq_abs]; linarith
+  have hlt : 4*f.a^2 < 3315 + |f.b|^2 := by nlinarith
+  have hu : f.a ≤ 33 := by nlinarith [sq_lt_sq' (by omega : -f.a < |f.b|) hb]
+  exact hlt.not_ge (check f.a (Finset.mem_Icc.mpr ⟨ha,hu⟩) |f.b|
+    (Finset.mem_Icc.mpr (by omega)) ⟨f.c,he⟩)

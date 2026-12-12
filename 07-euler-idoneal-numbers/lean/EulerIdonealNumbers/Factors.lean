@@ -317,5 +317,171 @@ theorem odd_bound (ps : List ℕ) (ho : ps.Pairwise (· < ·))
     simp only [List.pairwise_cons, List.mem_cons, forall_eq_or_imp] at ho
     exact extend (odd_3_5_7_11_13 ha.1 (by omega) (by omega) (by omega) (by omega)) ys
 
+private theorem l19 {p : ℕ} (h : 19 ≤ p) : 0 ≤ scaled 2944 ∧ scaled 2944 ≤ coord p := by
+  refine lower (by decide) (by decide : 0 < 19) ?_ h
+  have hb := log_bound 19 4 (3/35) (by norm_num) (by norm_num) (by norm_num) (by decide)
+  norm_num [scaled, coord] at hb ⊢
+  linarith
+
+private theorem l29 {p : ℕ} (h : 29 ≤ p) : 0 ≤ scaled 3367 ∧ scaled 3367 ≤ coord p := by
+  refine lower (by decide) (by decide : 0 < 29) ?_ h
+  have hb := log_bound 29 4 (13/45) (by norm_num) (by norm_num) (by norm_num) (by decide)
+  norm_num [scaled, coord] at hb ⊢
+  linarith
+
+private theorem l41 {p : ℕ} (h : 41 ≤ p) : 0 ≤ scaled 3713 ∧ scaled 3713 ≤ coord p := by
+  refine lower (by decide) (by decide : 0 < 41) ?_ h
+  have hb := log_bound 41 5 (9/73) (by norm_num) (by norm_num) (by norm_num) (by decide)
+  norm_num [scaled, coord] at hb ⊢
+  linarith
+
+/- For an odd field discriminant there is no coordinate at 2. -/
+private theorem field_shift : scaled (-1388) ≤ -(2 * coord 2) := by
+  norm_num [scaled, coord]
+  linarith [Real.log_two_lt_d9]
+
+private def fieldScore (ps : List ℕ) := signs kernel (ps.map coord) (-(2 * coord 2))
+
+private theorem field_small {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (h : 3315 < a*b*c) : 0 < fieldScore [a,b,c] := by
+  let m := (coord a + coord b + coord c) / 3
+  have hm : scaled 2639 ≤ m := by
+    have hh := Real.log_le_log (by norm_num : (0:ℝ) < 14^3)
+      (show (14:ℝ)^3 ≤ a*b*c by exact_mod_cast (show 14^3 ≤ a*b*c by omega))
+    rw [Real.log_pow, Real.log_mul (by positivity) (by positivity),
+      Real.log_mul (by positivity) (by positivity)] at hh
+    have hl := (l14 le_rfl).2
+    norm_num [coord, m] at hh hl ⊢
+    linarith
+  have hu := And.intro (l14 le_rfl).1 hm
+  exact lt_of_lt_of_le (certificate [2639,2639,2639] (-1388) (by decide +kernel)
+    (.cons hu (.cons hu (.cons hu .nil))) field_shift) (balance_three _ _ _ _)
+
+private theorem field_pad {xs : List ℕ} (h : 0 < fieldScore (1 :: xs)) :
+    0 < fieldScore xs := by
+  simp only [fieldScore, List.map_cons, signs, show coord 1 = 0 by simp [coord],
+    add_zero, sub_zero] at h ⊢
+  linarith
+
+private theorem field_3_5_7_41 {a b c d : ℕ}
+    (ha : 3 ≤ a) (hb : 5 ≤ b) (hc : 7 ≤ c) (hd : 41 ≤ d) :
+    0 < fieldScore [a,b,c,d] :=
+  certificate [1098, 1609, 1945, 3713] (-1388) (by decide +kernel)
+    (.cons (l3 ha) (.cons (l5 hb) (.cons (l7 hc) (.cons (l41 hd) .nil)))) field_shift
+
+private theorem field_3_5_11_29 {a b c d : ℕ}
+    (ha : 3 ≤ a) (hb : 5 ≤ b) (hc : 11 ≤ c) (hd : 29 ≤ d) :
+    0 < fieldScore [a,b,c,d] :=
+  certificate [1098, 1609, 2397, 3367] (-1388) (by decide +kernel)
+    (.cons (l3 ha) (.cons (l5 hb) (.cons (l11 hc) (.cons (l29 hd) .nil)))) field_shift
+
+private theorem field_3_5_13_23 {a b c d : ℕ}
+    (ha : 3 ≤ a) (hb : 5 ≤ b) (hc : 13 ≤ c) (hd : 23 ≤ d) :
+    0 < fieldScore [a,b,c,d] :=
+  certificate [1098, 1609, 2564, 3135] (-1388) (by decide +kernel)
+    (.cons (l3 ha) (.cons (l5 hb) (.cons (l13 hc) (.cons (l23 hd) .nil)))) field_shift
+
+private theorem field_3_5_17_19 {a b c d : ℕ}
+    (ha : 3 ≤ a) (hb : 5 ≤ b) (hc : 17 ≤ c) (hd : 19 ≤ d) :
+    0 < fieldScore [a,b,c,d] :=
+  certificate [1098, 1609, 2833, 2944] (-1388) (by decide +kernel)
+    (.cons (l3 ha) (.cons (l5 hb) (.cons (l17 hc) (.cons (l19 hd) .nil)))) field_shift
+
+private theorem field_3_7_11_23 {a b c d : ℕ}
+    (ha : 3 ≤ a) (hb : 7 ≤ b) (hc : 11 ≤ c) (hd : 23 ≤ d) :
+    0 < fieldScore [a,b,c,d] :=
+  certificate [1098, 1945, 2397, 3135] (-1388) (by decide +kernel)
+    (.cons (l3 ha) (.cons (l7 hb) (.cons (l11 hc) (.cons (l23 hd) .nil)))) field_shift
+
+private theorem field_3_7_13_19 {a b c d : ℕ}
+    (ha : 3 ≤ a) (hb : 7 ≤ b) (hc : 13 ≤ c) (hd : 19 ≤ d) :
+    0 < fieldScore [a,b,c,d] :=
+  certificate [1098, 1945, 2564, 2944] (-1388) (by decide +kernel)
+    (.cons (l3 ha) (.cons (l7 hb) (.cons (l13 hc) (.cons (l19 hd) .nil)))) field_shift
+
+private theorem field_3_11_13_17 {a b c d : ℕ}
+    (ha : 3 ≤ a) (hb : 11 ≤ b) (hc : 13 ≤ c) (hd : 17 ≤ d) :
+    0 < fieldScore [a,b,c,d] :=
+  certificate [1098, 2397, 2564, 2833] (-1388) (by decide +kernel)
+    (.cons (l3 ha) (.cons (l11 hb) (.cons (l13 hc) (.cons (l17 hd) .nil)))) field_shift
+
+private theorem field_5_7_11_17 {a b c d : ℕ}
+    (ha : 5 ≤ a) (hb : 7 ≤ b) (hc : 11 ≤ c) (hd : 17 ≤ d) :
+    0 < fieldScore [a,b,c,d] :=
+  certificate [1609, 1945, 2397, 2833] (-1388) (by decide +kernel)
+    (.cons (l5 ha) (.cons (l7 hb) (.cons (l11 hc) (.cons (l17 hd) .nil)))) field_shift
+
+private theorem field_3_5_7_11_13 {a b c d e : ℕ}
+    (ha : 3 ≤ a) (hb : 5 ≤ b) (hc : 7 ≤ c) (hd : 11 ≤ d) (he : 13 ≤ e) :
+    0 < fieldScore [a,b,c,d,e] :=
+  certificate [1098, 1609, 1945, 2397, 2564] (-1388) (by decide +kernel)
+    (.cons (l3 ha) (.cons (l5 hb) (.cons (l7 hc) (.cons (l11 hd) (.cons (l13 he) .nil))))) field_shift
+
+set_option maxHeartbeats 650000 in
+/-- For odd discriminants the two exceptions admit the forms [13,1,73] and [2,1,491]. -/
+theorem odd_field_positive (ps : List ℕ) (ho : ps.Pairwise (· < ·))
+    (hp : ∀ p ∈ ps, 3 ≤ p ∧ p.Prime) (hm : ps.prod % 4 = 3)
+    (hx : ps.prod ≠ 3795) (hy : ps.prod ≠ 3927) (h : 3315 < ps.prod) :
+    0 < signs kernel (ps.map coord) (-(2 * coord 2)) := by
+  have hg := fun p hmem ↦ gaps (hp p hmem)
+  match ps with
+  | [] => simp at h
+  | [a] =>
+    simp at h
+    exact field_pad (field_pad (field_small (by decide : 0 < 1) (by decide : 0 < 1)
+      (by omega) (by omega)))
+  | [a,b] =>
+    have ha := hg a (by simp)
+    have hb := hg b (by simp)
+    simp at h
+    exact field_pad (field_small (by decide : 0 < 1) (by omega) (by omega) (by simpa))
+  | [a,b,c] =>
+    have ha := hg a (by simp)
+    have hb := hg b (by simp)
+    have hc := hg c (by simp)
+    exact field_small (by omega) (by omega) (by omega) (by simpa [mul_assoc] using h)
+  | [a,b,c,d] =>
+    have ha := hg a (by simp)
+    have hb := hg b (by simp)
+    have hc := hg c (by simp)
+    have hd := hg d (by simp)
+    have hdp := (hp d (by simp)).2
+    simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
+      forall_eq_or_imp, forall_eq] at ho
+    simp only [List.prod_cons, List.prod_nil, mul_one] at h hm hx hy
+    by_cases h5 : 5 ≤ a
+    · by_cases h17 : 17 ≤ d
+      · exact field_5_7_11_17 h5 (by omega) (by omega) h17
+      obtain ⟨rfl,rfl,rfl,rfl⟩ : a = 5 ∧ b = 7 ∧ c = 11 ∧ d = 13 := by omega
+      contradiction
+    obtain rfl : a = 3 := by omega
+    by_cases h11 : 11 ≤ b
+    · exact field_3_11_13_17 le_rfl h11 (by omega) (by omega)
+    rcases (show b = 5 ∨ b = 7 by omega) with rfl | rfl
+    · by_cases h17 : 17 ≤ c
+      · exact field_3_5_17_19 le_rfl le_rfl h17 (by omega)
+      rcases (show c = 7 ∨ c = 11 ∨ c = 13 by omega) with rfl | rfl | rfl
+      · have hn : d ≠ 33 ∧ d ≠ 35 ∧ d ≠ 39 := by
+          refine ⟨?_, ?_, ?_⟩ <;> rintro rfl <;> revert hdp <;> decide
+        exact field_3_5_7_41 le_rfl le_rfl le_rfl (by omega)
+      · have hn : d ≠ 25 ∧ d ≠ 27 := by
+          constructor <;> rintro rfl <;> revert hdp <;> decide
+        exact field_3_5_11_29 le_rfl le_rfl le_rfl (by omega)
+      · exact field_3_5_13_23 le_rfl le_rfl le_rfl (by omega)
+    · by_cases h17 : 17 ≤ c
+      · exact field_3_7_13_19 le_rfl le_rfl (by omega) (by omega)
+      rcases (show c = 11 ∨ c = 13 by omega) with rfl | rfl
+      · exact field_3_7_11_23 le_rfl le_rfl le_rfl (by omega)
+      · exact field_3_7_13_19 le_rfl le_rfl le_rfl (by omega)
+  | a::b::c::d::e::ys =>
+    have ha := hg a (by simp)
+    have hb := hg b (by simp)
+    have hc := hg c (by simp)
+    have hd := hg d (by simp)
+    have he := hg e (by simp)
+    simp only [List.pairwise_cons, List.mem_cons, forall_eq_or_imp] at ho
+    exact signs_append_pos (field_3_5_7_11_13 ha.1 (by omega) (by omega) (by omega)
+      (by omega)) (ys.map coord)
+
 end
 end MathPapers.EulerIdonealNumbers.Central

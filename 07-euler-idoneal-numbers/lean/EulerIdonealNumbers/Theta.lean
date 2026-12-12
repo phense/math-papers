@@ -12,9 +12,8 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Ramified ideal contributions at the central point
 
-The argument uses the theta comparison for the whole ideal sum as an explicit
-hypothesis. The proof of this comparison is in the manuscript. The arithmetic
-reduction is proved by reflection in Descent. No range verification is imported.
+Hecke proves the comparison via the Mellin transform of the ideal Gaussian.
+The arithmetic reduction is proved by reflection in Descent. No range verification is imported.
 -/
 
 @[expose] public section
@@ -30,9 +29,12 @@ noncomputable section
 def term (z : ℝ) : ℝ :=
   2 * (∫ u in (1:ℝ)..exp (max z 0), (jacobiTheta₃ ((u / exp z)^2) - 1)) - 1
 
-theorem kernel_le_term (z : ℝ) : kernel z ≤ term z := by
+/-- The antiderivative of x exp(x), normalized to vanish at the origin. -/
+def gain (x : ℝ) := 1 + (x - 1) * exp x
+
+theorem gain_le_term (z : ℝ) : 2 * gain (max z 0) - 1 ≤ term z := by
   rcases le_total z 0 with hz | hz
-  · simp [kernel, poly, term, max_eq_right hz]
+  · norm_num [gain, term, max_eq_right hz]
   rw [term, max_eq_left hz]
   have hb : 1 ≤ exp z := one_le_exp_iff.mpr hz
   have hp (u : ℝ) (hu : u ∈ Icc 1 (exp z)) : 0 < u := lt_of_lt_of_le zero_lt_one hu.1
@@ -61,16 +63,27 @@ theorem kernel_le_term (z : ℝ) : kernel z ≤ term z := by
   rw [intervalIntegral.integral_sub (ContinuousOn.intervalIntegrable_of_Icc hb hc)
     intervalIntegrable_const, intervalIntegral.integral_const_mul, integral_one_div hn,
     div_one, Real.log_exp, intervalIntegral.integral_const, smul_eq_mul] at he
+  unfold gain
+  linarith
+
+theorem kernel_le_term (z : ℝ) : kernel z + margin ≤ term z := by
+  refine le_trans ?_ (gain_le_term z)
+  rcases le_total z 0 with hz | hz
+  · norm_num [gain, kernel, poly, margin, max_eq_right hz]
+  rw [max_eq_left hz, gain]
   linarith [kernel_le_exp hz]
 
-/-- The arithmetic inequality follows from the truncated theta sum. -/
+theorem margin_le_theta (xs : List ℝ) (u : ℝ) :
+    signs kernel xs u + margin * 2^xs.length ≤ signs term xs u := by
+  induction xs generalizing u with
+  | nil => simpa [signs] using kernel_le_term u
+  | cons a xs ih =>
+    rw [signs, signs, List.length_cons, pow_succ]
+    linarith only [ih (u+a), ih (u-a)]
+
 theorem score_le_theta (ps : List ℕ) (t : ℝ) :
     score ps t ≤ signs term (coord 2 :: ps.map coord) t := by
-  suffices ∀ xs : List ℝ, ∀ u, signs kernel xs u ≤ signs term xs u from this _ _
-  intro xs
-  induction xs with
-  | nil => exact kernel_le_term
-  | cons a xs ih => exact fun u ↦ add_le_add (ih (u+a)) (ih (u-a))
+  exact le_trans (le_add_of_nonneg_right (by unfold margin; positivity)) (margin_le_theta _ _)
 
 /-- Real part of the central value at the fundamental discriminant -4m. -/
 def centralValue {m : ℕ} (hD : Int.IsFundamentalDiscr (-4 * (m : ℤ))) : ℝ :=
@@ -92,7 +105,7 @@ theorem centralSign_of_grh (h : GeneralizedRiemannHypothesis) : CentralSign := b
 def Ordered (ps : List ℕ) : Prop :=
   ps.Pairwise (· < ·) ∧ ∀ p ∈ ps, 3 ≤ p ∧ p.Prime
 
-private theorem ordered_factors {m : ℕ} (hm : Squarefree m) (ho : ¬2 ∣ m) :
+theorem ordered_factors {m : ℕ} (hm : Squarefree m) (ho : ¬2 ∣ m) :
     Ordered m.primeFactorsList := by
   refine ⟨((Nat.primeFactorsList_sorted m).sortedLT_of_nodup
     hm.nodup_primeFactorsList).pairwise, ?_⟩
@@ -135,22 +148,17 @@ theorem positive_of_counterexample {n : ℕ} (hi : Idoneal n) (hn : ¬ Bounds n)
     have := even_bound _ hp.1 hp.2 (hm' ▸ hi') ((score_le_theta _ _).trans h)
     omega
 
-/-- The comparison proved in the manuscript by genus theory and the ideal theta
-identity. It is an explicit hypothesis, independent of any sign condition. -/
+/-- The comparison established by `Hecke` independently of any sign condition. -/
 def Comparison : Prop :=
   ∀ m : ℕ, 462 < m → Idoneal m → ∀ hD : Int.IsFundamentalDiscr (-4 * (m : ℤ)),
     truncated m ≤ -|(m : ℝ) ^ (1 / 4 : ℝ) * (riemannZeta (1/2)).re| * centralValue hD
 
-theorem sharp_bounds (h : CentralSign) (hc : Comparison) {n : ℕ} (hi : Idoneal n) :
+theorem sharp_bounds_of_comparison (h : CentralSign) (hc : Comparison) {n : ℕ} (hi : Idoneal n) :
     Bounds n := by
   by_contra hn
   obtain ⟨m,hm,hmi,hD,hpos⟩ := positive_of_counterexample hi hn
   exact hpos.not_ge ((hc m hm hmi hD).trans
     (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (abs_nonneg _)) (h m hm hD)))
-
-theorem exclusion (h : GeneralizedRiemannHypothesis) (hc : Comparison)
-    {n : ℕ} (hn : 1848 < n) : ¬ Idoneal n :=
-  fun hi ↦ hn.not_ge (sharp_bounds (centralSign_of_grh h) hc hi).1
 
 end
 end MathPapers.EulerIdonealNumbers.Central

@@ -1,3 +1,4 @@
+import EulerIdonealNumbers.CentralList
 import EulerIdonealNumbers.Core
 import PaperLib.NumberTheory.LSeries.GeneralizedRiemannHypothesis
 
@@ -6,6 +7,14 @@ import PaperLib.NumberTheory.LSeries.GeneralizedRiemannHypothesis
 -/
 
 namespace MathPapers.EulerIdonealNumbers.Unconditional
+
+theorem sharp_bounds {n : ℕ} (hi : Idoneal n) : Central.Bounds n :=
+  Central.sharp_bounds (Central.centralSign_of_grh
+    PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero) hi
+
+theorem central_completeness : _root_.Idoneal.IdonealCompletenessStatement :=
+  Central.completeness (Central.centralSign_of_grh
+    PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero)
 
 theorem splitWeight_lower {n t : ℕ} (hn : 0 < n) (ht : 34 ≤ t) (hu : n < (t + 1) ^ 4) :
     (t : ℝ) ^ 2 / 256 ≤ splitWeight n (t * t) :=

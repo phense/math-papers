@@ -26,10 +26,13 @@ noncomputable section
 def poly (x : ℝ) : ℝ :=
   x ^ 2 + 2 / 3 * x ^ 3 + 1 / 4 * x ^ 4 + 1 / 15 * x ^ 5 + 1 / 72 * x ^ 6 + (-1)
 
-def kernel (x : ℝ) : ℝ := poly (max x 0)
+/-- Reserve 3/800 per divisor for the change in the polar term at s = 53/100. -/
+def margin : ℝ := 3/800
+
+def kernel (x : ℝ) : ℝ := poly (max x 0) - margin
 
 theorem kernel_le_exp {x : ℝ} (hx : 0 ≤ x) :
-    kernel x ≤ 1 + 2 * exp x * (x - 1) := by
+    kernel x + margin ≤ 1 + 2 * exp x * (x - 1) := by
   let f (z : ℝ) := 1 + 2 * exp z * (z - 1) - poly z
   let d (z : ℝ) := 2 * z * (exp z - (1 + z + z^2/2 + z^3/6 + z^4/24))
   have hd (z : ℝ) : HasDerivAt f (d z) z := by
@@ -61,6 +64,8 @@ theorem convex_kernel : ConvexOn ℝ univ kernel := by
   have h : ConvexOn ℝ univ (fun x : ℝ ↦ max x 0) :=
     (convexOn_id convex_univ).sup (convexOn_const 0 convex_univ)
   have p := h.pow (fun x _ ↦ le_max_right x 0)
+  change ConvexOn ℝ univ (fun x ↦ poly (max x 0) + (-margin))
+  apply ConvexOn.add_const
   exact (((((p 2).add ((p 3).smul (show (0 : ℝ) ≤ 2/3 by norm_num))).add
     ((p 4).smul (show (0 : ℝ) ≤ 1/4 by norm_num))).add
     ((p 5).smul (show (0 : ℝ) ≤ 1/15 by norm_num))).add
@@ -186,7 +191,7 @@ def scaled (x : ℤ) : ℝ := x / 4000
 def evalPoly (x : ℤ) : ℤ :=
   let z := max x 0
   360 * z^2 * 4000^4 + 240 * z^3 * 4000^3 + 90 * z^4 * 4000^2 +
-    24 * z^5 * 4000 + 5 * z^6 - 360 * 4000^6
+    24 * z^5 * 4000 + 5 * z^6 - 1445400 * 4000^5
 
 def evalSigns : List ℤ → ℤ → ℤ
   | [], t => evalPoly t
@@ -196,7 +201,7 @@ theorem evalSigns_eq (xs : List ℤ) (t : ℤ) :
     (evalSigns xs t : ℝ) = 360 * 4000^6 * signs kernel (xs.map scaled) (scaled t) := by
   induction xs generalizing t with
   | nil =>
-    simp only [evalSigns, evalPoly, signs, List.map_nil, kernel, poly, scaled]
+    simp only [evalSigns, evalPoly, signs, List.map_nil, kernel, poly, margin, scaled]
     push_cast
     have hm := max_div_div_right (by norm_num : (0:ℝ) ≤ 4000) (t : ℝ) 0
     rw [zero_div] at hm
