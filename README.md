@@ -7,3 +7,9 @@ Mathematical preprints and their Lean 4 proofs by Peter Hense.
 The paper proves that the Riemann zeta function grows more slowly than every positive power of $t$ on the critical line as $t\to\infty$. The proof uses averaged prime sums and [OpenAI's comparison theorems](01-lindelof-hypothesis/lean/vendor/openai-math/NOTICE.md).
 
 [PDF](01-lindelof-hypothesis/paper/lindelof-hypothesis.pdf) · [Read online](01-lindelof-hypothesis/paper/lindelof-hypothesis.md) · [Lean proof](01-lindelof-hypothesis/lean/LindelofHypothesis/LindelofProof.lean) · [Verification guide](01-lindelof-hypothesis/README.md#verify-the-proof)
+
+## 02 · [The prime number theorem via averaged prime sums](02-von-koch-prime-error/)
+
+For any fixed $a>0$, one inequality for a finite sum over primes up to $n^a$, tested at all sufficiently large integers $n$, characterizes the von Koch bound $\pi(x)-\mathrm{Li}(x)=O(\sqrt{x}\log x)$. Three consecutive square samples of the same sum determine the order of the pointwise prime error. The proof uses the [comparison over the rationals from Paper 01](01-lindelof-hypothesis/lean/LindelofHypothesis/ArithmeticAverage.lean).
+
+[PDF](02-von-koch-prime-error/paper/von-koch-prime-error.pdf) · [Read online](02-von-koch-prime-error/paper/von-koch-prime-error.md) · [Lean proof](02-von-koch-prime-error/lean/VonKochPrimeError.lean) · [Verification guide](02-von-koch-prime-error/README.md#verify-the-proof)
