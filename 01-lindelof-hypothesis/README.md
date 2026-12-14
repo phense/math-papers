@@ -8,7 +8,7 @@ $$
 |\zeta(1/2+it)|\leq C t^\varepsilon \qquad(t\geq T).
 $$
 
-The proof tests a weighted sum over primes at two dilations. If the bound fails, some zero to the right of the critical line contributes to this average. Its contribution forces an excess of primes that contradicts two comparison theorems of OpenAI over the rationals.
+[OpenAI’s Theorem 1.1](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf) already implies this bound over the rationals. Section 3 gives a sufficient criterion using one fixed finite convex average of a prime sum. The shifts and weights may be prescribed in advance. Even if the average cancels some residues, failure of the bound forces at least one zero to the right of the critical line to contribute. We apply the criterion to two dilations.
 
 The argument uses OpenAI's Gaussian explicit formula, rounding theorem and arithmetic and geometric comparisons. The [source and license notes](lean/vendor/openai-math/NOTICE.md) identify the imported proofs and describe the port to Lean 4.36.0. The main theorem uses neither RH nor GRH as a hypothesis.
 
@@ -25,7 +25,9 @@ The argument uses OpenAI's Gaussian explicit formula, rounding theorem and arith
 
 ## Verify the proof
 
-With Git and [elan](https://github.com/leanprover/elan) installed, start in the paper directory (`01-lindelof-hypothesis`). The first build fetches the pinned dependencies and compiles the comparison proofs.
+[Zenodo archives the Lean proof, version 1.0.0](https://doi.org/10.5281/zenodo.25193490). The archive contains the [Lean sources at revision 1daf047be2b9](https://github.com/phense/math-papers/tree/1daf047be2b907523cc65b5a5b9c6e95b93487b7/01-lindelof-hypothesis/lean), the licenses and a verification guide.
+
+With Git and [elan](https://github.com/leanprover/elan) installed, start in the paper directory (`01-lindelof-hypothesis`) or the extracted archive (`lindelof-lean-1.0.0`). The first build fetches the pinned dependencies and compiles the comparison proofs.
 
 ```sh
 cd lean
@@ -56,6 +58,6 @@ The directory includes the style file and bibliography. With TeX Live, run pdfLa
 
 ## Authorship and licenses
 
-Peter Hense takes responsibility for the manuscript and formalization. AI coding agents assisted with the proofs, Lean code and drafting. The paper includes the verification details and disclosure.
+Peter Hense takes responsibility for the manuscript and formalization. Under his direction, AI coding agents including OpenAI Codex developed proof arguments, wrote Lean code and drafted the manuscript. The paper includes the verification details and disclosure.
 
 The author's work is available under the [MIT License](../LICENSE). The [OpenAI sources](lean/vendor/openai-math) retain their [Apache 2.0 license](lean/vendor/openai-math/LICENSE).

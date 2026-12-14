@@ -6,7 +6,7 @@ Peter Hense
 
 ## Abstract
 
-We deduce the Lindelöf bound $|\zeta(1/2+it)|\ll_\varepsilon t^\varepsilon$ from OpenAI's comparison theorems for arithmetic tensors. We show that if the bound fails, every fixed finite convex average of logarithmic translates of a prime sum retains a contribution from at least one zeta zero to the right of the critical line. The Gaussian explicit formula then gives a prime excess on a family of intervals of dilations, contrary to the comparison over $\mathbb Q$. Lean 4 verifies the deduction.
+We give a criterion for the Lindelöf bound $|\zeta(1/2+it)|\ll_\varepsilon t^\varepsilon$ in terms of a prime sum averaged over a fixed finite set of dilations. One may prescribe the dilations and their convex weights in advance. If the bound fails, at least one zeta zero to the right of the critical line survives the averaging. Its contribution forces a prime excess on a family of intervals. OpenAI's comparison theorems over $\mathbb Q$ exclude this excess. We formalize the argument in Lean 4.
 
 ## 1. The critical line
 
@@ -17,6 +17,8 @@ $$
 |\zeta(1/2+it)|\le C t^\varepsilon \qquad (t\ge t_0).
 $$
 
+OpenAI [2, Theorem 1.1] proves that every nontrivial zero of a Dedekind zeta function lies on the critical line. Over $\mathbb Q$ this already implies Theorem 1 by Lemmas 2 and 3. We ask whether one can deduce the same bound by testing prime sums only against weights of a prescribed form.
+
 Fix a prime $q\ge 10^6$. At scale $X>1$, for a prime $p$ and a dilation $s>0$ put
 $$
 w(p)=\frac{(p-1)\log p}{p^2},\qquad x_p(s)=\log(sp/X).
@@ -26,11 +28,10 @@ $$
 \sum_{|x_p(s)|\le R}w(p)
   \frac{e^{\pi/4}W(x_p(s))+W(x_p(s)+\pi)}{e^{\pi/4}+1}.
 $$
-The second term evaluates $W$ at the dilation $e^\pi s$. Both terms use the same primes. Section 3 smooths an interval of length $\log q$ with a Gaussian. The pole at one contributes $\log q$. If Theorem 1 fails, Proposition 5 gives an excess of at least $2b/m$ above this value throughout a regular band $H$ of dilations, with $m=b^J$, $X=m^2b^{100}$ and $R=(\log b)/2$. Lemma 6 selects one band $K$ for all these dilations. The comparison of OpenAI [2, 3] over $\mathbb Q$ rules out the resulting inequality
+The second term evaluates $W$ at the dilation $e^\pi s$. Both terms use the same primes. Section 3 smooths an interval of length $\log q$ with a Gaussian. The pole at one contributes $\log q$. If Theorem 1 fails, Proposition 5 gives an excess of at least $2b/m$ above this value throughout a regular band $H$ of dilations, with $m=b^J$, $X=m^2b^{100}$ and $R=(\log b)/2$. Lemma 6 selects one band $K$ for all these dilations. For all sufficiently large powers $b$ of $q$, the comparison of OpenAI [2, 3] over $\mathbb Q$ rules out the resulting inequality
 $$
- \sum_{p:sp/X\in K}w(p)\ge\log q+\frac{b}{m}\qquad(s\in H)
+ \sum_{p:sp/X\in K}w(p)\ge\log q+\frac{b}{m}\qquad(s\in H).
 $$
-when $b$ runs through sufficiently large powers of $q$.
 
 Fix a finite family $D$ of real shifts $d_j$ with weights $\lambda_j\ge 0$ of sum one. Write
 $$
@@ -46,7 +47,9 @@ In the first sum the shifts are $0,\pi$ and the weights are proportional to $e^{
 $$
 M_D(z)=\frac{e^{\pi/4}+e^{-\pi(z-1)}}{e^{\pi/4}+1}.
 $$
-This multiplier vanishes at $3/4+(2k+1)i$ for every integer $k$. A zero there would make no contribution, whatever its multiplicity. Proposition 4 shows that failure of the Lindelöf bound forces a zero outside the zero set of $M_D$.
+This multiplier vanishes at $3/4+(2k+1)i$ for every integer $k$. A zero there would make no contribution, whatever its multiplicity.
+
+In the proof of [2, Lemma 3.5] the Gaussian smoothing has nonzero transform at every $\rho-1$ arising from a nontrivial zero $\rho$. A single shift $d_1=0$ preserves this property since $M_D=1$. For a prescribed average we cannot start with an arbitrary zero. Proposition 4 shows that if the Lindelöf bound fails, then for each $D$ we can find a zero $\rho$ to the right of the critical line with $M_D(\rho)\ne 0$. The zero may depend on $D$.
 
 ## 2. A zero with nonzero multiplier
 
@@ -237,6 +240,10 @@ $$
 we have (1) at $s=e^u$ on each of these intervals.
 
 Take $0<\kappa\le\min(1/2,\ell,(\beta-\alpha)/(2L))$. For large $b$, the integer $N=\lceil\kappa\log m\rceil$ is at most $2\kappa\log m$. Hence $NL\le(\beta-\alpha)T$. In each of $N$ consecutive blocks, exponentiate one interval of length $\ell$ on which the lower bound holds. Their union lies in $[1,b]$ because $\beta T<\log b$. This gives the required band with the same $W$ on every component.
+
+**A criterion for one fixed average.** Fix $D$ and an integer $q>1$. Suppose that for arbitrarily large integers $J$ we have the following property. For each $\kappa>0$ there are arbitrarily large integers $b$ at which (1) fails for every band $H$ regular with parameter $\kappa$ and every admissible $W$. Then Theorem 1 holds.
+
+Indeed, if the bound failed, we could choose such a $J$ large enough for Proposition 5. Take the $\kappa$ supplied by that proposition. The criterion excludes (1) for arbitrarily large $b$, whereas Proposition 5 gives (1) for every sufficiently large $b$.
 
 ## 4. One band for all dilations
 
@@ -467,11 +474,13 @@ $$
 $$
 In the explicit calculation one can take $B_C=5$ and $R=6$. The threshold in Lemma 6 depends only on $q,J$. Once $\Pi,C,B_C,R$ are fixed, the thresholds in (4) and (5) are uniform in the bands. Thus $n_0$ is independent of $D,H,W$.
 
-*Proof of Theorem 1.* Fix a prime $q\ge 10^6$ and the two-point average of Section 1. If the bound failed, Proposition 5 would give (1) for every sufficiently large $J$. Fix one such $J\ge 10^5$ and take the resulting $\kappa$. The conclusion holds for all sufficiently large $b$, in particular along $b=q^n$. This contradicts Proposition 7.
+*Proof of Theorem 1.* Fix a prime $q\ge 10^6$ and the two-point average of Section 1. For each integer $J\ge 10^5$ and each $\kappa>0$, Proposition 7 excludes (1) along all sufficiently large powers $b=q^n$. The criterion in Section 3 applies.
 
 ## 6. Formal verification
 
 The Lean theorem `lindelof` proves the critical-line predicate in PaperLib [4] using Mathlib [5], Tau Ceti [6] and a port of the proofs cited from [3]. The file `StandardImports.lean` checks Theorem 1 with all quantifiers explicit. The check in `IndependentProof.lean` follows types and proof terms through opaque declarations to the proofs of (4) and (5). The deduction uses neither the Riemann hypothesis nor the generalized Riemann hypothesis. Lean replayed the proof in an empty kernel environment. Nanoda checked the export separately.
+
+The proof sources [7] include [Proposition 4](https://github.com/phense/math-papers/blob/1daf047be2b907523cc65b5a5b9c6e95b93487b7/01-lindelof-hypothesis/lean/LindelofHypothesis/VisibleZero.lean#L157), [the criterion in Section 3](https://github.com/phense/math-papers/blob/1daf047be2b907523cc65b5a5b9c6e95b93487b7/01-lindelof-hypothesis/lean/LindelofHypothesis/AveragedCriterion.lean#L84) and [the two-point specialization](https://github.com/phense/math-papers/blob/1daf047be2b907523cc65b5a5b9c6e95b93487b7/01-lindelof-hypothesis/lean/LindelofHypothesis/LindelofProof.lean#L16).
 
 For the main theorem, `#print axioms` returns
 
@@ -479,13 +488,13 @@ For the main theorem, `#print axioms` returns
 'MathPapers.LindelofHypothesis.lindelof' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-**AI-assistance disclosure.** Peter Hense is the sole author and takes responsibility for the manuscript and formalization. AI coding agents assisted with the proofs, Lean code and drafting. The Lean 4.36.0 kernel independently verified the proof. The `#print axioms` audit identified the dependencies shown above.
+**AI-assistance disclosure.** Peter Hense is the sole author and takes responsibility for the manuscript and formalization. Under his direction, AI coding agents including OpenAI Codex developed proof arguments, wrote Lean code and drafted the manuscript. The Lean 4.36.0 kernel independently verified the proof. The `#print axioms` audit identified the dependencies shown above.
 
 ## References
 
 1. Ernst Lindelöf. [Quelques remarques sur la croissance de la fonction ζ(s)](https://denisevellachemla.eu/Lindelof.pdf). Bulletin des sciences mathématiques, 2e série, 32 (1908), 341–356. Transcription by Denise Vella-Chemla, 2022.
 
-2. OpenAI. [The extended Riemann hypothesis for Dedekind zeta functions](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf). Preprint, 2026. Sections 3 and 5.
+2. OpenAI. [The extended Riemann hypothesis for Dedekind zeta functions](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf). Preprint, 2026. Sections 1, 3 and 5.
 
 3. OpenAI. [The extended Riemann hypothesis for Dedekind zeta functions, Lean sources](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis). Revision 0a7d702ba75d, 2026. Primes, Price, Activation, Comparison and DigitSum.
 
@@ -494,3 +503,5 @@ For the main theorem, `#print axioms` returns
 5. The Mathlib Community. [Mathlib](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib). Version 4.36.0, revision fc4f59e577fe, 2026.
 
 6. Tau Ceti Project. [Tau Ceti, BranchLogRoot](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/Complex/BranchLogRoot.lean). Revision d91980bdc255, 2026.
+
+7. Peter Hense. The Lindelöf hypothesis via averaged prime sums (Lean 4 proof). Version 1.0.0, Zenodo, 2026. [DOI 10.5281/zenodo.25193490](https://doi.org/10.5281/zenodo.25193490).
