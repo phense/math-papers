@@ -19,3 +19,9 @@ For any fixed $a>0$, one inequality for a finite sum over primes up to $n^a$, te
 How much can a one-sided average reduce the cost of the explicit formula? The paper determines the unique optimal limiting density, gives a rational series for the minimum and shows how a change of shape improves the cost at order $1/\log x$.
 
 [PDF](02a-optimal-one-sided-smoothing/paper/optimal-one-sided-smoothing.pdf) · [Read online](02a-optimal-one-sided-smoothing/paper/optimal-one-sided-smoothing.md) · [Lean proof](02a-optimal-one-sided-smoothing/lean/OneSidedSmoothing.lean) · [Verification guide](02a-optimal-one-sided-smoothing/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25232919)
+
+## 02b · [Prime powers and the oscillatory structure of the Abel remainder](02b-signed-abel-remainder/)
+
+The square-root and fourth-root oscillations of the Abel remainder come from the same zeta zeros. Their mixed third moment is positive even if their covariance vanishes. The paper determines the joint logarithmic distribution at every finite set of prime-power scales without assuming linear independence of the zero ordinates.
+
+[PDF](02b-signed-abel-remainder/paper/signed-abel-remainder.pdf) · [Read online](02b-signed-abel-remainder/paper/signed-abel-remainder.md) · [Lean proof](02b-signed-abel-remainder/lean/SignedAbelRemainder.lean) · [Verification guide](02b-signed-abel-remainder/README.md#verify-the-proof)

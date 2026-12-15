@@ -1,0 +1,56 @@
+# Primary results for the original count, the weighted problem and the joint law.
+defect_expansion
+fourth_root
+expansion
+fourth_weighted
+profile_rate
+pair_law
+joint_law
+joint_mean
+resonance
+joint_expectation
+joint_covariance
+joint_variance
+positive_definite
+pair_cubic_pos
+pair_dependent
+pair_support_strict
+
+# Integral conventions, arithmetic inputs and the exact weight threshold.
+D_integral
+I_integral
+Z_integral
+inversion
+psi_transfer
+corrected_limit
+J_eval
+drift_diverges
+drift_converges
+
+# Logarithmic truncations and arithmetic classification.
+first_terms
+finite_cut_fails
+cube_cut_fails
+weight_invariance
+inactive_limit
+unbiased_active
+absent_term
+squarefree_sign
+
+# Spectral and support consequences.
+covariance_criterion
+covariance_sign
+variance_pair
+joint_clusters
+joint_returns
+joint_extrema
+active_extrema
+active_returns
+pair_support_constraint
+
+# Separate applications of the published prime test.
+FromPrimes.counting
+FromPrimes.weighted_orders
+FromPrimes.first_pair
+FromPrimes.finite_family
+FromPrimes.moments
