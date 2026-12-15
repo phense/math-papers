@@ -1,6 +1,6 @@
 # Prime powers and the oscillatory structure of the Abel remainder
 
-Peter Hense · 2026-12-15
+Peter Hense (2026). *Prime powers and the oscillatory structure of the Abel remainder*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25241774](https://doi.org/10.5281/zenodo.25241774) · [All versions](https://doi.org/10.5281/zenodo.25241773)
 
 [All papers](https://github.com/phense/math-papers) · [Read the PDF](paper/signed-abel-remainder.pdf) · [Read online](paper/signed-abel-remainder.md) · [LaTeX sources](paper/latex) · [Lean proof](lean/SignedAbelRemainder.lean)
 

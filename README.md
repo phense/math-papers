@@ -24,4 +24,4 @@ How much can a one-sided average reduce the cost of the explicit formula? The pa
 
 The square-root and fourth-root oscillations of the Abel remainder come from the same zeta zeros. Their mixed third moment is positive even if their covariance vanishes. The paper determines the joint logarithmic distribution at every finite set of prime-power scales without assuming linear independence of the zero ordinates.
 
-[PDF](02b-signed-abel-remainder/paper/signed-abel-remainder.pdf) · [Read online](02b-signed-abel-remainder/paper/signed-abel-remainder.md) · [Lean proof](02b-signed-abel-remainder/lean/SignedAbelRemainder.lean) · [Verification guide](02b-signed-abel-remainder/README.md#verify-the-proof)
+[PDF](02b-signed-abel-remainder/paper/signed-abel-remainder.pdf) · [Read online](02b-signed-abel-remainder/paper/signed-abel-remainder.md) · [Lean proof](02b-signed-abel-remainder/lean/SignedAbelRemainder.lean) · [Verification guide](02b-signed-abel-remainder/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25241774)
