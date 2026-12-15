@@ -1,5 +1,7 @@
 # Optimal one-sided smoothing in the prime number theorem
 
+Peter Hense (2026). *Optimal one-sided smoothing in the prime number theorem*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25232919](https://doi.org/10.5281/zenodo.25232919) · [All versions](https://doi.org/10.5281/zenodo.25232918)
+
 [All papers](https://github.com/phense/math-papers) · [Read the PDF](paper/optimal-one-sided-smoothing.pdf) · [Read online](paper/optimal-one-sided-smoothing.md) · [LaTeX sources](paper/latex) · [Lean proof](lean/OneSidedSmoothing.lean)
 
 A one-sided average reduces the contributions of the zeta zeros in the explicit formula at the price of moving the main term. How should the averaging law depend on $x$?
