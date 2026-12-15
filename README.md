@@ -13,3 +13,9 @@ The paper proves that the Riemann zeta function grows more slowly than every pos
 For any fixed $a>0$, one inequality for a finite sum over primes up to $n^a$, tested at all sufficiently large integers $n$, characterizes the von Koch bound $\pi(x)-\mathrm{Li}(x)=O(\sqrt{x}\log x)$. Three consecutive square samples of the same sum determine the order of the pointwise prime error. The proof uses the [comparison over the rationals from Paper 01](01-lindelof-hypothesis/lean/LindelofHypothesis/ArithmeticAverage.lean).
 
 [PDF](02-von-koch-prime-error/paper/von-koch-prime-error.pdf) · [Read online](02-von-koch-prime-error/paper/von-koch-prime-error.md) · [Lean proof](02-von-koch-prime-error/lean/VonKochPrimeError.lean) · [Verification guide](02-von-koch-prime-error/README.md#verify-the-proof)
+
+## 02a · [Optimal one-sided smoothing in the prime number theorem](02a-optimal-one-sided-smoothing/)
+
+How much can a one-sided average reduce the cost of the explicit formula? The paper determines the unique optimal limiting density, gives a rational series for the minimum and shows how a change of shape improves the cost at order $1/\log x$.
+
+[PDF](02a-optimal-one-sided-smoothing/paper/optimal-one-sided-smoothing.pdf) · [Read online](02a-optimal-one-sided-smoothing/paper/optimal-one-sided-smoothing.md) · [Lean proof](02a-optimal-one-sided-smoothing/lean/OneSidedSmoothing.lean) · [Verification guide](02a-optimal-one-sided-smoothing/README.md#verify-the-proof)
