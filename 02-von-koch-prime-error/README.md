@@ -84,4 +84,4 @@ The style file and bibliography are included. With TeX Live, run pdfLaTeX, BibTe
 
 Peter Hense is the sole author and takes responsibility for the manuscript and formalization. AI coding agents including OpenAI Codex assisted with the arguments, Lean proofs and drafting. Section 11 records the verification and disclosure.
 
-The author's work is available under the [MIT License](../LICENSE). The [source notice](../01-lindelof-hypothesis/lean/vendor/openai-math/NOTICE.md) describes the port of the OpenAI proofs used by Paper 01. Those sources retain their [Apache 2.0 license](../01-lindelof-hypothesis/lean/vendor/openai-math/LICENSE).
+Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../LICENSE). The [source notice](../01-lindelof-hypothesis/lean/vendor/openai-math/NOTICE.md) describes the port of the OpenAI proofs used by Paper 01. Those sources retain their [Apache 2.0 license](../01-lindelof-hypothesis/lean/vendor/openai-math/LICENSE).

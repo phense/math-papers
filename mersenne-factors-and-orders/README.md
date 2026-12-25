@@ -43,4 +43,4 @@ With TeX Live, run pdfLaTeX, BibTeX and two further passes of pdfLaTeX on `main`
 
 Peter Hense is the sole author and takes responsibility for the mathematics, formal proofs and text. AI coding agents assisted with the research, formalization and drafting. The manuscript reports the scope of the kernel checks and the axiom lists.
 
-The author's work is available under the [MIT License](../LICENSE). The external Lean libraries are fetched separately under their own licenses.
+Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../LICENSE). The external Lean libraries are fetched separately under their own licenses.

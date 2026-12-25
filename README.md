@@ -43,3 +43,11 @@ The number of primes $p\le x$ for which $2^p-1$ has a prime divisor at most $p^{
 For every sufficiently large prime $p$, the construction gives a squarefree composite with $p$ binary digits and two long blocks of ones at the ends. Its prime factors are one modulo $2p$ and are disjoint across indices. The blocks have length proportional to $p$ for two or three factors and of order $p/\log p$ for a growing number of factors.
 
 [PDF](prescribed-binary-digits/paper/prescribed-binary-digits.pdf) · [Read online](prescribed-binary-digits/paper/prescribed-binary-digits.md) · [LaTeX sources](prescribed-binary-digits/paper/latex/main.tex) · [Lean proof](prescribed-binary-digits/lean/PrescribedBinaryDigits.lean) · [Verification guide](prescribed-binary-digits/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25642796)
+
+## License
+
+© 2026 Peter Hense. The author's original manuscripts, figures, Lean proofs, scripts and documentation are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See the [full license](LICENSE).
+
+When sharing this work, credit Peter Hense, link to the relevant paper and the license, and indicate any changes. Earlier releases distributed under MIT remain available under those terms.
+
+Third-party material retains its own licenses. The [OpenAI Lean sources](01-lindelof-hypothesis/lean/vendor/openai-math/NOTICE.md) retain their [Apache 2.0 license](01-lindelof-hypothesis/lean/vendor/openai-math/LICENSE).

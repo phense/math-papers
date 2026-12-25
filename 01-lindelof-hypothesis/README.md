@@ -60,4 +60,4 @@ The directory includes the style file and bibliography. With TeX Live, run pdfLa
 
 Peter Hense takes responsibility for the manuscript and formalization. Under his direction, AI coding agents including OpenAI Codex developed proof arguments, wrote Lean code and drafted the manuscript. The paper includes the verification details and disclosure.
 
-The author's work is available under the [MIT License](../LICENSE). The [OpenAI sources](lean/vendor/openai-math) retain their [Apache 2.0 license](lean/vendor/openai-math/LICENSE).
+Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../LICENSE). The [OpenAI sources](lean/vendor/openai-math) retain their [Apache 2.0 license](lean/vendor/openai-math/LICENSE).
