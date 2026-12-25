@@ -1,0 +1,19 @@
+name = "OrderEstimates"
+defaultTargets = ["OrderEstimates"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
+warn.sorry = true
+
+[[require]]
+name = "ArtinPrimitiveRoots"
+git = "https://github.com/cadamcat/artin-primitive-roots-lean4.git"
+rev = "0006d5f8a117b80ccf1e78d56a53e11e61dcb9b3"
+
+[[lean_lib]]
+name = "MersennePrimes"
+
+[[lean_lib]]
+name = "OrderEstimates"

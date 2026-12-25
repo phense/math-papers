@@ -25,3 +25,21 @@ How much can a one-sided average reduce the cost of the explicit formula? The pa
 The square-root and fourth-root oscillations of the Abel remainder come from the same zeta zeros. Their mixed third moment is positive even if their covariance vanishes. The paper determines the joint logarithmic distribution at every finite set of prime-power scales without assuming linear independence of the zero ordinates.
 
 [PDF](02b-signed-abel-remainder/paper/signed-abel-remainder.pdf) · [Read online](02b-signed-abel-remainder/paper/signed-abel-remainder.md) · [Lean proof](02b-signed-abel-remainder/lean/SignedAbelRemainder.lean) · [Verification guide](02b-signed-abel-remainder/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25241774)
+
+## [Distinct Prime Divisors of Normalized Cyclotomic Values at Two](cyclotomic-prime-divisors/)
+
+For each of two classes of indices $m<X$, more than $X^{61/100}$ distinct normalized cyclotomic values at two have the required number of distinct prime divisors. The threshold is two divisors for $m\not\equiv4\pmod8$ and three for $m\equiv4\pmod8$. A second count restricts the odd part of the index to at most two prime factors.
+
+[PDF](cyclotomic-prime-divisors/paper/cyclotomic-prime-divisors.pdf) · [Read online](cyclotomic-prime-divisors/paper/cyclotomic-prime-divisors.md) · [LaTeX sources](cyclotomic-prime-divisors/paper/latex/main.tex) · [Lean proof](cyclotomic-prime-divisors/lean/CyclotomicPrimeDivisors.lean) · [Verification guide](cyclotomic-prime-divisors/README.md#verify-the-proof)
+
+## [Small Prime Factors of Mersenne Numbers and the Order of Two](mersenne-factors-and-orders/)
+
+The number of primes $p\le x$ for which $2^p-1$ has a prime divisor at most $p^{1+\epsilon}$ is $O(\epsilon\pi(x))$, uniformly for $x\ge2$ and $\epsilon\ge0$. The same sieve bounds the number of odd primes $q\le x$ for which the order of two is a prime power by $O(x/\log^2 x)$. The verification guide explains how to check the unconditional estimates in Lean 4.34.1 alongside the Lean 4.36.0 proofs.
+
+[PDF](mersenne-factors-and-orders/paper/mersenne-factors-and-orders.pdf) · [Read online](mersenne-factors-and-orders/paper/mersenne-factors-and-orders.md) · [LaTeX sources](mersenne-factors-and-orders/paper/latex/main.tex) · [Lean proof](mersenne-factors-and-orders/lean/MersenneFactorsAndOrders.lean) · [Unconditional estimates](mersenne-factors-and-orders/lean/splitting/OrderEstimates.lean) · [Verification guide](mersenne-factors-and-orders/README.md#verify-the-proof)
+
+## [Pairwise Coprime Composites with Prescribed Leading and Trailing Binary Digits](prescribed-binary-digits/)
+
+For every sufficiently large prime $p$, the construction gives a squarefree composite with $p$ binary digits and two long blocks of ones at the ends. Its prime factors are one modulo $2p$ and are disjoint across indices. The blocks have length proportional to $p$ for two or three factors and of order $p/\log p$ for a growing number of factors.
+
+[PDF](prescribed-binary-digits/paper/prescribed-binary-digits.pdf) · [Read online](prescribed-binary-digits/paper/prescribed-binary-digits.md) · [LaTeX sources](prescribed-binary-digits/paper/latex/main.tex) · [Lean proof](prescribed-binary-digits/lean/PrescribedBinaryDigits.lean) · [Verification guide](prescribed-binary-digits/README.md#verify-the-proof)
