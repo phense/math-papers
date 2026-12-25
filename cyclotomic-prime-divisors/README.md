@@ -1,6 +1,6 @@
 # Distinct Prime Divisors of Normalized Cyclotomic Values at Two
 
-Peter Hense · Preprint · 2026-12-25
+Peter Hense (2026). *Distinct Prime Divisors of Normalized Cyclotomic Values at Two*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25642792](https://doi.org/10.5281/zenodo.25642792) · [All versions](https://doi.org/10.5281/zenodo.25642791)
 
 [All papers](https://github.com/phense/math-papers) · [PDF](paper/cyclotomic-prime-divisors.pdf) · [Read online](paper/cyclotomic-prime-divisors.md) · [LaTeX sources](paper/latex/main.tex) · [Lean proof](lean/CyclotomicPrimeDivisors.lean)
 

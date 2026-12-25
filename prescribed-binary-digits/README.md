@@ -1,6 +1,6 @@
 # Pairwise Coprime Composites with Prescribed Leading and Trailing Binary Digits
 
-Peter Hense · Preprint · 2026-12-25
+Peter Hense (2026). *Pairwise Coprime Composites with Prescribed Leading and Trailing Binary Digits*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25642796](https://doi.org/10.5281/zenodo.25642796) · [All versions](https://doi.org/10.5281/zenodo.25642795)
 
 [All papers](https://github.com/phense/math-papers) · [PDF](paper/prescribed-binary-digits.pdf) · [Read online](paper/prescribed-binary-digits.md) · [LaTeX sources](paper/latex/main.tex) · [Lean proof](lean/PrescribedBinaryDigits.lean)
 

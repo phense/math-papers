@@ -1,6 +1,6 @@
 # Small Prime Factors of Mersenne Numbers and the Order of Two
 
-Peter Hense · Preprint · 2026-12-25
+Peter Hense (2026). *Small Prime Factors of Mersenne Numbers and the Order of Two*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25642794](https://doi.org/10.5281/zenodo.25642794) · [All versions](https://doi.org/10.5281/zenodo.25642793)
 
 [All papers](https://github.com/phense/math-papers) · [PDF](paper/mersenne-factors-and-orders.pdf) · [Read online](paper/mersenne-factors-and-orders.md) · [LaTeX sources](paper/latex/main.tex) · [Lean proof](lean/MersenneFactorsAndOrders.lean) · [Unconditional estimates](lean/splitting/OrderEstimates.lean)
 
