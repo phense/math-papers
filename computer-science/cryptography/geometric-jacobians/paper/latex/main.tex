@@ -1,0 +1,43 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{lmodern}
+\newif\ifgermanedition
+\usepackage{arxiv}
+\geometry{left=30mm,right=30mm,top=29mm,bottom=29mm}
+\usepackage{amsmath,amssymb,mathtools,graphicx,booktabs,longtable,array,calc}
+\usepackage{setspace,etoolbox,hyperref}
+\hypersetup{colorlinks=true,linkcolor=arxivlink,citecolor=arxivlink,urlcolor=arxivlink,
+ pdftitle={Polynomial Interpolation for Divisor Class Addition on Hyperelliptic Curves},pdfsubject={Contact Conditions and Counting Formulas in Genus Two},pdfauthor={Peter Hense}}
+\AtBeginEnvironment{verbatim}{\singlespacing\fontsize{9.5}{11.7}\selectfont}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{4pt}
+\setcounter{tocdepth}{2}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.74}
+\title{Polynomial Interpolation for\\Divisor Class Addition\\on Hyperelliptic Curves\\[6pt]
+\large Contact Conditions and Counting Formulas in Genus Two}
+\shorttitle{Divisor class addition on hyperelliptic curves}
+\author{Peter Hense}
+\date{2026-12-26}
+\subjclass{14H40, 14H45, 11G20}\keywords{Hyperelliptic curve, Jacobian, Mumford coordinates, interpolation, finite field, formal verification, software licensing}\fancyhead[R]{}
+\begin{document}
+\maketitle\thispagestyle{empty}
+\input{abstract}
+\clearpage
+{\small\setlength{\parskip}{0pt}\tableofcontents\clearpage}
+\clearpage
+\setstretch{1.22}
+\raggedbottom
+\input{body}
+\patchcmd{\thebibliography}{\section*{\refname}}%
+  {\section{\refname}\label{references}}{}{\errmessage{Bibliography heading patch failed}}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\clearpage
+\input{appendices}
+\end{document}

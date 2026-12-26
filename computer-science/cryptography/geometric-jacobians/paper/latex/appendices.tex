@@ -1,0 +1,775 @@
+\appendix\section{\ifgermanedition Referenzimplementierung der Arithmetik\else Reference arithmetic\fi}\label{reference-arithmetic}
+
+\texttt{python/jacobian.py}
+
+\begin{verbatim}
+"""Odd monic hyperelliptic curves over small prime fields.
+Coefficients ascend. The empty tuple is zero. Educational, variable time.
+SPDX-License-Identifier: CC-BY-4.0
+"""
+from itertools import product
+from math import isqrt
+
+ONE = (1,)
+ZERO = (ONE, ())
+
+
+class Curve:
+    def __init__(self, p, f):
+        if type(p) is not int or p < 3 or any(
+                p % i == 0 for i in range(2, isqrt(p) + 1)):
+            raise ValueError("use an odd prime")
+        self.p = p
+        f = tuple(f)
+        self.f = self.poly(f)
+        if len(self.f) != len(f):
+            raise ValueError("leading coefficient vanishes modulo p")
+        self.g = (len(self.f) - 2) // 2
+        if self.g < 1 or len(self.f) % 2 or self.f[-1] != 1:
+            raise ValueError("expected monic odd degree >= 3")
+        df = self.poly(i * c for i, c in enumerate(self.f) if i)
+        if self.gcd(self.f, df) != ONE:
+            raise ValueError("singular model")
+
+    def poly(self, values):
+        a = []
+        for v in values:
+            if type(v) is not int:
+                raise ValueError("integer coefficient required")
+            a.append(v % self.p)
+        while a and not a[-1]:
+            a.pop()
+        return tuple(a)
+
+    def addp(self, a, b):
+        size = max(len(a), len(b))
+        return self.poly(x + y for x, y in zip(
+            a + (0,) * (size - len(a)), b + (0,) * (size - len(b))))
+
+    def scale(self, a, c):
+        return self.poly(x * c for x in a)
+
+    def sub(self, a, b):
+        return self.addp(a, self.scale(b, -1))
+
+    def mul(self, a, b):
+        out = [0] * (len(a) + len(b))
+        for i, x in enumerate(a):
+            for j, y in enumerate(b):
+                out[i + j] += x * y
+        return self.poly(out)
+
+    def monic(self, a):
+        if not a:
+            raise ZeroDivisionError("zero has no monic associate")
+        return self.scale(a, pow(a[-1], -1, self.p))
+
+    def divide(self, a, b):
+        if not b:
+            raise ZeroDivisionError
+        inv = pow(b[-1], -1, self.p)
+        q = [0] * max(0, len(a) - len(b) + 1)
+        while len(a) >= len(b):
+            i = len(a) - len(b)
+            q[i] = a[-1] * inv % self.p
+            a = self.sub(a, (0,) * i + self.scale(b, q[i]))
+        return self.poly(q), a
+
+    def exact(self, a, b):
+        q, r = self.divide(a, b)
+        if r:
+            raise ArithmeticError("inexact division")
+        return q
+
+    def rem(self, a, b):
+        return self.divide(a, b)[1]
+
+    def gcd(self, a, b):
+        while b:
+            a, b = b, self.rem(a, b)
+        return self.monic(a) if a else ()
+
+    def bezout(self, a, b):
+        if not a and not b:
+            raise ValueError("zero pair has no monic gcd")
+        s, t, u, v = ONE, (), (), ONE
+        while b:
+            q, r = self.divide(a, b)
+            a, b = b, r
+            s, u = u, self.sub(s, self.mul(q, u))
+            t, v = v, self.sub(t, self.mul(q, v))
+        inv = pow(a[-1], -1, self.p)
+        return tuple(self.scale(x, inv) for x in (a, s, t))
+
+    def norm(self, v):
+        return self.sub(self.f, self.mul(v, v))
+
+    def check(self, pair):
+        u, v = pair
+        if (not u or u[-1] != 1 or len(u) > self.g + 1
+                or len(v) >= len(u) or u != self.poly(u)
+                or v != self.poly(v) or self.rem(self.norm(v), u)):
+            raise ValueError("invalid reduced pair")
+        return pair
+
+    def neg(self, pair):
+        u, v = self.check(pair)
+        return u, self.scale(v, -1)
+
+    def solve(self, rows, n):
+        """Gauss-Jordan with a unique-solution contract."""
+        for j in range(n):
+            pivot = next((i for i in range(j, len(rows))
+                          if rows[i][j]), None)
+            if pivot is None:
+                raise ArithmeticError("rank loss")
+            rows[j], rows[pivot] = rows[pivot], rows[j]
+            inv = pow(rows[j][j], -1, self.p)
+            rows[j] = [x * inv % self.p for x in rows[j]]
+            for i, row in enumerate(rows):
+                if i != j and row[j]:
+                    rows[i] = [(x - row[j] * y) % self.p
+                               for x, y in zip(row, rows[j])]
+        if any(row[-1] for row in rows[n:]):
+            raise ArithmeticError("inconsistent contact")
+        return self.poly(row[-1] for row in rows[:n])
+
+    def contact(self, a, b, c, h, v, w):
+        U = self.mul(a, b)
+        n = len(U) - 1
+        rows = []
+        for coeff, rhs, modulus in ((ONE, v, a), (ONE, w, b),
+                                    (c, h, U)):
+            def column(poly):
+                r = self.rem(poly, modulus)
+                return r + (0,) * (len(modulus) - 1 - len(r))
+
+            cols = [column((0,) * j + coeff) for j in range(n)]
+            rows.extend(map(list, zip(*cols, column(rhs))))
+        return U, self.solve(rows, n)
+
+    def compose(self, P, Q):
+        u, v = self.check(P)
+        z, w = self.check(Q)
+        total = self.addp(v, w)
+        d = self.gcd(self.gcd(u, z), total)
+        a, b, c, h = (self.exact(x, d) for x in
+                      (u, z, total, self.addp(self.f, self.mul(v, w))))
+        U, L = self.contact(a, b, c, h, v, w)
+        return d, U, L
+
+    def reduce(self, U, L, trace=None):
+        while len(U) > self.g + 1:
+            q = self.exact(self.norm(L), U)
+            U = self.monic(q)
+            L = self.rem(self.scale(L, -1), U)
+            if trace is not None:
+                trace.append((q, U, L))
+        return self.check((U, L))
+
+    def add(self, P, Q, trace=None):
+        d, U, L = self.compose(P, Q)
+        if trace is not None:
+            trace.append((d, U, L))
+        return self.reduce(U, L, trace)
+
+    def cantor(self, P, Q):
+        """Independent composition, shared reduction."""
+        u, v = self.check(P)
+        z, w = self.check(Q)
+        g, i, j = self.bezout(u, z)
+        d, t, r = self.bezout(g, self.addp(v, w))
+        U = self.exact(self.mul(u, z), self.mul(d, d))
+        first = self.mul(self.mul(i, u), w)
+        second = self.mul(self.mul(j, z), v)
+        third = self.mul(r, self.addp(self.f, self.mul(v, w)))
+        num = self.addp(self.mul(t, self.addp(first, second)), third)
+        return self.reduce(U, self.rem(self.exact(num, d), U))
+
+    def times(self, k, P):
+        if type(k) is not int:
+            raise ValueError("integer multiplier required")
+        self.check(P)
+        if k < 0:
+            P = self.neg(P)
+        Z = ZERO
+        for bit in bin(abs(k))[2:]:
+            Z = self.add(Z, Z)
+            if bit == "1":
+                Z = self.add(Z, P)
+        return Z
+
+    def elements(self):
+        """Exhaustive enumeration for tiny examples only."""
+        for degree in range(self.g + 1):
+            words = list(product(range(self.p), repeat=degree))
+            for prefix in words:
+                u = prefix + ONE
+                for word in words:
+                    v = self.poly(word)
+                    if not self.rem(self.norm(v), u):
+                        yield u, v
+\end{verbatim}
+
+\section{\ifgermanedition Vollständige Prüfung der Testfälle\else Exhaustive verification\fi}\label{exhaustive-verification}
+
+\texttt{python/verify.py}
+
+\begin{verbatim}
+"""Reproduce the finite tables. Run with python3 verify.py, without -O."""
+from collections import Counter
+from itertools import product
+from jacobian import Curve, ONE, ZERO
+
+MODELS = [
+    (3, (1, 2, 0, 0, 0, 1)),
+    (3, (0, -1, 0, 0, 0, 1)),
+    (5, (1, 1, 0, 0, 0, 1)),
+    (5, (1, 2, 0, 0, 0, 1)),
+    (5, (0, -1, 0, 0, 0, 1)),
+    (7, (1, 2, 0, 0, 0, 1)),
+    (7, (0, -1, 0, 0, 0, 1)),
+    (3, (1, 1, 0, 0, 0, 0, 0, 1)),
+    (5, (1, 1, 0, 1)),
+]
+
+
+def quartics(C):
+    """Enumerate graphs and their marked residual roots directly."""
+    F = range(C.p)
+    counts, hist = Counter(), Counter()
+    quadratics = [q + ONE for q in product(F, repeat=2)]
+    for coeff in product(F, repeat=3):
+        L = C.poly(coeff)
+        norm = C.norm(L)
+        for a in F:
+            u = C.poly([-a, 1])
+            Q, r = C.divide(norm, u)
+            if r:
+                continue
+            b = C.scale(C.rem(L, u), -1)
+            k = sum(not C.rem(Q, A) for A in quadratics)
+            counts[u, b] += k
+            hist[k] += 1
+    return counts, hist
+
+
+def trial(C):
+    J = list(C.elements())
+    assert len(set(J)) == len(J)
+    table, drops, paths = {}, Counter(), Counter()
+    for P, Q in product(J, repeat=2):
+        steps = []
+        R = C.add(P, Q, steps)
+        assert R == C.cantor(P, Q)
+        table[P, Q] = R
+        d, U, L = steps[0]
+        assert not C.rem(C.norm(L), U)
+        paths[len(steps) - 1] += 1
+        if C.g == 2 and len(U) == 5:
+            assert (len(R[0]) == 2) == (len(L) < 4)
+            if len(R[0]) == 2:
+                drops[R] += 1
+    for P in J:
+        assert table[P, ZERO] == P
+        assert table[P, C.neg(P)] == ZERO
+        z = ZERO
+        for k in range(14):
+            assert C.times(k, P) == z
+            assert C.times(-k, P) == C.neg(z)
+            z = table[z, P]
+        for Q in J:
+            assert table[P, Q] == table[Q, P]
+            for R in J:
+                assert table[table[P, Q], R] == table[P, table[Q, R]]
+    print(C.p, C.f, len(J), sorted(paths.items()))
+    if C.g == 2:
+        theta = [P for P in J if len(P[0]) <= 2]
+        n = len(J) - 2 * len(theta) + 2
+        expected = Counter({P: n for P in theta if P != ZERO})
+        m = len(theta) - 1
+        full = len(J) - len(theta)
+        predicted = 2*m*n + full*(full-1) - m*(m-1)*(m-2)
+        assert paths[1] == predicted
+        assert paths[0] + paths[1] == len(J)**2
+        counts, hist = quartics(C)
+        assert counts == drops == expected
+        assert sum(hist.values()) == (len(theta) - 1) * C.p**2
+        print(" theta, fibre, histogram", len(theta), n, sorted(hist.items()))
+
+
+def rejection():
+    for args in [(2, (1, 1, 0, 1)), (9, (1, 1, 0, 1)),
+                 (5, (1, 1, 1)), (5, (0, 0, 0, 1)),
+                 (5, (1, 1, 0, 1, 0)), (5, (1, 1, 0, 1, 5))]:
+        try:
+            Curve(*args)
+        except ValueError:
+            continue
+        raise AssertionError(args)
+    C = Curve(*MODELS[0])
+    try:
+        C.bezout((), ())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("zero pair accepted")
+    for a, b in [(ONE, ()), ((), ONE)]:
+        assert C.bezout(a, b)[0] == ONE
+    for P in [((), ()), (ONE, ONE), ((0, 1), ()), ((1, 2), ())]:
+        try:
+            C.check(P)
+        except ValueError:
+            continue
+        raise AssertionError(P)
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    rejection()
+    for model in MODELS:
+        trial(Curve(*model))
+\end{verbatim}
+
+\section{\ifgermanedition Lizenzdemonstration\else Licence demonstrator\fi}\label{licence-demonstrator}
+
+\texttt{python/licence.py}
+
+\begin{verbatim}
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["cryptography>=46"]
+# ///
+"""Offline licence demonstration. No persistent signing keys. CC-BY-4.0."""
+import argparse
+import base64
+import hashlib
+import re
+import secrets
+import time
+from struct import Struct
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey, Ed25519PublicKey)
+from jacobian import Curve, ZERO
+
+HEADER = Struct(">BHIQ")
+LAB = b"Hense/lab-J29/v1\0"
+SIGNED = b"Hense/licence-Ed25519/v1\0"
+C = Curve(3, (1, 2, 0, 0, 0, 1))
+G = ((0, 1), (1,))
+ORDER = 29
+
+
+def pack(P):
+    u, v = C.check(P)
+    return bytes([len(u)-1, *(u[:-1] + (0, 0))[:2], *(v + (0, 0))[:2]])
+
+
+def unpack(data):
+    n, a, b, c, d = data
+    if n not in (1, 2):
+        raise ValueError("invalid point length")
+    P = C.check(((a, b)[:n] + (1,), C.poly([c, d])))
+    if pack(P) != data:
+        raise ValueError("noncanonical point")
+    return P
+
+
+def encode(data):
+    raw = base64.b32encode(data).decode("ascii").rstrip("=")
+    return "-".join(raw[i:i+5] for i in range(0, len(raw), 5))
+
+
+def decode(code, size):
+    length = (8 * size + 4) // 5
+    if (len(code) > length + (length-1)//5 or
+            not re.fullmatch("[a-zA-Z2-7-]+", code)):
+        raise ValueError("bad alphabet or length")
+    word = code.upper().replace("-", "")
+    if len(word) != length:
+        raise ValueError("wrong size")
+    raw = base64.b32decode(word + "=" * (-length % 8))
+    canonical = encode(raw)
+    if (code.upper() not in (word, canonical)
+            or canonical.replace("-", "") != word):
+        raise ValueError("noncanonical text")
+    return raw
+
+
+def claims(product, expiry, serial):
+    if type(product) is not int or not 1 <= product < 2**16:
+        raise ValueError("invalid product")
+    if type(expiry) is not int or not 0 <= expiry < 2**32:
+        raise ValueError("invalid expiry")
+    if type(serial) is not int or not 1 <= serial < 2**64:
+        raise ValueError("invalid serial")
+    return HEADER.pack(1, product, expiry, serial)
+
+
+def policy(data, product, today):
+    version, sku, last, serial = HEADER.unpack(data)
+    if (version != 1 or not sku or sku != product or not serial
+            or not 0 <= today <= last):
+        raise ValueError("policy rejected")
+    return serial
+
+
+def issue(private, data):
+    return encode(data + private.sign(SIGNED + data))
+
+
+def verify(public, code, product, today):
+    raw = decode(code, HEADER.size + 64)
+    data = raw[:HEADER.size]
+    public.verify(raw[HEADER.size:], SIGNED + data)
+    return policy(data, product, today)
+
+
+def challenge(R, Y, data):
+    h = hashlib.sha256(LAB + pack(R) + pack(Y) + data)
+    return int.from_bytes(h.digest(), "big") % ORDER
+
+
+def lab_issue(secret, data):
+    """Teaching example only. Never use as a licence authority."""
+    if not 1 <= secret < ORDER:
+        raise ValueError("invalid lab scalar")
+    nonce = secrets.randbelow(ORDER - 1) + 1
+    R, Y = C.times(nonce, G), C.times(secret, G)
+    s = (nonce + challenge(R, Y, data) * secret) % ORDER
+    return encode(data + pack(R) + bytes([s]))
+
+
+def lab_verify(Y, code, product, today):
+    raw = decode(code, HEADER.size + 6)
+    data, R, s = raw[:-6], unpack(raw[-6:-1]), raw[-1]
+    if s >= ORDER or C.check(Y) == ZERO:
+        raise ValueError("invalid lab input")
+    e = challenge(R, Y, data)
+    if C.times(s, G) != C.add(R, C.times(e, Y)):
+        raise ValueError("lab equation failed")
+    return policy(data, product, today)
+
+
+def demo(interactive=False, lab_enter=False):
+    data = claims(42, 22000, 123456)
+    key = Ed25519PrivateKey.generate()
+    public = key.public_key()
+    ticket = issue(key, data)
+    del key
+    print("Ed25519 public key (hex)", public.public_bytes_raw().hex())
+    print("Offline ticket", ticket)
+    print("Serial", verify(public, ticket, 42, 21000))
+    x = secrets.randbelow(ORDER - 1) + 1
+    Y = C.times(x, G)
+    example = lab_issue(x, data)
+    print("Lab only", example)
+    print("Lab serial", lab_verify(Y, example, 42, 21000))
+    if lab_enter:
+        word = input("Enter this session's lab ticket: ")
+        print("Lab serial", lab_verify(Y, word, 42, 21000))
+    if interactive:
+        word = input("Enter the Ed25519 ticket for this session: ")
+        print("Serial", verify(public, word, 42, 21000))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--lab-enter", action="store_true")
+    parser.add_argument("--enter", action="store_true")
+    parser.add_argument("--public-hex")
+    parser.add_argument("--product", type=int, default=42)
+    parser.add_argument("--day", type=int, default=int(time.time() // 86400),
+                        help="UTC day since 1970-01-01")
+    args = parser.parse_args()
+    try:
+        if args.public_hex is not None:
+            key = Ed25519PublicKey.from_public_bytes(
+                bytes.fromhex(args.public_hex))
+            print("Serial", verify(
+                key, input("Ticket: "), args.product, args.day))
+        else:
+            demo(args.enter, args.lab_enter)
+    except (ValueError, InvalidSignature):
+        raise SystemExit("Rejected")
+\end{verbatim}
+
+\section{\ifgermanedition Lizenztests\else Licence tests\fi}\label{licence-tests}
+
+\texttt{python/test\_licence.py}
+
+\begin{verbatim}
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["cryptography>=46"]
+# ///
+import unittest
+import licence as L
+
+
+class LicenceTests(unittest.TestCase):
+    def setUp(self):
+        self.data = L.claims(42, 22000, 123456)
+        self.key = L.Ed25519PrivateKey.generate()
+        self.token = L.issue(self.key, self.data)
+        self.pub = self.key.public_key()
+
+    def test_claims(self):
+        for fields in [(1, 0, 1), (2**16 - 1, 2**32 - 1, 2**64 - 1)]:
+            data = L.claims(*fields)
+            self.assertEqual(L.HEADER.unpack(data), (1, *fields))
+        for i, bits in enumerate((16, 32, 64)):
+            for bad in (True, False, 1.0, -1, 2**bits):
+                fields = [1, 0, 1]
+                fields[i] = bad
+                with self.subTest(field=i, bad=bad):
+                    with self.assertRaises(ValueError):
+                        L.claims(*fields)
+        for fields in [(0, 0, 1), (1, 0, 0)]:
+            with self.assertRaises(ValueError):
+                L.claims(*fields)
+
+    def test_policy(self):
+        for text in [self.token.lower(), self.token.replace("-", "")]:
+            self.assertEqual(L.verify(self.pub, text, 42, 22000), 123456)
+        for product, day in [(41, 22000), (42, 22001)]:
+            with self.assertRaises(ValueError):
+                L.verify(self.pub, self.token, product, day)
+
+    def test_binding(self):
+        raw = L.decode(self.token, 79)
+        for i in range(len(raw)):
+            changed = bytearray(raw)
+            changed[i] ^= 1
+            with self.assertRaises(L.InvalidSignature):
+                L.verify(self.pub, L.encode(changed), 42, 21000)
+        with self.assertRaises(L.InvalidSignature):
+            L.verify(L.Ed25519PrivateKey.generate().public_key(),
+                     self.token, 42, 21000)
+
+    def test_lab(self):
+        self.assertEqual(L.C.times(29, L.G), L.ZERO)
+        for k in range(1, 29):
+            Y = L.C.times(k, L.G)
+            self.assertEqual(L.unpack(L.pack(Y)), Y)
+            lab = L.lab_issue(k, self.data)
+            self.assertEqual(L.lab_verify(Y, lab, 42, 21000), 123456)
+            with self.assertRaises(ValueError):
+                L.verify(self.pub, lab, 42, 21000)
+
+    def test_format(self):
+        for bad in ["", "0", self.token + "=", self.token[1:], "-" + self.token]:
+            with self.assertRaises(ValueError):
+                L.verify(self.pub, bad, 42, 21000)
+
+
+if __name__ == "__main__":
+    unittest.main()
+\end{verbatim}
+
+\section{\ifgermanedition Formale Nachweise\else Formal certificates\fi}\label{formal-certificates}
+
+\texttt{lean/GeometricJacobians.lean}
+
+\begin{verbatim}
+-- SPDX-License-Identifier: CC-BY-4.0
+module
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.Group.Equiv.Basic
+public section
+
+/-! Composition and reflection certificates for odd hyperelliptic models. -/
+namespace GeometricJacobians
+variable {R : Type*} [CommRing R]
+
+/-- Three exact equations replace interpolation at individual roots. -/
+def Contact (a b c h v w l : R) : Prop :=
+  exists i j k : R, l - v = a*i  /\  l - w = b*j  /\  h - c*l = a*b*k
+
+variable {a b c d h v w l f s t r m n : R}
+
+theorem construct (bez : s*a + t*b + r*c = 1)
+    (left : h - c*v = a*m) (right : h - c*w = b*n) :
+    Contact a b c h v w (s*a*w + t*b*v + r*h) := by
+  refine <s*(w-v)+r*m, t*(v-w)+r*n, s*n+t*m, ?_, ?_, ?_>
+  . linear_combination v * bez + r * left
+  . linear_combination w * bez + r * right
+  . linear_combination -h * bez + s*a * right + t*b * left
+
+theorem unique_mod (bez : s*a + t*b + r*c = 1)
+    (sol : Contact a b c h v w l) :
+    a*b  dvd  l - (s*a*w + t*b*v + r*h) := by
+  obtain <i,j,k,hi,hj,hk> := sol
+  exact <s*j+t*i-r*k, by
+    linear_combination -l * bez + s*a * hj + t*b * hi - r * hk>
+
+theorem shift (sol : Contact a b c h v w l) (q : R) :
+    Contact a b c h v w (l + a*b*q) := by
+  obtain <i,j,k,hi,hj,hk> := sol
+  refine <i+b*q,j+a*q,k-c*q,?_,?_,?_>
+  . linear_combination hi
+  . linear_combination hj
+  . linear_combination hk
+
+theorem norm_factor (sum : d*c = v+w) (prod : d*h = f+v*w)
+    (sol : Contact a b c h v w l) : a*b  dvd  f-l^2 := by
+  obtain <i,j,k,hi,hj,hk> := sol
+  exact <d*k-i*j, by
+    linear_combination l * sum - prod + d * hk - (l-w) * hi - a*i * hj>
+
+theorem reflect {u z q : R} (fac : f-l^2 = u*z) :
+    f-(-l+z*q)^2 = z*(u+2*l*q-z*q^2) := by
+  linear_combination fac
+
+theorem degree_four (k : Nat) (hk : k <= 3) :
+    max 5 (2*k) - 4 = if k = 3 then 2 else 1 := by split <;> omega
+
+theorem descent (g e k : Nat) (he : g < e) (hk : k < e) :
+    max (2*g+1) (2*k) - e < e := by omega
+
+theorem contact_iff (bez : s*a + t*b + r*c = 1)
+    (left : h - c*v = a*m) (right : h - c*w = b*n) :
+    Contact a b c h v w l <-> a*b  dvd  l - (s*a*w + t*b*v + r*h) := by
+  refine <unique_mod bez, ?_>
+  rintro <q,hq>
+  rw [sub_eq_iff_eq_add.mp hq, add_comm]
+  exact shift (construct bez left right) q
+
+theorem cancel_eq [IsDomain R] (nz : d != 0) (sum : d*c = v+w)
+    (prod : d*h = f+v*w) (input : f-v^2 = d*a*m) :
+    h - c*v = a*m := by
+  apply mul_left_cancel0 nz
+  linear_combination prod - v * sum + input
+
+/-- Each new Boolean is read as the next low bit of a growing prefix. -/
+def step {G : Type*} [AddCommMonoid G] (x z : G) (bit : Bool) :=
+  if bit then z + z + x else z + z
+
+theorem bit_step {G : Type*} [AddCommMonoid G] (x : G) (k : Nat) (b : Bool) :
+    step x (k  smul  x) b = (k+k+b.toNat)  smul  x := by
+  cases b <;> simp [step, add_nsmul]
+
+end GeometricJacobians
+
+namespace GeometricJacobians
+variable {G : Type*} [AddCommGroup G]
+
+/-- Pointwise inclusion-exclusion for a fixed sum. -/
+theorem fibre_indicator (small : G -> Prop) [DecidablePred small] (x z : G) :
+    (if !small x  /\  !small (z-x) then (1:Int) else 0) +
+    (if small x then 1 else 0) + (if small (z-x) then 1 else 0) =
+    1 + (if small x  /\  small (z-x) then 1 else 0) := by
+  by_cases a : small x <;> by_cases b : small (z-x) <;> simp [a,b]
+
+end GeometricJacobians
+
+namespace GeometricJacobians
+variable {G : Type*} [AddCommGroup G] [Fintype G]
+
+theorem fibre_count (small : G -> Prop) [DecidablePred small] (z : G) :
+    (sum x : G, if !small x  /\  !small (z-x) then (1:Int) else 0) +
+    2 * (sum x : G, if small x then (1:Int) else 0) =
+    (Fintype.card G : Int) +
+    (sum x : G, if small x  /\  small (z-x) then (1:Int) else 0) := by
+  let e : G  equiv  G := <fun x => z-x, fun x => z-x,
+    fun x => sub_sub_cancel z x, fun x => sub_sub_cancel z x>
+  have perm : (sum x : G, if small (z-x) then (1:Int) else 0) =
+      sum x : G, if small x then (1:Int) else 0 :=
+    Equiv.sum_comp e (fun x => if small x then (1:Int) else 0)
+  have eq := Finset.sum_congr (s1 := Finset.univ) rfl
+    (fun x _ => fibre_indicator small x z)
+  simp only [Finset.sum_add_distrib, perm, Finset.sum_const,
+    Finset.card_univ, nsmul_eq_mul, mul_one] at eq
+  linear_combination eq
+
+end GeometricJacobians
+
+namespace GeometricJacobians
+variable {G : Type*} [AddCommMonoid G]
+
+theorem scan (x : G) (bits : List Bool) (k : Nat) :
+    bits.foldl (step x) (k  smul  x) =
+      (bits.foldl (fun t b => t+t+b.toNat) k)  smul  x := by
+  induction bits generalizing k with
+  | nil => rfl
+  | cons b bs ih =>
+    simp only [List.foldl_cons, bit_step]
+    exact ih _
+
+/-- The signer records a quotient when reducing the response. -/
+theorem licence_equation (x : G) (s k e a q n : Nat)
+    (period : n  smul  x = 0) (response : k + e*a = s + q*n) :
+    s  smul  x = k  smul  x + e  smul  (a  smul  x) := by
+  have act (i j : Nat) : (i*j)  smul  x = i  smul  (j  smul  x) := by
+    induction i with
+    | zero => simp
+    | succ i ih => rw [Nat.succ_mul, add_nsmul, ih, succ_nsmul]
+  rw [<- act e a, <- add_nsmul, response, add_nsmul, act q n, period]
+  simp
+
+end GeometricJacobians
+
+namespace GeometricJacobians
+variable {G : Type*} [AddCommGroup G] [Fintype G]
+
+/-- The only geometric premise is the exclusion of a sum of two
+nonzero small elements landing at the chosen small nonzero output. -/
+theorem point_fibre (small : G -> Prop) [DecidablePred small]
+    (z : G) (hz : z != 0) (zero_mem : small 0) (point : small z)
+    (exclude : forall a b, small a -> small b -> a + b = z -> a = 0  or  b = 0) :
+    (sum x : G, if !small x  /\  !small (z-x) then (1:Int) else 0) +
+    2 * (sum x : G, if small x then (1:Int) else 0) =
+    (Fintype.card G : Int) + 2 := by
+  classical
+  rw [fibre_count]
+  have two (x : G) :
+      (if small x  /\  small (z-x) then (1:Int) else 0) =
+      (if x = 0 then (1:Int) else 0) + (if x = z then (1:Int) else 0) := by
+    by_cases h : x = 0
+    . subst x
+      simp [zero_mem, point, Ne.symm hz]
+    by_cases e : x = z
+    . subst x
+      simp [zero_mem, point, hz]
+    have no : !(small x  /\  small (z-x)) := by
+      rintro <a,b>
+      have hh := exclude x (z-x) a b (by rw [add_comm, sub_add_cancel])
+      exact e (sub_eq_zero.mp (hh.resolve_left h)).symm
+    simp [no, h, e]
+  simp_rw [two]
+  simp [Finset.sum_add_distrib]
+
+end GeometricJacobians
+\end{verbatim}
+
+\section{\ifgermanedition Axiomenabhängigkeiten\else Kernel dependencies\fi}\label{kernel-dependencies}
+
+\texttt{research/Axioms.txt}
+
+\begin{verbatim}
+'GeometricJacobians.Contact' does not depend on any axioms
+'GeometricJacobians.construct' depends on axioms: [propext, Quot.sound]
+'GeometricJacobians.unique_mod' depends on axioms: [propext, Quot.sound]
+'GeometricJacobians.shift' depends on axioms: [propext, Quot.sound]
+'GeometricJacobians.norm_factor' depends on axioms: [propext, Quot.sound]
+'GeometricJacobians.reflect' depends on axioms: [propext, Quot.sound]
+'GeometricJacobians.degree_four' depends on axioms: [propext, Quot.sound]
+'GeometricJacobians.descent' depends on axioms: [propext, Quot.sound]
+'GeometricJacobians.contact_iff' depends on axioms: [propext, Quot.sound]
+'GeometricJacobians.cancel_eq' depends on axioms: [propext, Quot.sound]
+'GeometricJacobians.step' does not depend on any axioms
+'GeometricJacobians.bit_step' depends on axioms: [propext]
+'GeometricJacobians.fibre_indicator' depends on axioms: [propext]
+'GeometricJacobians.fibre_count' depends on axioms: [propext, Classical.choice,
+    Quot.sound]
+'GeometricJacobians.scan' depends on axioms: [propext]
+'GeometricJacobians.licence_equation' depends on axioms: [propext]
+'GeometricJacobians.point_fibre' depends on axioms: [propext, Classical.choice,
+    Quot.sound]
+\end{verbatim}

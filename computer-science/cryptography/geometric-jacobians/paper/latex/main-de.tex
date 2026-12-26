@@ -1,0 +1,45 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{lmodern}
+\newif\ifgermanedition
+\germaneditiontrue
+\usepackage[ngerman]{babel}
+\usepackage{arxiv}
+\geometry{left=30mm,right=30mm,top=29mm,bottom=29mm}
+\usepackage{amsmath,amssymb,mathtools,graphicx,booktabs,longtable,array,calc}
+\usepackage{setspace,etoolbox,hyperref}
+\hypersetup{colorlinks=true,linkcolor=arxivlink,citecolor=arxivlink,urlcolor=arxivlink,
+ pdftitle={Polynominterpolation zur Addition von Divisorklassen auf hyperelliptischen Kurven},pdfsubject={Kontaktbedingungen und Zählformeln für Geschlecht zwei},pdfauthor={Peter Hense}}
+\AtBeginEnvironment{verbatim}{\singlespacing\fontsize{9.5}{11.7}\selectfont}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{4pt}
+\setcounter{tocdepth}{2}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.74}
+\title{Polynominterpolation zur\\Addition von Divisorklassen\\auf hyperelliptischen Kurven\\[6pt]
+\large Kontaktbedingungen und Zählformeln für Geschlecht zwei}
+\shorttitle{Addition von Divisorklassen auf hyperelliptischen Kurven}
+\author{Peter Hense}
+\date{2026-12-26}
+\subjclass{14H40, 14H45, 11G20}\keywords{Hyperelliptische Kurve, Jacobi-Varietät, Mumford-Koordinaten, Interpolation, endlicher Körper, formale Verifikation, Softwarelizenzen}\fancyhead[R]{}
+\begin{document}
+\maketitle\thispagestyle{empty}
+\input{abstract-de}
+\clearpage
+{\small\setlength{\parskip}{0pt}\tableofcontents\clearpage}
+\clearpage
+\setstretch{1.22}
+\raggedbottom
+\input{body-de}
+\patchcmd{\thebibliography}{\section*{\refname}}%
+  {\section{\refname}\label{references}}{}{\errmessage{Bibliography heading patch failed}}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\clearpage
+\input{appendices}
+\end{document}

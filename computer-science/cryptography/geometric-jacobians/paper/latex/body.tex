@@ -1,0 +1,1079 @@
+\section{The question left by the thesis}\label{the-question-left-by-the-thesis}
+
+\subsection{Four prescribed intersections}\label{four-prescribed-intersections}
+
+Draw a line through two points of a smooth plane cubic. The remaining intersection, reflected under the involution of the Weierstrass equation, gives the sum. There are two choices to make before extending this drawing to a curve of genus two. What represents a summand? What replaces the line?
+
+Consider the graph
+
+\[
+L=x^3+\tfrac12 x^2-5x+1
+\]
+
+and define a curve by
+
+\[
+y^2=f(x)=L(x)^2-(x^2-1)(x^2-4)(x^2-9).
+\]
+
+The sixth powers cancel. The coefficient of the fifth power is one. On this curve choose the two pairs of points on the graph with abscissas \(-3,-1\) and \(1,3\). Substitution gives two further abscissas \(-2,2\). As Figure 1 illustrates, the graph has values \(5,1\) there. The proposed sum has points \((-2,-5)\) and \((2,-1)\).
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/six.pdf}
+\caption{Four prescribed points and the reflected residual pair. The real branches and the cubic are sampled on a base grid of 6,001 evenly spaced abscissas on \([-3.35,3.35]\). The marked points come from the exact factors above. The plot illustrates the calculation.}
+\end{figure}
+
+The calculation works backwards as well. Reduce \(L\) modulo the monic polynomial for each input pair. This stores four values in two linear polynomials. To reconstruct the graph one solves for a polynomial of degree at most three with those two prescribed remainders. Thus the same drawing suggests both an addition law and a data structure.
+
+\subsection{The earlier project}\label{the-earlier-project}
+
+The archived draft of Hense~\cite{Hense}, dated 30 March 2010, develops divisor groups in §2.5. On pages 46--47 it lists algorithms for comparison and sets out four tasks in §5.3, from an initial approach through a model and an implementation to a comparison. The implementation note mentions Python. The archived text leaves the construction open. Its place in the present work is the question it asks. We make no assumption about the contents of any other submitted version.
+
+Concerns about patents on curve arithmetic helped motivate the original project. Published descriptions already establish the central geometric idea. Cantor~\cite{Cantor} gave polynomial arithmetic for these divisor classes, and Leitenberger~\cite[Sections 2--3]{Leitenberger} described cubic interpolation in genus two and derived generic rational formulas. Galbraith~\cite[Chapter 10]{Galbraith} treats multiplicities, cancellation and reduction. There is no claim of priority for drawing the cubic. We make no determination about patent coverage or freedom to operate.
+
+This paper asks what an implementation of that drawing must remember when the picture becomes ambiguous. Its answers can be checked separately. A contact certificate determines the polynomial and characterizes every solution. A degree argument predicts whether the output has one point or two, counted with multiplicities. A finite counting result measures the entire one-point case without running the group law. Section headings distinguish the numerical experiments from those proofs.
+
+\subsection{Scope of the two implementations}\label{scope-of-the-two-implementations}
+
+Fix a perfect field \(K\) with characteristic different from two. Let \(f\) be monic, squarefree and of degree \(2g+1\), with \(g\) a positive integer. Write \(C\) for the smooth complete curve associated with \(y^2=f(x)\). The arithmetic concerns the group
+
+\[
+J(K)=\mathrm{Pic}^0(C_{\overline K})^{\mathrm{Gal}(\overline K/K)}.
+\]
+
+We work concretely with fixed divisor classes. A rational point at infinity provides the base point. Every algebraic operation for addition will be performed over \(K\). Examples use real curves for the drawings and prime fields for executable arithmetic. The enumeration routines require small fields, whereas the proofs of the contact identities use no bound on field size.
+
+The restrictions have visible consequences. In characteristic two reflection by changing the sign would fix every point. A model with a linear term in \(y\) has a different involution. An even-degree model can have two points over infinity, so a change of affine degree can move information between them. The program rejects inputs outside its stated model. We do not obtain a general formula for such cases by deleting a leading coefficient.
+
+The licensing chapter can be read independently. It uses the operation of multiplying a supplied group element by a known integer. It specifies what a customer receives, which data the verifier trusts and what a successful verification means. All examples are self-contained and use disposable keys.
+
+\section{From points to polynomial data}\label{from-points-to-polynomial-data}
+
+\subsection{Two charts and one pole}\label{two-charts-and-one-pole}
+
+The affine partial derivatives of \(y^2-f(x)\) are \(-f'(x)\) and \(2y\). A singularity would give a common root of \(f\) and \(f'\). At infinity take \(t=1/x\) and \(w=y t^{g+1}\). On the overlap the second equation becomes
+
+\[
+w^2=t(1+f_{2g}t+\cdots+f_0 t^{2g+1}).
+\]
+
+There is one point \(O\) over \(t=0\). The derivative with respect to \(t\) of the equation with all terms moved to the left is \(-1\) there. Hence \(w\) is a local parameter and \(t\) has order two. The two charts give a finite double cover of the projective line, since over each base chart the second coordinate satisfies a monic quadratic equation. In particular the glued smooth curve is complete.
+
+Writing \(\mathrm{ord}_P\) for local order, the calculation gives
+
+\[
+\mathrm{ord}_O(x)=-2,\qquad
+\mathrm{ord}_O(y)=-(2g+1).
+\]
+
+At a finite simple root \(a\) of \(f\), write \(f=(x-a)F\) with \(F(a)\) nonzero. The function \(y\) is a parameter and \(x-a=y^2/F\) has order two. At any other affine point the derivative with respect to \(y\) is a unit, so \(x-a\) itself is a parameter. These are all the local alternatives.
+
+For completeness the genus can be read from regular differentials. The differential \(dx/y\) has neither zeros nor poles on the affine chart. At a branch point use \(2y dy=f'(x) dx\), and elsewhere use \(x-a\). At infinity \(x\) has leading term \(w^{-2}\), so \(dx\) has order \(-3\) because \(2\) is invertible. Thus \(dx/y\) has order \(2g-2\) at \(O\). Every regular differential is a rational multiple of this one, and that multiple is regular on the affine chart. Its form is \(A(x)+B(x)y\) in the affine coordinate ring. The two possible pole orders have opposite parity. A nonzero \(B\) gives order of pole at least \(2g+1\), which is too large. Exactly the multiples by \(1,x,\ldots,x^{g-1}\) form a basis. Their number is \(g\).
+
+\subsection{The group in the drawing}\label{the-group-in-the-drawing}
+
+Over the algebraic closure, a divisor is a finite integer combination of points. Its degree is the sum of its coefficients. A nonzero rational function defines a principal divisor by taking its local orders, positive at zeros and negative at poles. The degree is zero, as one also sees by comparing the fibres above zero and infinity of the induced map to the projective line. Degree-zero divisors modulo principal divisors form an abelian group. For an effective affine divisor \(E\) write
+
+\[
+[E]=[E-(\deg E)O].
+\]
+
+Brackets on an affine point use the same convention. Write \(\iota(x,y)=(x,-y)\) and \(\iota(O)=O\). The local orders just computed supply the relation
+
+\[
+\mathrm{div}(x-a)=P+\iota P-2O.
+\]
+
+When \(P\) lies over a branch value the two terms refer to the same point. Consequently \([\iota E]=-[E]\). The negative of a point can be removed from a divisor by replacing it with its reflected point and adjusting the coefficient of \(O\). This converts any class into an effective affine part balanced at infinity. Delete each conjugate pair and each pair of copies of a branch point. The result is called semi-reduced. It is reduced if its degree is at most \(g\). We call the degree of the reduced affine part its weight. A class has full weight if this degree is \(g\).
+
+This convention also explains why two genus-two points can already give the answer. Their sum has an effective part of degree two. Unless they cancel, there is nothing to reduce. The cubic is needed when adding two such degree-two representatives. A point on \(C\) and a general element of \(J\) have different roles.
+
+\subsection{The local data of a repeated point}\label{the-local-data-of-a-repeated-point}
+
+Let \(P=(a,b)\) with \(b\) nonzero. Through \(P\) the equation \(Y^2=f(a+T)\) has a unique solution with constant term \(b\) modulo \(T^e\) for every \(e\geq 1\). Suppose \(Y_j\) is a solution modulo \(T^j\). Define
+
+\[
+Y_{j+1}=Y_j+c_j T^j,\qquad
+c_j=\frac{[T^j](f(a+T)-Y_j^2)}{2b}.
+\]
+
+Indeed \(Y_{j+1}^2-Y_j^2\) has coefficient \(2b c_j\) in degree \(j\), with lower coefficients unchanged. This induction proves existence and uniqueness and avoids factorial denominators in positive characteristic. At \(j=1\) the familiar tangent slope \(f'(a)/(2b)\) reappears.
+
+At a branch point only a simple condition is needed for a semi-reduced divisor. There cannot be a polynomial square congruent to \(f\) modulo \((x-a)^2\) at its simple root. Such a square would have constant and linear coefficients zero in the local expansion, contradicting \(f'(a)\ne 0\). Thus the divisibility test itself excludes repeated branch points.
+
+For distinct abscissas the powers of \(x-a\) are relatively prime. Combining the local solutions by the Chinese remainder theorem yields a unique polynomial \(v\) of degree below the degree of
+
+\[
+u=\prod_P (x-x(P))^{e_P}.
+\]
+
+Here \(e_P\) is the multiplicity in the semi-reduced divisor. The resulting pair satisfies
+
+\[
+u\text{ monic},\qquad \deg v<\deg u,\qquad u\mid f-v^2.
+\]
+
+We assign degree \(-\infty\) to the zero polynomial and encode the empty divisor by \((1,0)\). These are Mumford coordinates in the sign convention \(y=v\)~\cite[Lemma 10.3.5 and Definition 10.3.6]{Galbraith}.
+
+\subsection{Recovering support without choosing roots}\label{recovering-support-without-choosing-roots}
+
+Conversely factor \(u\) over the algebraic closure. At a root \(a\) take the point \((a,v(a))\) with the multiplicity of the root. The preceding argument excludes a repeated branch point, and the graph cannot contain both choices of sign at a nonbranch abscissa. The local uniqueness of the truncated solution recovers all coefficients of \(v\) modulo each prime power. Recombining recovers the original polynomial of degree less than \(\deg u\).
+
+Galois conjugation permutes the factors and their prescribed solutions. If the divisor is fixed, uniqueness fixes both polynomials. Conversely a pair over \(K\) defines a fixed divisor. Thus an irreducible quadratic in \(u\) can describe a rational class even when neither constituent point is rational. Splitting a polynomial to draw its points can enlarge the field unnecessarily.
+
+The pair can also be viewed as an ideal in \(K[x,y]/(y^2-f)\). Its generators are \(u\) and \(y-v\). Evaluation at \(v\) gives the quotient \(K[x]/(u)\), because the equation of the curve vanishes in this quotient. Its dimension equals \(\deg u\). This description retains infinitesimal data at repeated points. A set of distinct plotted points would discard that information.
+
+\subsection{Why the short representative is unique}\label{why-the-short-representative-is-unique}
+
+Suppose two reduced effective parts \(E,F\) represent the same class. Then \(E+\iota F\) balanced at infinity is principal. A function with that divisor is regular away from \(O\) and has pole order at most \(2g\). Write it as \(A(x)+yB(x)\). The pole orders \(2\deg A\) and \(2g+1+2\deg B\) cannot cancel, so \(B=0\).
+
+Every zero of \(A\) contributes an entire vertical fibre. At a nonbranch abscissa the multiplicities on the two sheets in \(E+\iota F\) must agree. Their difference in \(E\) therefore equals their difference in \(F\). As each divisor uses at most one sheet, this determines equal multiplicities in both. At a branch value the total multiplicity is even and each input multiplicity is at most one. They coincide there as well. Thus \(E=F\).
+
+Reduction below will give existence. In combination with uniqueness it also proves descent for any fixed class, even if the representative used to start the reduction was defined over an extension. Every conjugate of its reduced representative must be that same representative. This supplies the group interpretation of the polynomial algorithm without assuming associativity of the coordinate formulas.
+
+\section{Contact after cancellation}\label{contact-after-cancellation}
+
+\subsection{Removing vertical fibres}\label{removing-vertical-fibres}
+
+Let \((u,v)\) and \((z,w)\) be two semi-reduced pairs. In this chapter \(w\) denotes the second ordinate polynomial. Define the monic polynomial \(d\) and the four quotients
+
+\[
+d=\gcd(u,z,v+w),\qquad A=u/d,\qquad B=z/d,
+\]
+
+\[
+C_0=(v+w)/d,\qquad H=(f+vw)/d,\qquad U=AB.
+\]
+
+The last division is exact because \(f+vw=(f-v^2)+v(v+w)\). The subscript distinguishes the coefficient \(C_0\) from the curve \(C\). All gcds use their monic associates.
+
+At a common nonbranch abscissa on opposite sheets, the two local lifts agree after negating one, through the smaller multiplicity. Therefore \(d\) contains precisely that minimum power. On the same sheet their sum has nonzero constant term and no factor cancels. At a common branch point one copy in each input cancels. This proves that \(d\) records the complete vertical part. In particular
+
+\[
+\deg U=\deg u+\deg z-2\deg d.
+\]
+
+The first two quotients record what survives in each input. A common factor may remain in \(A,B\) when the same sheet occurred twice. At such a factor the surviving multiplicities must be added. Interpolating modulo the least common multiple would retain only their maximum.
+
+\subsection{A third condition}\label{a-third-condition}
+
+Consider the following equations in the unknown graph \(L\).
+
+\[
+L\equiv v\pmod A,\qquad L\equiv w\pmod B,
+\qquad C_0L\equiv H\pmod U. \tag{1}
+\]
+
+To see where the third condition comes from, multiply the two ideals representing the inputs. The products of the generators include \(uz\), \(u(y-w)\), \(z(y-v)\) and
+
+\[
+(y-v)(y-w)=f+vw-(v+w)y.
+\]
+
+Divide these expressions by \(d\) to remove the vertical component and evaluate at \(y=L\) modulo \(U\). The first becomes \(dU\). The next two give \(A(L-w)\) and \(B(L-v)\), and the last gives \(H-C_0L\). Divisibility by \(U\) is precisely (1). We prove sufficiency algebraically so that this motivation requires no ideal factorization theorem.
+
+\textbf{Theorem 1 (contact certificate).} The solutions of (1) form one residue class modulo \(U\). Every solution satisfies \(U\mid f-L^2\). The unique remainder of degree below \(\deg U\) represents exactly the semi-reduced sum after vertical cancellation. For \(U=1\) this remainder is zero.
+
+\textbf{Proof.} Write \(m=(f-v^2)/u\) and \(n=(f-w^2)/z\). Multiplication by \(d\) and cancellation give
+
+\[
+H-C_0v=Am,\qquad H-C_0w=Bn. \tag{2}
+\]
+
+Since \(\gcd(A,B,C_0)=1\), choose \(s,t,r\) with \(sA+tB+rC_0=1\). Put
+
+\[
+L_0=sAw+tBv+rH.
+\]
+
+Subtract \(v\) and \(w\), respectively, using the identity for one. Substitute (2) to get
+
+\[
+L_0-v=A(s(w-v)+rm),\qquad
+L_0-w=B(t(v-w)+rn).
+\]
+
+Multiplying \(H\) by the same identity and subtracting \(C_0 L_0\) gives
+
+\[
+H-C_0L_0=AB(sn+tm).
+\]
+
+This proves existence. Conversely write \(L-v=Ai\), \(L-w=Bj\) and \(H-C_0L=ABk\). Then
+
+\[
+L-L_0=sA(L-w)+tB(L-v)-r(H-C_0L)
+       =AB(sj+ti-rk).
+\]
+
+Adding \(ABq\) to a solution changes the witnesses to \(i+Bq,j+Aq,k-C_0q\). Thus every member of that residue class is a solution. Finally
+
+\[
+\begin{aligned}
+f-L^2
+ &=d(H-C_0L)-(L-v)(L-w)\\
+ &=AB(dk-ij).
+\end{aligned} \tag{3}
+\]
+
+At each surviving abscissa the first two congruences choose the correct ordinate. Equation (3) supplies the full multiplicity in the product. Local uniqueness of the lift now identifies the entire semi-reduced divisor. This proves the theorem.
+
+\subsection{Two ways of finding the same graph}\label{two-ways-of-finding-the-same-graph}
+
+Multiplying \(sA+tB+rC_0=1\) by \(d\) gives \(su+tz+r(v+w)=d\). Hence
+
+\[
+L_0=\frac{suw+tzv+r(f+vw)}{d}.
+\]
+
+This is Cantor composition specialized to the present equation~\cite[Theorem 10.3.14, equation (10.7)]{Galbraith}. The proof above turns the reconstruction into a system that an implementation can solve without retaining the Bézout coefficients. It also provides a way of checking an externally supplied graph by three remainder tests.
+
+For the linear method let \(e=\deg U\). Represent \(L\) by the vector of its \(e\) coefficients, starting with the constant term. For a modulus \(M\) and coefficient \(D\), form column \(j\) from the coefficients of \(Dx^j\) reduced modulo \(M\), padding to \(\deg M\) positions. Stack the blocks
+
+\[
+(1,A),\quad (1,B),\quad (C_0,U).
+\]
+
+The corresponding right sides are the remainders of \(v,w,H\). There are \(2e\) rows and \(e\) columns. A constant modulus contributes no rows. Theorem 1 gives consistency and full column rank. Indeed, a kernel vector added to one solution would give another solution of degree below \(e\). The only such difference divisible by \(U\) is zero.
+
+The system includes redundant rows. When \(A\) and \(B\) are coprime the first two blocks already determine the answer. In a doubling they can be identical. In that case the last block provides the additional information. This explains why a pivot routine must be able to skip dependent rows while still checking the final right sides.
+
+\subsection{What fails with only the first two tests}\label{what-fails-with-only-the-first-two-tests}
+
+Over \(\mathbb F_3\) let \(f=x^5+2x+1\) and take \(P=(0,1)\) twice. Then \(A=B=x\), \(v=w=1\), \(d=1\). The first two congruences admit every \(1+cx\) modulo \(x^2\). Of these three candidates, only one has square congruent to \(1+2x\) modulo \(x^2\). Equation (1) selects it by
+
+\[
+2L\equiv f+1\equiv 2+2x\pmod{x^2}.
+\]
+
+The answer is \(L=1+x\). This counterexample persists in any odd characteristic by varying the derivative. The first two blocks know the point value twice. They have no reason to know the tangent slope.
+
+The opposite shortcut, keeping just the third block, also fails. On the same curve take the points \((0,1)\) and \((1,-1)\). Their abscissas differ, \(d=1\) and \(C_0=0\). Since \(f-1\) vanishes at both points, the third congruence is void. Only the two value conditions distinguish the line. An implementation which divides by \(C_0\) in every case would fail on this regular input.
+
+\section{Reduction as a residual intersection}\label{reduction-as-a-residual-intersection}
+
+\subsection{Counting the zeros of a graph}\label{counting-the-zeros-of-a-graph}
+
+Take a semi-reduced pair \((U,L)\) of degree \(e\) and choose the unique representative of \(L\) of degree less than \(e\). The function \(y-L\) vanishes along its divisor. At a nonbranch zero the other factor \(y+L\) is a unit. The order of \(y-L\) is therefore the multiplicity of the abscissa in \(f-L^2\). At a branch zero both factors vanish. The parameter \(y\) has order one and \(L(x)\) has order at least two there. Consequently \(y-L\) has order one and the root of \(f-L^2\) in \(x\) is simple. This checks the multiplicity rule in the only case where cancellation of the other factor would have been invalid.
+
+At infinity the pole order is
+
+\[
+h=\max(2g+1,2\deg L).
+\]
+
+For the zero graph take \(h=2g+1\). The two orders have opposite parity, so a tie cannot reduce the pole order. We have also computed the degree of the polynomial \(f-L^2\) directly. Its leading coefficient need not be one.
+
+Define \(Q=(f-L^2)/U\) and let \(V\) be the monic associate of \(Q\). Set \(W\) equal to the remainder of \(-L\) modulo \(V\). If \(E\) denotes the prescribed divisor, and \(F\) denotes the remaining zeros of \(y-L\) counted with multiplicity, then
+
+\[
+\mathrm{div}(y-L)=E+F-hO,\qquad
+[E]=-[F]=[\iota F].
+\]
+
+The pair \((V,W)\) represents \(\iota F\). This proves both the sign and the degree of the result. In particular taking the positive remainder of \(L\) in the second coordinate would compute the negative of the desired class.
+
+A useful check avoids roots altogether. Write \(W=-L+Vq\) and \(Q=cV\). Expanding gives
+
+\[
+f-W^2=V(cU+2Lq-Vq^2).
+\]
+
+Thus divisibility survives reflection and remainder reduction, even if \(U\) and \(V\) share a factor. A shared factor means that some prescribed contact was exceeded. It does not invalidate division by \(U\).
+
+\subsection{Termination and the genus-two alternatives}\label{termination-and-the-genus-two-alternatives}
+
+\textbf{Theorem 2 (descent).} If \(e>g\), then one reduction has degree
+
+\[
+e'=\max(2g+1,2\deg L)-e<e.
+\]
+
+Starting with a pair of reduced inputs, at most \(g\) reductions suffice. In genus two at most one reduction is needed.
+
+\textbf{Proof.} Exact division and the pole computation give equality. For \(e\ge g+1\) we have \(2g+1\le 2e-1\) and \(2\deg L\le 2e-2\). The new degree is nonnegative by divisibility and strictly smaller by these inequalities. Composition starts at degree at most \(2g\). Even a decrease by one per step gives the claimed bound. For genus two, degree three forces \(\deg L\le 2\) and \(e'=5-3=2\). Degree four permits a cubic, for which \(e'=6-4=2\), or a lower degree, for which \(e'=5-4=1\). Both outputs are already reduced.
+
+Together with vertical cancellation and the uniqueness proof this establishes existence of a reduced representative of every class. For existence starting from an arbitrary effective divisor one may first combine the local lifts all at once, without the input bound \(2g\). Strict descent still suffices.
+
+The bound of one step has a consequence for the design of the program. There is only one possible way for an uncancelled sum of two degree-two inputs to return a point. The coefficient of \(x^3\) in its contact polynomial must vanish. If a vertical factor was cancelled, the composed degree would instead be two or zero. Thus full-weight inputs returning a single point never cancel first.
+
+\subsection{Tangency is an interpolation condition}\label{tangency-is-an-interpolation-condition}
+
+In Figure 2 choose the graph from Figure 1 and replace the norm polynomial by
+
+\[
+f-L^2=-(x^2-1)^2(x^2-4).
+\]
+
+This changes the curve while keeping the graph fixed. At each of \(1,-1\) the graph is tangent. Differentiating the identity at either value gives \(f'=2LL'\). Both ordinates are nonzero. Division by \(2L\) recovers the slope of the branch. Taking each point twice consumes four conditions. Thus doubling the divisor on these two points uses exactly the same four-dimensional space as addition of two disjoint pairs.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/touch.pdf}
+\caption{Two double contacts at \(-1,1\) leave the same residual abscissas \(-2,2\) as Figure 1. The base grid has 6,001 evenly spaced abscissas on \([-2.35,2.35]\). Multiplicities follow from the factorization.}
+\end{figure}
+
+The polynomial representation makes this explicit. Let \(u=x^2-1\) and \(v=L\bmod u=-4x+3/2\). Doubling has \(A=B=u\) and \(C_0=2v\). Since \(\gcd(2v,u)=1\), substitute \(L=v+uT\) in (1). The third equation becomes
+
+\[
+2vT\equiv (f-v^2)/u\pmod u.
+\]
+
+Here \(T=x+1/2\) follows by subtracting \(v\) from the chosen graph and dividing by \(u\). This matches both derivatives at once. The result is \((x^2-4,x-3)\), since \(L\) reduces to \(3-x\) modulo \(x^2-4\).
+
+\subsection{The missing sixth intersection}\label{the-missing-sixth-intersection}
+
+Replace the graph by \(L=x^2-2\) and put
+
+\[
+f=L^2+x(x^2-1)(x^2-4).
+\]
+
+The four prescribed abscissas are \(-2,-1,1,2\). Their product polynomial is \(U=(x^2-1)(x^2-4)\). Exact division gives \(Q=x\). The point at zero has graph ordinate \(-2\), so the reduced answer is \((x,2)\).
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/five.pdf}
+\caption{A quadratic graph leaves one finite intersection. The diamond marks its reflection. The base grid has 6,001 evenly spaced abscissas on \([-2.35,2.35]\).}
+\end{figure}
+
+The missing point has a precise interpretation in a fixed linear system. View \(y-L\) as a section with poles bounded by \(6O\). Its zero divisor as a section is \(\mathrm{div}(y-L)+6O\). A true cubic leaves no zero at infinity. For the quadratic the pole order drops to five, so the section has one zero at \(O\). The affine divisor contains exactly five points counted with multiplicity. There is no need to store an extra coordinate at infinity in the reduced pair.
+
+This also predicts the behavior of any formula that normalizes the residual quadratic by dividing by the square of the cubic coefficient. On this locus the would-be leading coefficient is zero. Normalization must happen after the degree is known. The implementation uses the actual leading coefficient of \(Q\).
+
+\subsection{Two points missing from a real plot}\label{two-points-missing-from-a-real-plot}
+
+Take the original cubic graph again and put
+
+\[
+f=L^2-(x^2-1)(x^2-4)(x^2+1).
+\]
+
+With the same four real abscissas as in Figure 3 the quotient is now \(-(x^2+1)\). The output polynomial has no real root. Substitution of \(x^2=-1\) gives \(L\equiv -6x+1/2\), so the result over the real field is
+
+\[
+(x^2+1,6x-1/2).
+\]
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/hidden.pdf}
+\caption{Only four intersections are visible on the real locus. The residual factor is \(x^2+1\). The 6,001 base grid points on \([-2.35,2.35]\) cannot reveal its complex roots.}
+\end{figure}
+
+In Figures 3 and 4 an observer who only counts real intersections might suspect the same failure. The reason is different in each case. The first calculation has a smaller pole order. The second has the original pole order and a nonsplit factor. Distinguishing these cases requires just two polynomial operations, determining the degree and testing the residual factor for splitting. Addition itself requires only the first.
+
+All four constructions give squarefree quintics. The figure generator checks the degree, leading coefficient and squarefreeness in rational arithmetic before sampling. For Figures 1--4 the generator adds every real root of \(f\) in the plotting interval to the uniform grid and sets both ordinates there to zero. A real plot cannot certify smoothness over the algebraic closure.
+
+\section{Counting the graphs of smaller degree}\label{counting-the-graphs-of-smaller-degree}
+
+\subsection{A fixed output}\label{a-fixed-output}
+
+Let \(K=\mathbb F_q\) with \(q\) odd and \(g=2\). Write \(N\) for the number of rational classes and \(M\) for the number of rational points on the complete curve. Define
+
+\[
+\Theta=\lbrace 0\rbrace\cup\lbrace [P]:P\in C(K), P\ne O\rbrace,
+\qquad S=J(K)\setminus\Theta.
+\]
+
+By uniqueness the point map is injective, so \(\Theta\) has \(M\) elements. The set \(S\) consists of all reduced pairs of degree two. It includes pairs supported on a conjugate orbit of length two.
+
+\textbf{Theorem 3 (uniform one-point outputs).} For every affine rational point \(P\), the number of ordered pairs \((D,E)\) in \(S^2\) with \(D+E=[P]\) is
+
+\[
+N-2M+2. \tag{4}
+\]
+
+Every such pair has \(d=1\) and \(\deg L\le 2\). Conversely every pair in \(S^2\) with these two properties belongs to exactly one of these fibres.
+
+\textbf{Proof.} Put \(Z=[P]\). Choose \(D\) freely in the group. Then \(E=Z-D\). We must exclude \(D\in\Theta\) and \(D\in Z-\Theta\). The excluded sets each have size \(M\). A point of their intersection gives a decomposition of \(Z\) as a sum of two members of \(\Theta\).
+
+If both are nonzero, they are classes of affine points. Opposite points sum to the identity. Otherwise they form a reduced degree-two representative, including in the case of two copies of a nonbranch point. Neither outcome is \(Z\). Thus exactly the decompositions \((0,Z)\) and \((Z,0)\) remain. They are distinct because \(Z\) is nonzero. Inclusion-exclusion proves (4). The degree alternatives in Theorem 2 give both remaining assertions. In particular a monic linear output yields an affine point over the base field.
+
+An immediate consequence is the total number of ordered exceptional pairs,
+
+\[
+(M-1)(N-2M+2).
+\]
+
+When \(S\) is nonempty, division by \((N-M)^2\) gives the probability for two independent uniformly chosen members of \(S\). Conditioning on \(d=1\) would change this denominator. Likewise uniform sampling of pairs of rational points omits the nonsplit part of \(S\).
+
+\subsection{A quartic identity}\label{a-quartic-identity}
+
+Fix \(P=(a,b)\) in the affine chart. For each \(\lambda,\mu\in K\) let
+
+\[
+L_{\lambda,\mu}=-b+\lambda(x-a)+\mu(x-a)^2,
+\quad
+T_{\lambda,\mu}=\frac{f-L_{\lambda,\mu}^2}{x-a}.
+\]
+
+The numerator vanishes at \(a\) and has degree five with leading coefficient one. Hence \(T\) is a monic quartic. Write \(\nu_2(T)\) for the number of distinct monic divisors of \(T\) of degree two. A divisor is counted once, even when it occurs with multiplicity.
+
+\textbf{Theorem 4 (marked quartics).} For every such point,
+
+\[
+\sum_{\lambda,\mu\in K}\nu_2(T_{\lambda,\mu})=N-2M+2. \tag{5}
+\]
+
+\textbf{Proof.} Choose a divisor \(A\) counted on the left and set \(B=T/A\). The two input pairs are
+
+\[
+(A,L\bmod A),\qquad (B,L\bmod B).
+\]
+
+Divisibility follows from \(AB\mid f-L^2\). At a common root the ordinates agree. Cancellation there would require a branch point because \(2\) is a unit. But a branch root of \(f-L^2\) is simple, whereas a common root of \(A,B\) occurs at least twice. Thus no cancellation occurs.
+
+To verify contact, write the two remainders as \(v,w\). The polynomial
+
+\[
+f+vw-(v+w)L=(f-L^2)+(L-v)(L-w)
+\]
+
+is divisible by \(AB\). All three congruences hold, and \(\deg L<4\). Theorem 1 therefore recovers precisely the chosen graph. Reduction leaves \(x-a\) and ordinate \(-L(a)=b\). This constructs an ordered pair counted in (4).
+
+Conversely each pair counted in (4) has contact graph of degree at most two with \(L(a)=-b\). The two coefficients in the shifted basis are unique. Because \(f-L^2\) is monic, the input product is exactly \(T\). Selecting the first input polynomial gives the divisor \(A\). Both maps recover all data, including the ordering when \(A\ne B\). When \(A=B\) the choice is unique. The bijection proves (5).
+
+This proof also covers contact of order greater than one at the marked abscissa. Removing one factor \(x-a\) leaves the other copies in the quartic. Requiring \(T(a)\ne 0\) would lose valid summands. At a branch point \(b=0\) the derivative of the numerator at \(a\) is \(f'(a)\), so that extra contact cannot occur.
+
+\subsection{An elementary evaluation of the right side}\label{an-elementary-evaluation-of-the-right-side}
+
+Put \(M_2=\#C(\mathbb F_{q^2})\). The number of effective rational divisors of degree two on the complete curve is
+
+\[
+\binom{M+1}{2}+\frac{M_2-M}{2}=\frac{M^2+M_2}{2}.
+\]
+
+The first term chooses an unordered multiset of two rational points. The second counts two-element Frobenius orbits. Map such a divisor to its class after subtracting \(2O\). A nonzero class of weight two has exactly one preimage by uniqueness. A class of weight one has the unique preimage \(P+O\). The zero class has one fibre of the double cover for each of the \(q+1\) rational points of the projective line, including \(2O\). Indeed an affine pair can represent zero only through vertical cancellation, and a rational vertical fibre must have rational abscissa.
+
+The result follows by replacing those \(q+1\) divisors with a single class,
+
+\[
+N=\frac{M^2+M_2}{2}-q.
+\]
+
+Thus (5) can be evaluated from two counts on the curve without enumerating the Jacobian. This derivation uses the specific bound two on reduced weight. In higher genus a degree-two divisor need not cover every class, so the same counting argument cannot be used unchanged.
+
+\subsection{Refinement by factorization type}\label{refinement-by-factorization-type}
+
+If \(T=\prod_i h_i^{e_i}\) has distinct monic irreducible factors of degrees \(d_i\), then
+
+\[
+\nu_2(T)=[z^2]\prod_i(1+z^{d_i}+\cdots+z^{e_i d_i}).
+\]
+
+Choosing the exponent of each irreducible selects exactly one monic divisor. For \(r\) distinct rational roots, \(s\) rational roots of multiplicity at least two and \(t\) distinct irreducible quadratic factors, this becomes
+
+\[
+\nu_2(T)=\binom r2+s+t.
+\]
+
+The terms correspond to two different linear factors, a repeated linear factor and an irreducible quadratic. A quartic can yield only \(0,1,2,3,4,6\). To check the upper end, four distinct rational roots give six choices. Three distinct rational roots force one double root and give four. With two distinct rational roots either both are double, one is triple, or a quadratic factor remains. These give three, two or two choices. With fewer rational roots the displayed expression is at most two.
+
+The involution \(A\mapsto T/A\) pairs all choices except a monic square root. Hence \(\nu_2(T)\) is odd exactly when \(T\) is a square. Let \(D_P\) count square quartics in the two-parameter family. These are precisely the diagonal pairs in the proof of Theorem 4. The number of unordered pairs with repetition allowed is therefore
+
+\[
+\frac{N-2M+2+D_P}{2}.
+\]
+
+This refinement identifies the extra datum needed when passing from addition to doubling. Constancy of the ordered count alone does not imply constancy of the diagonal contribution.
+
+\subsection{A comparison with other outputs}\label{a-comparison-with-other-outputs}
+
+For a fixed \(Z\) of weight two the same inclusion-exclusion has a different intersection term. Both summands in a decomposition inside \(\Theta\) must be nonzero point classes. Their effective sum must already be the unique reduced divisor for \(Z\). Thus the intersection size is two for distinct rational points, one for a repeated rational point and zero for a nonsplit pair. At \(Z=0\) the intersection is all of \(\Theta\), since reflection preserves it.
+
+These cases provide an independent consistency check. Sum the intersection size over all \(Z\). At zero one obtains \(M\), at the \(M-1\) nonzero point classes one obtains \(2(M-1)\), and at weight two one obtains \((M-1)^2-(M-1)\). The last subtraction removes the unique opposite for each affine point. The sum is \(M^2\), as it must be since each ordered pair in \(\Theta^2\) has one sum. Consequently the full-weight counts sum to
+
+\[
+N(N-2M)+M^2=(N-M)^2.
+\]
+
+No estimate on the size of the field enters this argument. It describes actual rational decompositions. Scheme-theoretic intersection multiplicities would answer a different question.
+
+\subsection{Predicting the number of reductions}\label{predicting-the-number-of-reductions}
+
+One can also count the calls to the reduction step before constructing any graphs. Put \(B_0=N-M\), \(m=M-1\) and \(F=N-2M+2\). Among the \(N^2\) ordered pairs on a genus-two Jacobian the exact number requiring one reduction is
+
+\[
+R=2mF+B_0^2-B_0-m(m-1)(m-2). \tag{6}
+\]
+
+To prove this, a reduction must start at composed degree three or four. Degree three requires a point and a weight-two class with no cancellation. Fix an affine point \(P\). The forbidden classes contain \(\iota P\) and one other point, necessarily rational. Among the \(m\) affine choices the only forbidden companion for a reduced pair is \(P\). Thus \(m-1\) of the \(B_0\) classes cancel, leaving \(B_0-m+1=F\). There are two orders.
+
+For degree four start with \(B_0^2\) candidates. Complete cancellation removes \(B_0\) inverse pairs. A remaining cancellation has exactly one common vertical pair. Its abscissa and the point selected in the first input are rational because the cancelled divisor in that input is fixed and has degree one. Call this point \(P\) and write the inputs as \(P+Q\) and \(\iota P+T\) in effective notation. Choose \(Q\) distinct from \(\iota P\), and \(T\) distinct from both \(P\) and \(\iota Q\). These last two exclusions are different. They ensure reduction of the second input and prevent a second cancellation. There are \(m(m-1)(m-2)\) choices, each counted once, including a repeated \(P\) if that repetition is allowed. Subtracting these choices proves (6).
+
+In this argument a repeated nonbranch point does not supply two choices of which copy to cancel. A divisor records multiplicity without labelling its copies. The distinction matters for both (5) and (6). In the case \(m=0\) the product counting partial cancellations vanishes and there are no affine point outputs. Formula (6) continues to apply.
+
+\section{Algorithms in field operations}\label{algorithms-in-field-operations}
+
+\subsection{Input contract and polynomial primitives}\label{input-contract-and-polynomial-primitives}
+
+The following procedures use exact operations in a field. Coefficient vectors start in degree zero. Remove all trailing zero entries after arithmetic. The empty vector represents the zero polynomial. In particular a monic polynomial of degree zero has vector \((1)\), while the ordinate of the identity is empty. The symbols \texttt{divexact} and \texttt{rem} refer to Euclidean division in the polynomial ring.
+
+\textbf{Algorithm 1. Polynomial division and validation.}
+
+\begin{verbatim}
+DIVIDE(a, b)
+    require b nonzero
+    q := 0
+    while a nonzero and degree(a) >= degree(b)
+        j := degree(a) - degree(b)
+        term := (lead(a) / lead(b)) times X^j
+        a := a - term times b
+        q := q + term
+    return (q, a)
+
+CHECK(u, v)
+    require u monic and 0 <= degree(u) <= g
+    require degree(v) < degree(u)
+    require rem(f - v^2, u) = 0
+    return (u, v)
+\end{verbatim}
+
+At each step the old dividend equals the current multiple plus the current remainder. Cancellation of the leading coefficient strictly decreases degree. An exact quotient requires the final remainder to vanish. For gcd computations repeat division on the pair consisting of the old divisor and the new remainder, then normalize the last nonzero member. At initialization test \(\gcd(f,f')=1\) once. A zero derivative produces gcd \(f\) and therefore fails.
+
+Validation is part of the mathematical interface. A representation with extra trailing zeros might encode a correct polynomial but change an array-based degree comparison. Accepting several encodings for the same object is particularly troublesome when an application compares byte strings. The implementation normalizes intermediate results and checks incoming pairs for canonical form.
+
+\subsection{Interpolation without root extraction}\label{interpolation-without-root-extraction}
+
+\textbf{Algorithm 2. Linear contact.}
+
+\begin{verbatim}
+COMPOSE((u,v), (z,w))
+    check both inputs
+    d := monic_gcd(u, z, v+w)
+    A := divexact(u,d)
+    B := divexact(z,d)
+    C := divexact(v+w,d)
+    H := divexact(f+v*w,d)
+    U := A*B
+    e := degree(U)
+    rows := empty list
+    for (D,Y,M) in [(1,v,A), (1,w,B), (C,H,U)]
+        for j from 0 through e-1
+            column[j] := coefficients(rem(D*X^j,M), degree(M))
+        rhs := coefficients(rem(Y,M), degree(M))
+        append the augmented rows [columns | rhs] to rows
+    L := polynomial(SOLVE(rows,e))
+    return (d,U,L)
+\end{verbatim}
+
+Here \texttt{coefficients(r,n)} pads on the high side to length \(n\). An empty range contributes no entries. When \(e=0\) both \(A\) and \(B\) are one. There are no constraints on a vector of length zero and the answer is the empty vector. Complete cancellation therefore uses the same path as an ordinary composition.
+
+\textbf{Algorithm 3. Unique solution over a field.}
+
+\begin{verbatim}
+SOLVE(rows,e)
+    for j from 0 through e-1
+        find i >= j with rows[i,j] nonzero, or fail
+        exchange row i with row j
+        divide row j by its entry in column j
+        for each row k other than j
+            subtract rows[k,j] times row j from row k
+    require all remaining right sides below row e-1 zero
+    return the first e entries of the right side
+\end{verbatim}
+
+After \(j\) completed columns those columns are the first \(j\) coordinate vectors. Each operation is invertible. If no pivot remains in column \(j\), the column is a combination of the previous columns, contradicting the rank proof. After the last column the remaining coefficient rows vanish, so their right sides are exactly the consistency test. No numerical pivot threshold makes sense over a finite field.
+
+\subsection{Composition with Bézout coefficients}\label{composition-with-buxe9zout-coefficients}
+
+\textbf{Algorithm 4. Alternative composition for comparison.}
+
+\begin{verbatim}
+BEZOUT(a,b)
+    (s,t) := (1,0)
+    (i,j) := (0,1)
+    while b nonzero
+        (q,r) := DIVIDE(a,b)
+        (a,b) := (b,r)
+        (s,i) := (i,s-q*i)
+        (t,j) := (j,t-q*j)
+    divide a, s and t by the same leading coefficient of a
+    return (a,s,t)
+
+CLASSICAL((u,v),(z,w))
+    (h,i,j) := BEZOUT(u,z)
+    (d,t,r) := BEZOUT(h,v+w)
+    U := divexact(u*z,d^2)
+    T := t*(i*u*w+j*z*v) + r*(f+v*w)
+    L := rem(divexact(T,d),U)
+    return (d,U,L)
+\end{verbatim}
+
+Each tuple assignment reads the previous values simultaneously. Let \(a_0,b_0\) be the original arguments. The invariant is \(a=sa_0+tb_0\), \(b=ia_0+jb_0\). Subtracting \(q\) copies of the second equality from the first gives the new second equality. Normalizing the three returned quantities by the same unit preserves the identity. Both calls have nonzero first argument. Substitution of \(h=iu+jz\) in \(d=th+r(v+w)\) gives exactly the three coefficients needed in Theorem 1.
+
+The linear and classical paths share the curve equation and the same normalization convention. Their intermediate graphs can be compared before reduction. In particular, different valid Bézout coefficients cannot be a reason for different remainders. The equivalence proof says precisely where the freedom to choose them disappears.
+
+\subsection{Reduction, negation and multiplication}\label{reduction-negation-and-multiplication}
+
+\textbf{Algorithm 5. Reduction and group operations.}
+
+\begin{verbatim}
+REDUCE(U,L)
+    while degree(U) > g
+        Q := divexact(f-L^2,U)
+        U := Q / lead(Q)
+        L := rem(-L,U)
+    return CHECK(U,L)
+
+ADD(P,Q)
+    (d,U,L) := COMPOSE(P,Q)
+    return REDUCE(U,L)
+
+NEGATE((u,v))
+    return (u,-v)
+\end{verbatim}
+
+The polynomial \(Q\) cannot be zero since an odd-degree polynomial is not a square. Thus its leading coefficient is defined. Theorem 2 proves termination. Since every intermediate pair gives the same class and the reduced pair is unique, changing the parenthesization of several additions cannot affect the final canonical result.
+
+\textbf{Algorithm 6. Multiplication by a supplied integer.}
+
+\begin{verbatim}
+MULTIPLY(k,P)
+    if k < 0
+        P := NEGATE(P)
+        k := -k
+    Z := (1,0)
+    for b in the binary digits of k, most significant first
+        Z := ADD(Z,Z)
+        if b = 1
+            Z := ADD(Z,P)
+    return Z
+\end{verbatim}
+
+If the processed prefix has value \(h\), the invariant is \(Z=hP\). The empty prefix has value zero. Appending \(b\) changes the value to \(2h+b\) and the two operations change the class to exactly this multiple. With a one-digit representation of zero the only action is doubling the identity. Reflection handles negative integers.
+
+This algorithm explains why a generic disjoint-support formula cannot serve as the only addition routine. Each bit calls a doubling, so coincident support is ordinary input. Even the first iteration needs the identity. Exceptions in a geometric derivation can dominate the actual workload.
+
+\subsection{Algebraic cost and a choice of method}\label{algebraic-cost-and-a-choice-of-method}
+
+Count a base field addition, multiplication and inversion separately. A contact system with \(e\) columns and \(2e\) rows needs at most \(e\) pivot inversions. If every row operation touches all \(e+1\) entries, the pivot normalization uses \(e(e+1)\) multiplications. Clearing at most \(2e-1\) other rows per column uses at most \(e(2e-1)(e+1)\) multiplications and as many subtractions. The combined multiplication bound is \(2e^2(e+1)\). For \(e=4\) these bounds are four inversions, 160 multiplications and 140 subtractions. They exclude formation of the matrix and polynomial reduction.
+
+A block can be generated incrementally. Given \(R_j=Dx^j\bmod M\), compute \(R_{j+1}\) by shifting one place and subtracting the leading multiple of the monic \(M\). With \(\deg M=h\) this takes at most \(h\) coefficient multiplications and \(h\) subtractions after the first column. The three block heights sum to \(2e\). The reference code computes each column by direct division for transparency. This can spend cubic work in \(g\) during construction itself.
+
+With ordinary dense arithmetic a division from degree \(n\) by degree \(m\) takes at most \(n-m+1\) cancellations, each touching \(m+1\) entries. In the Euclidean algorithm the degree drops telescope, so with degrees bounded by a constant times \(g\) the total cost is quadratic. The coefficient updates have the same bound because each quotient degree equals a degree drop and the coefficient degrees stay linear. To see the latter, each multiplication by a quotient increases the maximum degree by at most that quotient\textquotesingle s degree. Summing those increments bounds every intermediate degree.
+
+Both paths use the same reduction loop. A coarse bound of \(g\) iterations at quadratic work per iteration gives cubic work for the whole loop. In genus two the loop runs at most once. The classical composition is preferable when a small operation count matters. The linear approach exposes each constraint, makes the rank check explicit and permits a separate residual check of a returned graph. Neither Python routine is designed for computations that must conceal timing.
+
+\section{Worked arithmetic over finite fields}\label{worked-arithmetic-over-finite-fields}
+
+\subsection{Two curves with very different rational points}\label{two-curves-with-very-different-rational-points}
+
+Let \(C_3\) be \(y^2=x^5+2x+1\) over \(\mathbb F_3\) and \(C_5\) be \(y^2=x^5-x\) over \(\mathbb F_5\). In the first field \(x^5=x\) for every element, so the value of the right side is always one. In the second it is always zero. Figure~\ref{fig:finite} shows two rational points above each finite abscissa on the first model and a single branch point above each on the second.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/finite.pdf}
+\caption{Exhaustive affine coordinate pairs in the prime fields of sizes three and five. Each chart omits its point at infinity. The dots are discrete field elements with no implied real interpolation.}
+\label{fig:finite}
+\end{figure}
+
+As polynomials these equations retain degree five. Replacing \(x^5\) by \(x\) because the functions coincide on the prime field would destroy the curve and its contact data. On \(C_5\) the derivative is \(-1\). On \(C_3\) a root of \(f'\) would satisfy \(x^4=-1\), and substitution into \(f\) then gives \(x+1=0\), inconsistent with \(x^4=-1\). Both models are smooth.
+
+For \(C_3\) the six affine points give \(M=7\). To check the next extension count, write \(\mathbb F_9=\mathbb F_3[i]\) with \(i^2=-1\). The nonzero squares are \(1,-1,i,-i\). For these four abscissas \(x^4=1\) and \(f(x)=1\). This also holds at zero. For each of the other four abscissas \(x^4=-1\) and \(f(x)=x+1\). As \(x\) ranges through \(\pm1\pm i\), two such values are squares and two are nonsquares. Counting infinity gives \(M_2=1+10+4=15\). The formula above yields \(N=29\).
+
+\subsection{A fourfold contact at the origin\textquotesingle s abscissa}\label{a-fourfold-contact-at-the-origins-abscissa}
+
+Take the point \(P=(0,1)\) on \(C_3\), represented by \((x,1)\). Its double is \(D=(x^2,1+x)\) by the slope computation in Section 3. Adding \(D\) to itself prescribes contact through degree three at zero. Write \(L=1+x+ax^2+bx^3\). Comparing coefficients modulo \(x^4\) gives
+
+\[
+1+2a=0,\qquad 2a+2b=0.
+\]
+
+Thus \(a=1,b=2\) in the ground field. The composed polynomial is \(U=x^4\). Squaring and subtracting gives
+
+\[
+f-L^2=x^4(1+2x^2).
+\]
+
+Normalization yields \(V=x^2+2\). In its quotient ring \(x^2=1\), and \(L\) reduces to \(2\). Reflection gives \(4[P]=(x^2+2,1)\). Both abscissas \(1,-1\) occur on the positive sheet. No operation required a fourth derivative or division by a factorial.
+
+The same example can be reconstructed as a matrix computation. The first two blocks each fix the constant and linear coefficients to one. In the last block \(C_0=2+2x\) and \(H=f+(1+x)^2\). Modulo \(x^4\) this is \(2+x+x^2\). Multiplying the unknown polynomial by \(2+2x\) gives coefficients \(2,1,2+2a,2a+2b\). Equating coefficients recovers the same solution. The extra rows check compatibility of the lower-order data rather than supplying spurious conditions.
+
+\subsection{Three copies on one sheet}\label{three-copies-on-one-sheet}
+
+Keep \(D=(x^2,1+x)\) and choose \(E=(x(x+1),1)\). At zero the two inputs lie on the same sheet. Here \(d=1\), \(U=x^3(x+1)\) and the contact graph is \(L=1+x+x^2\). Its value at \(-1\) is one, and its expansion at zero has the prescribed triple contact. Direct multiplication gives
+
+\[
+f-L^2=x^3(x+1)^2.
+\]
+
+After division the residual factor is \(x+1\). The returned point is \((-1,-1)\). The abscissa \(-1\) was prescribed once and then occurred again in the residual part. An implementation which discarded previously seen roots would return the wrong answer.
+
+Now replace \(E\) by its inverse \((x(x+1),2)\). The gcd becomes \(x\). After cancellation \(A=x\), \(B=x+1\), and the linear graph with values one at zero and two at \(-1\) is \(1+2x\). The composed degree is two, so the result is \((x(x+1),1+2x)\) without reflection. This single sign change shows why cancellation must precede any degree decision.
+
+\subsection{A nonsplit input and a split result}\label{a-nonsplit-input-and-a-split-result}
+
+Use \(D\) again and take \(E=(x^2+1,1)\). The polynomial \(x^2+1\) has no root in the base field. It divides \(f-1=x(x^4-1)\), so the input is valid. The polynomial \(L=1+x+x^3\) agrees with the prescribed jet at zero and reduces to one modulo \(x^2+1\). The quotient is
+
+\[
+\frac{f-L^2}{x^2(x^2+1)}=2+x+2x^2.
+\]
+
+Its monic associate is \(x^2+2x+1=(x+1)^2\). Reducing \(-L\) gives \(2x\). Thus a nonsplit input and a repeated input have produced a repeated rational point. Testing equality of supports by comparing lists of base-field coordinates would have missed one entire summand.
+
+\subsection{A scalar trace}\label{a-scalar-trace}
+
+For \(13=(1101)_2\) the successive prefix values are \(1,3,6,13\). On \(C_3\) the intermediate pairs for the binary scan starting from \([P]\) are
+
+\[
+\begin{array}{c|l|l}
+h&u&v\\ \hline
+0&1&0\\
+1&x&1\\
+2&x^2&1+x\\
+3&x^2+2x+1&x\\
+6&x^2+2x+2&x\\
+12&x^2+x&2+x\\
+13&x+1&1
+\end{array}
+\]
+
+The row at two is the doubling before the second bit is added. At three one divides \(f-(1+x+x^2)^2\) by \(x^3\) and reflects modulo \((x+1)^2\). At six the graph is determined by doubling that pair. The row at twelve has a point above zero with ordinate two. It cancels the last input, leaving the point above \(-1\) with ordinate one. The final addition illustrates a point output obtained from weights two and one. Theorem 3 deliberately counts only inputs of weight two on both sides.
+
+\subsection{Two reductions in genus three}\label{two-reductions-in-genus-three}
+
+The bound of one reduction fails as soon as the contact polynomial can have degree five on a septic. Take \(f=x^7+x+1\) over \(\mathbb F_3\) and double the pair \((x^3,1+2x+x^2)\). The derivative \(x^6+1\) has no common root with \(f\), since \(f-xf'=1\). Solving the lift through degree five gives
+
+\[
+U=x^6,\qquad L=1+2x+x^2+x^3+2x^4+x^5.
+\]
+
+The first quotient is \(x+2x^3+2x^4\). Normalizing and reflecting gives
+
+\[
+U_1=x^4+x^3+2x,\qquad L_1=2+x^2.
+\]
+
+The identity \(f-L_1^2=x^7+2x^4+2x^2+x\) yields the second quotient \(x^3+2x^2+x+2\). The new ordinate is \(1+2x^2\). The degrees have followed \(6,4,3\). This test exercises the loop condition after a successful reflection. Returning the first result would preserve the class while violating the promise of canonical output.
+
+\section{Experiments and reproducibility}\label{experiments-and-reproducibility}
+
+\subsection{Coverage of the finite checks}\label{coverage-of-the-finite-checks}
+
+For each degree \(j\) from zero through \(g\), choose all \(p^j\) lower coefficient vectors of a monic polynomial \(u\) of degree \(j\). For each one choose all \(p^j\) vectors of length \(j\) for \(v\). Normalize the latter and retain exactly the pairs with \(u\mid f-v^2\). The number of candidate pairs before filtering is
+
+\[
+1+p^2+\cdots+p^{2g}=\frac{p^{2g+2}-1}{p^2-1}.
+\]
+
+Zero padding a polynomial of degree below \(j\) to length \(j\) is unique. Hence trimming trailing zeros in this enumeration creates no duplicates. The representative theorem proves coverage. The test program additionally asserts distinctness of the stored tuples.
+
+For every ordered pair of retained classes the program computes the linear answer, records its composition and reductions, verifies the norm divisibility and compares the answer to the Bézout path. Every result is validated as a reduced pair. For each triple it checks associativity using the stored addition table. A missing output would cause a failed lookup. The table is built before testing commutativity, so the two orders are actually computed.
+
+For every class it also checks the identity, the inverse and the multiples from \(-13\) to \(13\) by comparison to repeated addition and reflection. The triple loop checks a property of the computed operation without referring to either derivation of the contact polynomial. It cannot certify that this operation corresponds to the intended curve. The divisor proof and the direct quartic enumeration provide different checks on that identification.
+
+\subsection{The measured tables}\label{the-measured-tables}
+
+The following rows use \(f=x^5+ax+b\). The symbols \(R_0,R_1\) count calls with zero and one reductions. The last column, denoted by \(F\), is the common number of ordered full-weight inputs per affine point. Each row satisfies \(R_0+R_1=N^2\).
+
+\[
+\begin{array}{r|rr|rr|rr|r}
+p&a&b&M&N&R_0&R_1&F\\ \hline
+3&2&1&7&29&295&546&17\\
+3&-1&0&4&8&46&18&2\\
+5&1&1&6&36&226&1070&26\\
+5&2&1&6&26&196&480&16\\
+5&-1&0&6&16&166&90&6\\
+7&2&1&10&66&916&3440&48\\
+7&-1&0&8&64&526&3570&50
+\end{array}
+\]
+
+For example the first row has \(m=6\), \(B_0=22\) and \(F=17\). The point and pair contributions to (6) are respectively \(204\) and \(484-22-120=342\). Their sum is \(546\). On the fifth row \(m=5\) and \(B_0=10\). The contributions are \(60\) and \(100-10-60=30\). The proportion requiring reduction can therefore differ considerably even with the same equation degree.
+
+The genus-three control \(x^7+x+1\) over \(\mathbb F_3\) has 34 reduced classes. Of its 1,156 ordered pairs, 244 require no reduction, 560 require one and 352 require two. The genus-one control \(x^3+x+1\) over \(\mathbb F_5\) has nine classes and the corresponding first two counts are 25 and 56. Across the nine models the verified tables contain 12,822 ordered pairs and 682,902 ordered triples. These are counts of inputs, with repeated entries allowed.
+
+\subsection{A check which bypasses composition}\label{a-check-which-bypasses-composition}
+
+For the second experiment enumerate all polynomials \(L\) of degree at most two and all abscissas \(a\). When \(f(a)=L(a)^2\), mark the output \((a,-L(a))\). For this fixed graph and abscissa, test each monic quadratic by division into \((f-L^2)/(x-a)\). Add the number that divide to the count for the marked output. This procedure calls neither group addition nor polynomial gcd.
+
+\textbf{Algorithm 7. Direct count of marked graphs.}
+
+\begin{verbatim}
+MARKED(f,K)
+    counts := zero map on affine points
+    histogram := zero map on integers
+    for each triple (l0,l1,l2) over K
+        L := l0 + l1*X + l2*X^2
+        for each a in K
+            (T,r) := DIVIDE(f-L^2, X-a)
+            if r is nonzero then continue
+            k := 0
+            for each pair (c,d) over K
+                if rem(T, X^2+c*X+d) = 0 then k := k+1
+            counts[(a,-L(a))] += k
+            histogram[k] += 1
+    return counts and histogram
+\end{verbatim}
+
+Every affine point admits \(q^2\) prescribed graphs because the constant term is fixed by the other two coefficients. Thus the histogram counts \((M-1)q^2\) marked graphs. Its weighted sum must be \((M-1)F\). The observed counts, in the same model order as above, are
+
+\[
+\begin{array}{r|rrrrrr|r}
+\text{row}&0&1&2&3&4&6&\text{weighted sum}\\ \hline
+1&12&0&30&6&6&0&102\\
+2&24&0&3&0&0&0&6\\
+3&60&0&65&0&0&0&130\\
+4&85&0&40&0&0&0&80\\
+5&120&0&0&0&0&5&30\\
+6&267&4&132&4&26&8&432\\
+7&170&6&161&2&4&0&350
+\end{array}
+\]
+
+Columns are indexed by \(\nu_2\). For the fifth row all affine points are branch points. The zero graph gives all five marked quartics with six choices each, since \(x^5-x\) splits into the five distinct linear factors. This accounts for the full weighted sum. Every other marked graph therefore has zero choices. It is an example where a uniform choice of graph would usually give no decomposition.
+
+\subsection{One fibre by hand}\label{one-fibre-by-hand}
+
+At \(P=(0,1)\) on \(C_3\) the graph is \(L=2+\lambda x+\mu x^2\). Direct expansion gives
+
+\[
+T=x^4-\mu^2x^3-2\lambda\mu x^2
+-(\lambda^2+\mu)x+(2-\lambda).
+\]
+
+For each \(\lambda\) indexing a row and \(\mu\) indexing a column, the nine counts are
+
+\[
+\begin{array}{c|rrr}
+&0&1&2\\ \hline
+0&2&2&2\\
+1&0&2&0\\
+2&2&4&3
+\end{array}
+\]
+
+For the upper left entry, \(x^4-1=(x^2-1)(x^2+1)\) has precisely those two quadratic divisors. For the lower right entry, \(T=x^2(x+1)^2\). The divisors \(x^2\), \(x(x+1)\) and \((x+1)^2\) give three choices. The middle one is fixed by complementary division. In the lower middle entry \(T=x(x+1)(x-1)^2\) gives four divisors by the root formula. Summing all nine entries gives \(17\) as required.
+
+The cutoff on the experiments is deliberate. Counting quartic divisors by trial division is a transparent test at \(q=7\). The outer graph loop alone grows as \(q^3\) and the table of group triples grows as \(N^3\). These procedures are verification tools for small instances. The forward arithmetic has no need to enumerate the group.
+
+\subsection{Repeating the measurements}\label{repeating-the-measurements}
+
+Run the following commands from the project directory. The arithmetic requires only the Python standard library. The second script uses a script-local dependency declaration. The final command regenerates both formats of each figure.
+
+\begin{verbatim}
+python3 -B python/verify.py
+uv run python/test_licence.py
+uv run paper/figures/generate_figures.py
+\end{verbatim}
+
+Assertions must be enabled. The first script refuses optimized execution. Its printed tuples list coefficients in ascending order, with negative field elements represented by their least nonnegative residues. For example \(-1\) on the fifth row appears as \(4\). The file \texttt{research/Tables.txt} preserves this output. No random instances enter the arithmetic tables. The licence demonstration generates fresh credentials, so the exact strings change between runs.
+
+The two composition implementations share polynomial primitives, normalization, validation and the entire reduction routine. Agreement cannot rule out a common error in those parts. This is why the analysis also uses a hand calculation, the graph count and equation (6). None of these tests is a substitute for the general proofs.
+
+\section{A licence a customer can enter}\label{a-licence-a-customer-can-enter}
+
+\subsection{What the product should decide}\label{what-the-product-should-decide}
+
+Suppose an issuer sells product 42 with an entitlement valid through a specified day. A customer receives a code and may install the product while offline. The product should recognize the issuer\textquotesingle s authorization of a particular serial number, product and last valid day. Anyone who obtains the application also obtains whatever data it uses to verify codes. The design therefore puts a public verification key in the application and keeps the signing key with the issuer.
+
+This chapter has two independently selected profiles. The laboratory profile uses the genus-two arithmetic developed above and demonstrates the entire verification equation. The ordinary offline profile delegates signature generation and verification to the Ed25519 implementation in the Python \texttt{cryptography} library~\cite{RFC8032,pyca}. Only the latter is intended as a basis for a real deployment. Its design does not rely on the small Jacobian.
+
+A checksum can help identify accidental transcription errors. A public checksum rule gives no evidence that the publisher approved a serial. A signature has a different verification contract. Given a trusted public key, the verifier checks a signature on the exact bytes that encode the entitlement. The engineering advantage over an unsigned serial is issuer authentication. No extra security claim follows from using a more elaborate curve.
+
+A valid code can still be copied. Expiry depends on the quality of the time source. An entirely offline installation cannot learn about a new revocation without receiving updated information. The scope of the decision is narrow enough that the customer-facing message can be precise. It can say that the licence was issued for this product and is within its stated dates according to the supplied clock.
+
+\subsection{The data to be signed}\label{the-data-to-be-signed}
+
+Both profiles encode the same 15-byte message \(M\). Integers are unsigned and written most significant byte first. Offsets start at zero.
+
+\[
+\begin{array}{r|r|l|l}
+\text{offset}&\text{bytes}&\text{field}&\text{rule}\\ \hline
+0&1&\text{version}&1\\
+1&2&\text{product}&1\text{ through }65535\\
+3&4&\text{last day}&\text{inclusive UTC day}\\
+7&8&\text{serial}&\text{positive}
+\end{array}
+\]
+
+Day zero is 1970-01-01. The last day is a count of complete UTC days since that epoch. In the example the product is 42, the last day is 22000 and the serial is 123456. The message in hexadecimal, with spaces separating fields, is
+
+\begin{verbatim}
+01 002a 000055f0 000000000001e240
+\end{verbatim}
+
+A fixed layout avoids ambiguity about whitespace, signed integers, locale and ordering of fields. The serial is a public identifier. Nothing in the format provides confidentiality. An issuer who needs a customer record can keep the mapping from serial to customer outside the licence.
+
+The signature input includes a constant profile label terminated by a zero byte. The two labels are distinct and their exact byte strings appear in the implementation. A product chooses which verifier to call from trusted configuration. The customer cannot select a weaker verifier by changing a byte of the code. In particular there is no fallback from a failed Ed25519 check to the laboratory routine.
+
+\subsection{A complete experiment with the hyperelliptic group}\label{a-complete-experiment-with-the-hyperelliptic-group}
+
+The laboratory uses the 29 classes of \(C_3\). Let \(G\) denote the class of \((0,1)\). Uniqueness shows that it is nonzero. Since the group order is prime, \(29G=0\) and every nonzero class generates the group. These facts serve only to check a small example. The example parameters provide no practical security.
+
+The demonstration uses a Schnorr-style relation. The challenge and response below use a plus sign in the response and include the message. See~\cite[§3]{RFC8235} for the underlying identification relation with its own sign convention. This is a local teaching format, with no assertion of interoperability with that document.
+
+Represent a nonzero reduced pair by five bytes \(n,u_0,u_1,v_0,v_1\). Here \(n\) is the degree of the first polynomial. Omit its leading one, store the remaining coefficients in ascending order and pad both lists with zeros. An input of degree one must have zero in both unused positions. A decoder rebuilds the polynomials, checks their divisibility and bounds and compares their re-encoding with the supplied bytes. This last test rejects noncanonical padding and alternate residues. For example \(G\) is encoded as \texttt{01\ 00\ 00\ 01\ 00}.
+
+Choose a nonzero signing scalar \(a\) uniformly from one through 28. The public class is \(Y=aG\). For each demonstration choose a fresh independent \(k\) from the same range and form \(R=kG\). Compute \(e\) by hashing the laboratory label, the encodings of \(R,Y\) and the message in that order with SHA-256, reading the digest as a big-endian integer and taking its remainder modulo 29. The response is
+
+\[
+s=(k+ea)\bmod 29.
+\]
+
+The ticket contains \(M\), the encoding of \(R\) and one byte for \(s\). It does not contain \(a\) or \(k\). The verifier already has \(Y\).
+
+\textbf{Algorithm 8. Laboratory issuance and verification.}
+
+\begin{verbatim}
+LAB-ISSUE(a,M)
+    require 1 <= a < 29
+    choose fresh uniform k from 1 through 28
+    Y := MULTIPLY(a,G)
+    R := MULTIPLY(k,G)
+    e := CHALLENGE(R,Y,M)
+    s := (k+e*a) mod 29
+    return TEXT(M || PACK(R) || BYTE(s))
+
+LAB-VERIFY(Y,code,product,day)
+    decode exactly 21 bytes or reject
+    parse M, R, s and validate the point encoding
+    require Y valid and nonzero and s < 29
+    e := CHALLENGE(R,Y,M)
+    require MULTIPLY(s,G) = ADD(R,MULTIPLY(e,Y))
+    return POLICY(M,product,day)
+\end{verbatim}
+
+\textbf{Proposition 5 (acceptance of an honestly generated response).} For a valid message, consistent public data and an accepting policy, the laboratory verifier accepts the issuer\textquotesingle s response.
+
+\textbf{Proof.} By Euclidean division there is a nonnegative \(t\) with \(k+ea=s+29t\). The group action gives
+
+\[
+R+eY=kG+e(aG)=(k+ea)G=sG+t(29G)=sG.
+\]
+
+The byte encoding is injective on the allowed pairs because the degree restores the omitted leading coefficient and all remaining coefficients are present. Thus the verifier reconstructs the same \(R\) and hashes the same bytes. This proves acceptance.
+
+The proposition is a correctness statement. It does not prove that a signature is difficult to produce without authorization. The scalar loops and polynomial divisions in this Python experiment are variable-time. They are intended to expose the mathematics, and the laboratory key has only 28 allowed values. The test suite exercises all of them.
+
+\subsection{The offline signature profile}\label{the-offline-signature-profile}
+
+Ed25519 has a 64-byte signature and a 32-byte public key~\cite[§5.1]{RFC8032}. The public key belongs in the trusted application distribution. The issuer signs the profile label followed by the 15-byte message. A customer receives the message and the complete signature. The public key is absent from the ticket.
+
+\textbf{Algorithm 9. Offline ticket.}
+
+\begin{verbatim}
+ISSUE(signing_key,product,last,serial)
+    M := fixed_width_fields(1,product,last,serial)
+    signature := Ed25519.Sign(signing_key, label || M)
+    return TEXT(M || signature)
+
+VERIFY(trusted_key,code,expected_product,today)
+    bytes := DECODE(code,79) or reject
+    M := first 15 bytes
+    signature := remaining 64 bytes
+    require Ed25519.Verify(trusted_key,label || M,signature)
+    return POLICY(M,expected_product,today)
+
+POLICY(M,expected_product,today)
+    read version, product, last and serial from M
+    require version = 1 and product > 0 and serial > 0
+    require product = expected_product
+    require 0 <= today <= last
+    return serial
+\end{verbatim}
+
+The application does not implement Ed25519 field arithmetic. It uses the library\textquotesingle s key generation, signing and verification interfaces. An invalid signature raises an exception which the command-line boundary maps to rejection. The separation between signature and policy is observable. A genuine ticket for product 42 remains a valid signed statement when handed to product 41, but it does not authorize product 41.
+
+The application\textquotesingle s expected product and current day are inputs from the installation. For a real product, key selection, product identity and a time policy must be controlled by the product or its service. The command-line flags expose these inputs for reproducible testing. If the person entering a code also supplies the trust key, the experiment checks consistency under that key and supplies no independent evidence of publisher identity.
+
+\subsection{How long is a code?}\label{how-long-is-a-code}
+
+Encode bytes using the Base32 alphabet of RFC 4648~\cite[§6]{RFC4648}, without trailing padding in this fixed-length profile. Each character carries five bits, so \(n\) bytes require \(\lceil 8n/5\rceil\) characters. Group into runs of five with a hyphen between runs. The decoder accepts the grouped spelling and the uninterrupted spelling in either case. It enforces the expected size, alphabet and placement of separators, and re-encodes the decoded bytes to check the final unused bits.
+
+The laboratory object has 21 bytes. It takes 34 characters plus six hyphens. The signed offline object has 79 bytes. It takes 127 characters plus 25 hyphens. A user can paste either one, but manual entry of the second is burdensome. This difference is a consequence of the sizes of these two specific formats. It does not measure a general advantage of one family of curves.
+
+A short code and offline verification are separate requirements. For a customer who has a network connection at installation, a service can exchange a short redeemable reference for the full signed ticket. The service must manage redemption, authentication, rate limits and recovery. The installed software can then verify the cached ticket offline. For an isolated installation, a licence file or a pasted string preserves the complete signature. Neither workflow requires truncating a signature. The prototype implements the self-contained text path only.
+
+\subsection{Trying the customer workflow}\label{trying-the-customer-workflow}
+
+Run either demonstration from the project directory.
+
+\begin{verbatim}
+uv run python/licence.py --lab-enter
+uv run python/licence.py --enter
+\end{verbatim}
+
+Each invocation generates new keys and prints two tickets. For the first command copy the line labelled \texttt{Lab\ only} without its label into the prompt. For the second copy the value labelled \texttt{Offline\ ticket}. A valid input returns serial 123456. The interactive examples use day 21000. Starting a new demonstration creates a different key, so tokens from different runs should be kept with their own public data.
+
+For a separate verifier process, keep the Ed25519 public key printed by the issuer and launch the following command using its hexadecimal value in place of \texttt{PUBLIC\_HEX}.
+
+\begin{verbatim}
+uv run python/licence.py --public-hex PUBLIC_HEX --product 42 --day 21000
+\end{verbatim}
+
+Paste the offline ticket at the prompt. This invocation does not create an issuing key. Omitting the day selects the current UTC day. In a product build the trusted key would be distributed separately from the customer input. The example deliberately discards the ephemeral signing key after issuance. It provides no permanent signing service or key store.
+
+\subsection{Acceptance tests and their limits}\label{acceptance-tests-and-their-limits}
+
+The tests use a fresh key for each fixture and compare the returned serial with the issued value. They accept the exact final day and reject the next day. They also reject a product mismatch, a different public key, malformed text, a truncated ticket and a laboratory object passed to the offline verifier.
+
+For each of the 79 byte positions of a signed object the test changes the low bit, re-encodes the result and requires rejection by the signature interface. This checks message binding and error handling across the entire format for that fixture. It is a regression test with a finite input set. It gives no statistical estimate of the probability of forgery.
+
+The laboratory and ordinary profiles answer different questions. The first shows where the geometric addition actually enters a check that a customer can perform. The second shows how an application can delegate a signature to a maintained implementation. An operational system would additionally need protected issuance, public-key distribution, rotation, support for old versions and a decision about renewals and lost tickets. Those are deployment decisions outside this experiment.
+
+\section{What the formalization establishes}\label{what-the-formalization-establishes}
+
+\subsection{An interface between geometry and algebra}\label{an-interface-between-geometry-and-algebra}
+
+The Lean file separates input identities from their consequences. This is easiest to see by reading \texttt{Contact} as a predicate over any commutative ring \(R\). In the application \(R=K[x]\), the variables \texttt{a,b,c,h} denote \(A,B,C_0,H\), and \texttt{l} denotes \(L\). The witnesses \(i,j,k\) record exact quotients. The formal predicate contains no division, no root extraction and no reference to a picture.
+
+The statement \texttt{construct} takes a Bézout identity and the two equations (2) as premises. The resulting graph is the explicit \(L_0\). The separate statement \texttt{cancel\_eq} derives the first equation of (2) from the identities defining the quotients, in a domain with \(d\) nonzero. Swapping the two inputs gives the other. The gcd in the manuscript is monic, so \(d\) is indeed nonzero. Existence of the Bézout coefficients uses the Euclidean algorithm in the manuscript.
+
+The statement \texttt{unique\_mod} proves divisibility of \(L-L_0\) by \(AB\). The reverse implication uses \texttt{shift} to transport witnesses to any other representative. The combined statement \texttt{contact\_iff} characterizes the entire solution set. This formulation makes the ring hypothesis visible. A residue class can be described over any commutative ring with the specified certificates. Choosing the unique representative of bounded degree is an additional operation in the polynomial ring.
+
+The norm calculation in \texttt{norm\_factor} uses the two identities for \(dC_0\) and \(dH\). It requires neither the Bézout relation nor a domain. Once a graph carries the contact witnesses, the norm certificate can be checked independently of its construction. This is a reason to keep the three equations even in an implementation that computes the answer directly by the extended Euclidean algorithm.
+
+\subsection{The descent and counting boundaries}\label{the-descent-and-counting-boundaries}
+
+The identity \texttt{reflect} takes an exact factorization \(f-L^2=u z\). To use it after normalization choose \(z=V\) and \(u=cU\). The variable \(q\) is any polynomial with \(W=-L+Vq\). This proves divisibility of the reflected norm. The statements \texttt{descent} and \texttt{degree\_four} then check the integer inequalities after the degree formula is supplied. For the zero polynomial the maximum has the same value with \(k=0\) as with degree \(-\infty\).
+
+The pointwise equality \texttt{fibre\_indicator} is an integer identity for two membership tests. Summing and changing variables by \(x\mapsto z-x\) gives \texttt{fibre\_count}. It applies to any decidable subset of a finite abelian group. The theorem \texttt{point\_fibre} assumes that zero and the nonzero target belong to this subset and that a decomposition inside it must have a zero summand. It evaluates the remaining sum as two. The proof of Theorem 3 verifies that premise for \(\Theta\) using reduced representatives.
+
+For a concrete formalization of the entire geometric argument one would also need the smooth curve, its local orders, the principal divisor calculation and the identification between reduced pairs and fixed divisor classes. These are mathematical proofs in the text. No Lean declaration in this project assumes the correctness of a Python function or identifies a tuple with a divisor class by definition. The marked-quartic bijection and the reduction count are also proved in the text.
+
+\subsection{Scalars and licence acceptance}\label{scalars-and-licence-acceptance}
+
+The theorem \texttt{bit\_step} abstracts the action of appending one bit. The theorem \texttt{scan} lifts the step to a list, with an arbitrary prefix value. Generalizing the prefix is necessary because the recursive call starts at the updated prefix. The proof works in an additive commutative monoid, since the nonnegative scan uses only addition. The negative case uses inversion in the group.
+
+The statement \texttt{licence\_equation} assumes \(nG=0\) and \(k+ea=s+qn\) over natural numbers. With \(n=29\) the order calculation in the text and the quotient in Euclidean division give these premises. Lean proves the equality checked by the laboratory verifier. Key generation, hashing, decoding, policy evaluation and the Ed25519 library remain outside this formal statement.
+
+\subsection{Reproducing the kernel audit}\label{reproducing-the-kernel-audit}
+
+Use the pinned Lean 4.36.0 project in the \texttt{lean} directory. The package pins the FormalPapers dependency by revision. The proof module imports Mathlib directly. Run
+
+\begin{verbatim}
+lake build GeometricJacobians
+lake env lean checks/Audit.lean
+\end{verbatim}
+
+The second command imports the compiled module and queries every named definition and theorem listed in the audit. The exact output appears in Appendix F. The largest set reported is \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The strict build completed without warnings or proof placeholders. The printed dependency sets describe the kernel declarations only. They do not measure the strength of the explicit premises of a theorem.
+
+The appendices reproduce the executable sources for comparison with the algorithms. In the PDF, long source lines may wrap and Lean symbols in Appendix E have plain-text spellings for portable typesetting. Use the accompanying Lean file for compilation.
+
+\section{Comparison and conclusions}\label{comparison-and-conclusions}
+
+\subsection{Which parts were already known?}\label{which-parts-were-already-known}
+
+Leitenberger~\cite[§2]{Leitenberger} constructs a cubic graph through four prescribed points on a complex quintic and reflects the residual points. Section 3 of that work writes explicit formulas under generic conditions. In our notation the coefficient of \(x^3\) determines whether the graph has pole order six. Figure 3 and equation (5) study precisely the smaller pole order. Figure 4 also illustrates the distinction in~\cite{Leitenberger} between a real class and real support.
+
+Bernatska and Kopeliovich~\cite[Lemma 5.2 and equation (5.3)]{Bernatska} combine two coprime polynomial data sets by interpolation. To translate their formula, take \(F_1=A\), \(F_2=B\), \(L_1=v\) and \(L_2=w\). Choose \(sA+tB=1\). Then their graph is \(sAw+tBv\), the case \(r=0\) of our reconstruction. For a common nonconstant factor this two-term identity is impossible. The third term of Cantor composition and the last block of (1) restore the missing contact information. Their treatment of duplication in §3.3 and their use of rational interpolation in §3.5 address related problems by different formulas.
+
+The closest general input is the composition law in Galbraith~\cite[equation (10.7)]{Galbraith}. Its model uses \(y^2+H_{\rm old}y=F_{\rm old}\). Setting \(H_{\rm old}=0\), \(F_{\rm old}=f\) and dividing the three generators by their gcd gives the expression for \(L_0\) here. The present linear system supplies a way to compute and certify that same polynomial. It offers an explicit check on all congruences at the cost of extra field operations.
+
+The counting formulas (5) and (6) are useful consequences of the geometric analysis. Their derivations here are self-contained. No claim is made that these identities have not appeared under other formulations. In particular the first counting step is ordinary inclusion-exclusion on a translate of the point locus. The part that lets one test an implementation is the exact correspondence with marked polynomials, including repeated factors and rational classes with nonsplit support.
+
+\subsection{What became of the original algorithm?}\label{what-became-of-the-original-algorithm}
+
+The graph through four points does give an executable group operation. Two polynomial remainders store the inputs, the third congruence fixes higher contact and a reflected quotient gives the answer. For genus two the graph itself reveals whether a single point survives. For larger genus the same polynomial procedure can require another reduction, as the septic calculation demonstrates.
+
+The implementation and comparison complete the tasks outlined in §5.3 of the archival draft. They also give a practical reason to distinguish a contact graph from a list of intersection points. A verifier may need many doublings and additions, including group elements whose coordinates would require field extensions to draw. It can perform them all with coefficients in the original field.
+
+The laboratory computation establishes how an honest signature equation uses the implemented group operation. For a customer-facing product the separate offline profile uses a maintained signature library. A short human-entered code would change the distribution design and call for a redemption service or an additional delivery channel.
+
+\subsection{Authorship and verification}\label{authorship-and-verification}
+
+Peter Hense is the sole human author and takes responsibility for the manuscript. An AI coding agent assisted with the mathematical development, literature comparison, drafting, programs, figures and formal proofs. The Lean 4.36.0 kernel independently checked the compiled declarations. Appendix F records the \texttt{\#print\ axioms} audit. The distinction between formal results, mathematical arguments and finite experiments applies throughout.

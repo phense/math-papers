@@ -50,6 +50,16 @@ For every sufficiently large prime $p$, the construction gives a squarefree comp
 
 [PDF](mathematics/number-theory/prescribed-binary-digits/paper/prescribed-binary-digits.pdf) · [Read online](mathematics/number-theory/prescribed-binary-digits/paper/prescribed-binary-digits.md) · [LaTeX sources](mathematics/number-theory/prescribed-binary-digits/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/prescribed-binary-digits/lean/PrescribedBinaryDigits.lean) · [Verification guide](mathematics/number-theory/prescribed-binary-digits/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25642796) · [aiXiv](https://aixiv.online/abs/2612.10762)
 
+## Computer science
+
+### [Cryptography](computer-science/cryptography/)
+
+#### [Polynomial Interpolation for Divisor Class Addition on Hyperelliptic Curves](computer-science/cryptography/geometric-jacobians/)
+
+How can a polynomial encode the sum of two divisor classes when the curves meet with multiplicity or the remaining points have no coordinates in the ground field? The paper relates interpolation to Cantor composition and counts the exceptional cases in genus two. The accompanying code compares both methods on nine curves.
+
+[English PDF](computer-science/cryptography/geometric-jacobians/paper/geometric-jacobians.pdf) · [Deutsches PDF](computer-science/cryptography/geometric-jacobians/paper/geometric-jacobians-de.pdf) · [LaTeX](computer-science/cryptography/geometric-jacobians/paper/latex/) · [Python](computer-science/cryptography/geometric-jacobians/python/) · [Lean proofs](computer-science/cryptography/geometric-jacobians/lean/GeometricJacobians.lean) · [Verification guide](computer-science/cryptography/geometric-jacobians/README.md#reproduce-the-checks)
+
 ## License
 
 © 2026 Peter Hense. The author's original manuscripts, figures, Lean proofs, scripts and documentation are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See the [full license](LICENSE).

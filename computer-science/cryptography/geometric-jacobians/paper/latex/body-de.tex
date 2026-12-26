@@ -1,0 +1,1079 @@
+\section{Die offene Frage der Bachelorarbeit}\label{the-question-left-by-the-thesis}
+
+\subsection{Vier vorgegebene Schnittpunkte}\label{four-prescribed-intersections}
+
+Legt man durch zwei Punkte einer glatten ebenen Kubik eine Gerade und spiegelt den dritten Schnittpunkt gemäß der Involution der Weierstraßgleichung, so erhält man die Summe. Um die Zeichnung auf eine Kurve vom Geschlecht zwei zu übertragen, müssen wir zwei Fragen beantworten. Wie stellt man einen Summanden dar? Was tritt an die Stelle der Geraden?
+
+Wir betrachten den Graphen von
+
+\[
+L=x^3+\tfrac12 x^2-5x+1
+\]
+
+und definieren eine Kurve durch
+
+\[
+y^2=f(x)=L(x)^2-(x^2-1)(x^2-4)(x^2-9).
+\]
+
+Die Terme sechsten Grades heben sich auf. Der Koeffizient der fünften Potenz ist eins. Als Summanden wählen wir auf dem Graphen die beiden Punktpaare mit den Abszissen \(-3,-1\) und \(1,3\). Durch Einsetzen ergeben sich die weiteren Abszissen \(-2,2\). Wie Abbildung 1 zeigt, nimmt das Polynom dort die Werte \(5,1\) an. Als Punkte der Summe erwarten wir \((-2,-5)\) und \((2,-1)\).
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/six-de.pdf}
+\caption{Vier vorgegebene Punkte und das gespiegelte Restpaar. Die reellen Zweige und der kubische Graph wurden auf einem Grundgitter mit 6001 gleichmäßig verteilten Stellen in \([-3{,}35,3{,}35]\) ausgewertet. Die markierten Punkte ergeben sich exakt aus den angegebenen Faktoren.}
+\end{figure}
+
+Die Rechnung lässt sich umkehren. Bestimmt man für jedes Eingabepaar den Rest von \(L\) bei Division durch das zugehörige normierte Polynom, so speichern zwei lineare Polynome die vier Werte. Zur Rekonstruktion sucht man ein Polynom vom Grad höchstens drei mit diesen beiden Resten. Die Zeichnung legt damit zugleich ein Additionsgesetz und eine Datenstruktur nahe.
+
+\subsection{Die Vorarbeit}\label{the-earlier-project}
+
+Die archivierte Fassung der Bachelorarbeit von Hense~\cite{Hense} vom 30.~März 2010 behandelt in Abschnitt 2.5 Divisorengruppen. Auf den Seiten 46--47 nennt sie Vergleichsalgorithmen und gliedert die Aufgabe in Abschnitt 5.3 in vier Schritte. Auf den Ansatz folgen Modell, Implementierung und Vergleich. Als mögliche Programmiersprache wird Python genannt. Die Konstruktion selbst bleibt in dieser Fassung offen. An diese Frage knüpft die vorliegende Arbeit an. Über den Inhalt einer möglicherweise abweichenden Abgabefassung treffen wir keine Aussage.
+
+Ein Motiv für das damalige Projekt war die Patentsituation bei der Kurvenarithmetik. Die zentrale geometrische Idee findet sich bereits in der Literatur. Cantor~\cite{Cantor} entwickelte eine Polynomarithmetik für diese Divisorklassen. Leitenberger~\cite[Abschnitte 2--3]{Leitenberger} beschrieb die kubische Interpolation für Geschlecht zwei und leitete rationale Formeln für den allgemeinen Fall her. Galbraith~\cite[Kapitel 10]{Galbraith} behandelt Vielfachheiten, Kürzung und Reduktion. Für die kubische Konstruktion erheben wir keinen Prioritätsanspruch. Die Arbeit beurteilt weder den Schutzumfang von Patenten noch die patentrechtliche Nutzungsfreiheit.
+
+Welche Daten braucht eine Implementierung, wenn die Zeichnung allein keine eindeutige Antwort gibt? Drei nachprüfbare Kongruenzen bestimmen das Interpolationspolynom und charakterisieren sämtliche Lösungen. Aus seinem Grad lässt sich ablesen, ob das Ergebnis mit Vielfachheiten einen oder zwei Punkte umfasst. Über endlichen Körpern zählen wir alle Fälle mit einem Ausgabepunkt, ohne das Additionsgesetz auszuwerten. Die numerischen Versuche behandeln wir getrennt von den Beweisen.
+
+\subsection{Geltungsbereich der beiden Implementierungen}\label{scope-of-the-two-implementations}
+
+Es sei \(K\) ein vollkommener Körper der Charakteristik ungleich zwei. Das normierte, quadratfreie Polynom \(f\) habe den Grad \(2g+1\) mit einer positiven ganzen Zahl \(g\). Mit \(C\) bezeichnen wir die glatte vollständige Kurve zur Gleichung \(y^2=f(x)\). Wir rechnen in der Gruppe
+
+\[
+J(K)=\mathrm{Pic}^0(C_{\overline K})^{\mathrm{Gal}(\overline K/K)}.
+\]
+
+Wir arbeiten mit den unter der Galoisgruppe festen Divisorklassen. Ein rationaler Punkt im Unendlichen dient als Basispunkt. Für die Addition genügen Operationen in \(K\). Die Zeichnungen verwenden reelle Kurven, die ausführbaren Beispiele Primkörper. Die vollständige Aufzählung setzt kleine Körper voraus. Für die algebraischen Kontaktbedingungen gibt es keine solche Größenbeschränkung.
+
+Die Voraussetzungen haben konkrete Folgen. In Charakteristik zwei ließe ein Vorzeichenwechsel jeden Punkt fest. Bei einem Modell mit einem linearen Term in \(y\) ändert sich die Involution. Bei geradem Grad können zwei Punkte über dem Unendlichen liegen. Ändert sich der affine Grad, so kann sich der Beitrag dieser beiden Punkte verschieben. Das Programm weist Eingaben außerhalb seines Modells zurück. Das bloße Streichen eines Leitkoeffizienten liefert für diese Fälle keine allgemeine Formel.
+
+Das Kapitel über Softwarelizenzen lässt sich unabhängig lesen. Es verwendet die Multiplikation eines gegebenen Gruppenelements mit einer bekannten ganzen Zahl. Es beschreibt, welche Daten der Kunde erhält, welchen Angaben das Prüfprogramm vertraut und welche Aussage eine erfolgreiche Prüfung erlaubt. Alle Beispiele verwenden eigens erzeugte, kurzlebige Schlüssel.
+
+\section{Von Punkten zu Polynomen}\label{from-points-to-polynomial-data}
+
+\subsection{Zwei Karten und eine Polstelle}\label{two-charts-and-one-pole}
+
+Die partiellen Ableitungen von \(y^2-f(x)\) in der affinen Karte lauten \(-f'(x)\) und \(2y\). An einer Singularität hätten \(f\) und \(f'\) eine gemeinsame Nullstelle. Für die Karte im Unendlichen setzen wir \(t=1/x\) und \(w=y t^{g+1}\). Im Überlappungsgebiet ergibt sich
+
+\[
+w^2=t(1+f_{2g}t+\cdots+f_0 t^{2g+1}).
+\]
+
+Der einzige Punkt über \(t=0\) ist \(O\). Bringt man alle Terme auf die linke Seite, so hat die Ableitung nach \(t\) dort den Wert \(-1\). Also ist \(w\) ein lokaler Parameter und \(t\) hat Ordnung zwei. Die beiden Karten bilden eine endliche zweiblättrige Überlagerung der projektiven Geraden, denn die zweite Koordinate erfüllt über jeder Basiskarte eine normierte quadratische Gleichung. Die durch Verkleben entstehende glatte Kurve ist daher vollständig.
+
+Bezeichnet \(\mathrm{ord}_P\) die lokale Ordnung, so folgt
+
+\[
+\mathrm{ord}_O(x)=-2,\qquad
+\mathrm{ord}_O(y)=-(2g+1).
+\]
+
+An einer einfachen endlichen Nullstelle \(a\) von \(f\) schreiben wir \(f=(x-a)F\) mit von null verschiedenem \(F(a)\). Dort ist \(y\) ein Parameter und \(x-a=y^2/F\) hat Ordnung zwei. An jedem anderen affinen Punkt ist die Ableitung nach \(y\) eine Einheit, sodass \(x-a\) selbst ein Parameter ist. Damit sind alle lokalen Fälle erfasst.
+
+Das Geschlecht lässt sich an den regulären Differentialen ablesen. Das Differential \(dx/y\) hat in der affinen Karte weder Nullstellen noch Pole. An einem Verzweigungspunkt folgt das aus \(2y dy=f'(x) dx\), sonst aus dem lokalen Parameter \(x-a\). Im Unendlichen hat \(x\) den führenden Term \(w^{-2}\). Damit hat \(dx\) die Ordnung \(-3\), da \(2\) invertierbar ist. Für \(dx/y\) ergibt sich also die Ordnung \(2g-2\) in \(O\). Jedes reguläre Differential ist ein rationales Vielfaches dieses Differentials. Der Faktor ist auf der affinen Karte regulär und hat in ihrem Koordinatenring die Form \(A(x)+B(x)y\). Die möglichen Polordnungen beider Summanden haben verschiedene Parität. Für ein von null verschiedenes \(B\) wäre die Polordnung mindestens \(2g+1\) und damit zu groß. Die Vielfachen mit den Faktoren \(1,x,\ldots,x^{g-1}\) bilden folglich eine Basis. Ihre Anzahl ist \(g\).
+
+\subsection{Die Gruppe hinter der Zeichnung}\label{the-group-in-the-drawing}
+
+Über dem algebraischen Abschluss ist ein Divisor eine endliche ganzzahlige Linearkombination von Punkten. Sein Grad ist die Summe seiner Koeffizienten. Eine rationale Funktion ungleich null bestimmt durch ihre lokalen Ordnungen einen Hauptdivisor. Nullstellen gehen positiv ein, Pole negativ. Der Grad ist null, wie auch der Vergleich der Fasern über null und unendlich bei der zugehörigen Abbildung auf die projektive Gerade zeigt. Die Divisoren vom Grad null bilden modulo den Hauptdivisoren eine abelsche Gruppe. Für einen effektiven affinen Divisor \(E\) schreiben wir
+
+\[
+[E]=[E-(\deg E)O].
+\]
+
+Für einzelne affine Punkte verwenden wir dieselbe Klammernotation. Wir setzen \(\iota(x,y)=(x,-y)\) und \(\iota(O)=O\). Aus den eben berechneten lokalen Ordnungen folgt
+
+\[
+\mathrm{div}(x-a)=P+\iota P-2O.
+\]
+
+Liegt \(P\) über einem Verzweigungswert, so bezeichnen die beiden Summanden denselben Punkt. Damit gilt \([\iota E]=-[E]\). Einen Punkt mit negativem Koeffizienten können wir durch seinen Spiegelpunkt ersetzen und den Koeffizienten von \(O\) anpassen. So erhält jede Klasse einen effektiven affinen Anteil mit Gradausgleich im Unendlichen. Wir entfernen alle Paare aus Punkt und Spiegelpunkt, an Verzweigungsstellen also je zwei Kopien desselben Punktes. Das Ergebnis heißt semireduziert. Ist sein Grad höchstens \(g\), heißt es reduziert. Den Grad des reduzierten affinen Anteils nennen wir Gewicht. Eine Klasse vom Gewicht \(g\) hat volles Gewicht.
+
+So erklärt sich, warum für Geschlecht zwei bereits zwei Punkte das Ergebnis darstellen können. Ihr effektiver Anteil hat Grad zwei. Sofern sie sich nicht aufheben, entfällt die Reduktion. Der kubische Graph kommt bei der Addition zweier solcher Repräsentanten vom Grad zwei ins Spiel. Ein Punkt auf \(C\) und ein allgemeines Element von \(J\) spielen verschiedene Rollen.
+
+\subsection{Lokale Daten eines mehrfachen Punktes}\label{the-local-data-of-a-repeated-point}
+
+Sei \(P=(a,b)\) mit \(b\) ungleich null. Durch \(P\) verläuft für die Gleichung \(Y^2=f(a+T)\) genau eine Lösung mit konstantem Term \(b\) modulo \(T^e\) für jedes \(e\geq 1\). Liegt eine Lösung \(Y_j\) modulo \(T^j\) vor, setzen wir
+
+\[
+Y_{j+1}=Y_j+c_j T^j,\qquad
+c_j=\frac{[T^j](f(a+T)-Y_j^2)}{2b}.
+\]
+
+Tatsächlich hat \(Y_{j+1}^2-Y_j^2\) den Koeffizienten \(2b c_j\) im Grad \(j\), während die niedrigeren Koeffizienten unverändert bleiben. Die Induktion beweist Existenz und Eindeutigkeit, ohne in positiver Charakteristik durch Fakultäten zu teilen. Für \(j=1\) ergibt sich die bekannte Tangentensteigung \(f'(a)/(2b)\).
+
+An einer Verzweigungsstelle genügt für einen semireduzierten Divisor eine einfache Bedingung. An einer einfachen Nullstelle von \(f\) kann kein Polynomquadrat modulo \((x-a)^2\) mit dem Kurvenpolynom übereinstimmen. Ein solches Quadrat hätte in der lokalen Entwicklung verschwindenden konstanten und linearen Term, im Widerspruch zu \(f'(a)\ne 0\). Die Teilbarkeitsbedingung schließt mehrfache Verzweigungspunkte also bereits aus.
+
+Für verschiedene Abszissen sind die Potenzen von \(x-a\) paarweise teilerfremd. Der chinesische Restsatz verbindet die lokalen Lösungen zu genau einem Polynom \(v\) vom Grad unterhalb des Grades von
+
+\[
+u=\prod_P (x-x(P))^{e_P}.
+\]
+
+Dabei ist \(e_P\) die Vielfachheit im semireduzierten Divisor. Das Paar erfüllt
+
+\[
+u\text{ normiert},\qquad \deg v<\deg u,\qquad u\mid f-v^2.
+\]
+
+Dem Nullpolynom weisen wir den Grad \(-\infty\) zu. Den leeren Divisor stellen wir durch \((1,0)\) dar. Dies sind Mumford-Koordinaten mit der Vorzeichenkonvention \(y=v\)~\cite[Lemma 10.3.5 und Definition 10.3.6]{Galbraith}.
+
+\subsection{Rekonstruktion des Trägers und Definition über dem Grundkörper}\label{recovering-support-without-choosing-roots}
+
+Umgekehrt zerlegen wir \(u\) über dem algebraischen Abschluss. Zu jeder Nullstelle \(a\) gehört der Punkt \((a,v(a))\) mit der Vielfachheit der Nullstelle. Der vorige Schluss schließt einen mehrfachen Verzweigungspunkt aus. Über einer unverzweigten Abszisse kann der Graph nur eines der beiden Vorzeichen annehmen. Die lokale Eindeutigkeit der abgeschnittenen Entwicklung bestimmt alle Koeffizienten von \(v\) modulo jeder Primfaktorpotenz. Durch Zusammensetzen erhalten wir wieder das ursprüngliche Polynom vom Grad kleiner als \(\deg u\).
+
+Galoiskonjugation vertauscht die Faktoren samt ihren lokalen Lösungen. Ist der Divisor fest, sind wegen der Eindeutigkeit beide Polynome fest. Umgekehrt definiert ein Paar über \(K\) einen festen Divisor. Ein irreduzibler quadratischer Faktor in \(u\) kann also eine rationale Klasse beschreiben, obwohl keiner seiner Punkte rational ist. Für die Zeichnung kann eine Körpererweiterung nötig sein, die sich bei der Rechnung vermeiden lässt.
+
+Das Paar bestimmt auch ein Ideal in \(K[x,y]/(y^2-f)\) mit den Erzeugern \(u\) und \(y-v\). Einsetzen von \(v\) liefert als Quotienten \(K[x]/(u)\), denn dort verschwindet die Kurvengleichung. Die Dimension ist \(\deg u\). Diese Beschreibung bewahrt die infinitesimalen Daten mehrfacher Punkte. Eine Menge verschiedener eingezeichneter Punkte würde diese Information verlieren.
+
+\subsection{Eindeutigkeit des reduzierten Repräsentanten}\label{why-the-short-representative-is-unique}
+
+Zwei reduzierte effektive Anteile \(E,F\) mögen dieselbe Klasse darstellen. Dann ist \(E+\iota F\) mit Gradausgleich im Unendlichen ein Hauptdivisor. Eine zugehörige Funktion ist außerhalb von \(O\) regulär und hat Polordnung höchstens \(2g\). Wir schreiben sie als \(A(x)+yB(x)\). Die Polordnungen \(2\deg A\) und \(2g+1+2\deg B\) können sich nicht aufheben. Also gilt \(B=0\).
+
+Jede Nullstelle von \(A\) trägt eine vollständige vertikale Faser bei. An einer unverzweigten Stelle müssen beide Blätter in \(E+\iota F\) dieselbe Vielfachheit haben. Die Differenz der Vielfachheiten in \(E\) stimmt also mit der in \(F\) überein. Da jeder Divisor höchstens eines der Blätter belegt, stimmen die jeweiligen Vielfachheiten überein. An einer Verzweigungsstelle ist die Gesamtvielfachheit gerade und jede Eingangsvielfachheit höchstens eins. Auch dort herrscht Gleichheit. Somit gilt \(E=F\).
+
+Die Existenz folgt aus der nachstehenden Reduktion. Zusammen mit der Eindeutigkeit zeigt sie auch, dass eine feste Klasse einen über dem Grundkörper definierten reduzierten Repräsentanten besitzt, selbst wenn man zunächst über einer Erweiterung arbeitet. Jedes Konjugierte dieses Repräsentanten muss wieder derselbe Repräsentant sein. Damit ergibt sich die Gruppenstruktur des Polynomverfahrens, ohne die Assoziativität der Koordinatenformeln vorauszusetzen.
+
+\section{Kontaktbedingungen nach der Kürzung}\label{contact-after-cancellation}
+
+\subsection{Entfernen vertikaler Fasern}\label{removing-vertical-fibres}
+
+Gegeben seien zwei semireduzierte Paare \((u,v)\) und \((z,w)\). Hier bezeichnet \(w\) das zweite Ordinatenpolynom. Wir definieren das normierte Polynom \(d\) und vier Quotienten durch
+
+\[
+d=\gcd(u,z,v+w),\qquad A=u/d,\qquad B=z/d,
+\]
+
+\[
+C_0=(v+w)/d,\qquad H=(f+vw)/d,\qquad U=AB.
+\]
+
+Die letzte Division geht wegen \(f+vw=(f-v^2)+v(v+w)\) auf. Der Index unterscheidet den Koeffizienten \(C_0\) von der Kurve \(C\). Jeden größten gemeinsamen Teiler wählen wir normiert.
+
+Treffen die Eingaben über einer unverzweigten Abszisse auf entgegengesetzten Blättern zusammen, so stimmen die lokalen Entwicklungen nach Vorzeichenwechsel bis zur kleineren Vielfachheit überein. Daher enthält \(d\) genau diese Potenz des Linearfaktors. Auf demselben Blatt ist der konstante Term der Summe ungleich null, sodass kein Faktor entfällt. An einem gemeinsamen Verzweigungspunkt kürzt sich je eine Kopie aus beiden Eingaben. Damit erfasst \(d\) den gesamten vertikalen Anteil. Insbesondere gilt
+
+\[
+\deg U=\deg u+\deg z-2\deg d.
+\]
+
+Die ersten beiden Quotienten beschreiben die verbleibenden Anteile der Eingaben. In \(A,B\) kann ein gemeinsamer Faktor bleiben, wenn dasselbe Blatt zweimal vorkam. Dann sind die Vielfachheiten zu addieren. Interpolation mit dem kleinsten gemeinsamen Vielfachen als Modul würde nur ihr Maximum berücksichtigen.
+
+\subsection{Eine dritte Bedingung}\label{a-third-condition}
+
+Für das gesuchte Polynom \(L\) betrachten wir die Kongruenzen
+
+\[
+L\equiv v\pmod A,\qquad L\equiv w\pmod B,
+\qquad C_0L\equiv H\pmod U. \tag{1}
+\]
+
+Die dritte Bedingung ergibt sich aus dem Produkt der beiden Eingabeideale. Zu den Produkten der Erzeuger gehören \(uz\), \(u(y-w)\), \(z(y-v)\) und
+
+\[
+(y-v)(y-w)=f+vw-(v+w)y.
+\]
+
+Wir teilen durch \(d\), um den vertikalen Anteil zu entfernen, und setzen \(y=L\) modulo \(U\) ein. Der erste Ausdruck wird zu \(dU\). Die nächsten beiden ergeben \(A(L-w)\) und \(B(L-v)\), der letzte \(H-C_0L\). Die Teilbarkeit durch \(U\) entspricht genau (1). Wir beweisen die hinreichende Richtung algebraisch und benötigen daher keinen Satz über die Faktorisierung von Idealen.
+
+\textbf{Satz 1 (Kontaktbedingungen).} Die Lösungen von (1) bilden eine Restklasse modulo \(U\). Jede Lösung erfüllt \(U\mid f-L^2\). Der eindeutige Rest vom Grad kleiner als \(\deg U\) stellt genau die semireduzierte Summe nach Entfernung der vertikalen Fasern dar. Für \(U=1\) ist der Rest null.
+
+\textbf{Beweis.} Wir setzen \(m=(f-v^2)/u\) und \(n=(f-w^2)/z\). Durch Multiplikation und anschließendes Kürzen von \(d\) erhält man
+
+\[
+H-C_0v=Am,\qquad H-C_0w=Bn. \tag{2}
+\]
+
+Wegen \(\gcd(A,B,C_0)=1\) gibt es \(s,t,r\) mit \(sA+tB+rC_0=1\). Wir setzen
+
+\[
+L_0=sAw+tBv+rH.
+\]
+
+Wir ziehen unter Verwendung der Einsdarstellung jeweils \(v\) und \(w\) ab. Einsetzen von (2) liefert
+
+\[
+L_0-v=A(s(w-v)+rm),\qquad
+L_0-w=B(t(v-w)+rn).
+\]
+
+Multiplizieren wir \(H\) mit derselben Einsdarstellung und ziehen \(C_0 L_0\) ab, so folgt
+
+\[
+H-C_0L_0=AB(sn+tm).
+\]
+
+Damit ist die Existenz bewiesen. Umgekehrt schreiben wir \(L-v=Ai\), \(L-w=Bj\) und \(H-C_0L=ABk\). Dann gilt
+
+\[
+L-L_0=sA(L-w)+tB(L-v)-r(H-C_0L)
+       =AB(sj+ti-rk).
+\]
+
+Addiert man \(ABq\) zu einer Lösung, so ändern sich die drei Quotienten zu \(i+Bq,j+Aq,k-C_0q\). Schließlich gilt
+
+\[
+\begin{aligned}
+f-L^2
+ &=d(H-C_0L)-(L-v)(L-w)\\
+ &=AB(dk-ij).
+\end{aligned} \tag{3}
+\]
+
+An jeder verbleibenden Abszisse wählen die ersten beiden Kongruenzen die richtige Ordinate. Gleichung (3) liefert die volle Vielfachheit im Produkt. Wegen der lokalen Eindeutigkeit der Fortsetzung ist damit der gesamte semireduzierte Divisor bestimmt. Das beweist den Satz.
+
+\subsection{Zwei Wege zum selben Graphen}\label{two-ways-of-finding-the-same-graph}
+
+Multiplikation von \(sA+tB+rC_0=1\) mit \(d\) ergibt \(su+tz+r(v+w)=d\). Daher gilt
+
+\[
+L_0=\frac{suw+tzv+r(f+vw)}{d}.
+\]
+
+Dies ist Cantors Komposition für die vorliegende Kurvengleichung~\cite[Satz 10.3.14, Gleichung (10.7)]{Galbraith}. Der Beweis überführt die Rekonstruktion in ein System, das sich ohne Speicherung der Bézout-Koeffizienten lösen lässt. Ein anderweitig berechnetes Polynom lässt sich mit drei Restprüfungen kontrollieren.
+
+Für das lineare Verfahren sei \(e=\deg U\). Wir stellen \(L\) durch den Vektor seiner \(e\) Koeffizienten dar, beginnend mit dem konstanten Term. Für den Modul \(M\) und den Faktor \(D\) besteht Spalte \(j\) aus den Koeffizienten des Restes von \(Dx^j\) modulo \(M\), mit Nullen auf \(\deg M\) Stellen ergänzt. Wir setzen die drei Blöcke untereinander.
+
+\[
+(1,A),\quad (1,B),\quad (C_0,U).
+\]
+
+Die rechten Seiten sind die entsprechenden Reste von \(v,w,H\). Das System hat \(2e\) Zeilen und \(e\) Spalten. Ein konstanter Modul liefert keine Zeile. Nach Satz 1 ist das System lösbar und hat vollen Spaltenrang. Denn die Addition eines Kernvektors zu einer Lösung ergäbe eine weitere Lösung vom Grad kleiner als \(e\). Die einzige solche Differenz, die durch \(U\) teilbar ist, ist null.
+
+Das System enthält abhängige Zeilen. Sind \(A\) und \(B\) teilerfremd, bestimmen schon die ersten beiden Blöcke das Ergebnis. Bei einer Verdopplung können sie identisch sein. Dann liefert der letzte Block die zusätzliche Information. Die Pivotsuche muss abhängige Zeilen überspringen können und am Ende dennoch deren rechte Seiten prüfen.
+
+\subsection{Weshalb die ersten beiden Bedingungen nicht ausreichen}\label{what-fails-with-only-the-first-two-tests}
+
+Über \(\mathbb F_3\) sei \(f=x^5+2x+1\). Wir nehmen \(P=(0,1)\) zweimal. Dann gelten \(A=B=x\), \(v=w=1\) und \(d=1\). Die ersten beiden Kongruenzen lassen jedes \(1+cx\) modulo \(x^2\) zu. Von diesen drei Kandidaten hat nur einer ein Quadrat, das zu \(1+2x\) modulo \(x^2\) kongruent ist. Gleichung (1) wählt ihn aus.
+
+\[
+2L\equiv f+1\equiv 2+2x\pmod{x^2}.
+\]
+
+Die Lösung lautet \(L=1+x\). Durch Variation der Ableitung erhält man ein entsprechendes Gegenbeispiel in jeder ungeraden Charakteristik. Die ersten beiden Blöcke geben zweimal den Punktwert vor, aber keine Tangentensteigung.
+
+Auch der umgekehrte Versuch scheitert. Wir nehmen auf derselben Kurve \((0,1)\) und \((1,-1)\). Ihre Abszissen sind verschieden, es gilt \(d=1\) und \(C_0=0\). Da \(f-1\) an beiden Stellen verschwindet, stellt die dritte Kongruenz keine Bedingung. Erst die beiden Punktwerte bestimmen die Gerade. Ein Verfahren, das stets durch \(C_0\) teilt, würde schon bei dieser regulären Eingabe scheitern.
+
+\section{Reduktion durch die verbleibenden Schnittpunkte}\label{reduction-as-a-residual-intersection}
+
+\subsection{Nullstellen auf dem Graphen}\label{counting-the-zeros-of-a-graph}
+
+Sei \((U,L)\) ein semireduziertes Paar vom Grad \(e\). Für \(L\) wählen wir den eindeutigen Repräsentanten vom Grad kleiner als \(e\). Die Funktion \(y-L\) verschwindet längs des zugehörigen Divisors. An einer unverzweigten Nullstelle ist der andere Faktor \(y+L\) eine Einheit. Die Ordnung von \(y-L\) stimmt dort also mit der Vielfachheit der Abszisse als Nullstelle von \(f-L^2\) überein. An einem Verzweigungspunkt verschwinden beide Faktoren. Der Parameter \(y\) hat Ordnung eins, während \(L(x)\) dort mindestens Ordnung zwei hat. Folglich hat \(y-L\) Ordnung eins, und die Nullstelle von \(f-L^2\) in \(x\) ist einfach. Damit ist die Vielfachheitsregel auch in dem Fall bewiesen, in dem man den anderen Faktor nicht kürzen darf.
+
+Die Polordnung im Unendlichen beträgt
+
+\[
+h=\max(2g+1,2\deg L).
+\]
+
+Für das Nullpolynom gilt \(h=2g+1\). Da die beiden Ordnungen verschiedene Parität haben, kann keine Auslöschung gleich hoher Terme eintreten. Zugleich haben wir den Grad des Polynoms \(f-L^2\) bestimmt. Sein Leitkoeffizient muss nicht eins sein.
+
+Wir setzen \(Q=(f-L^2)/U\) und bezeichnen mit \(V\) das zu \(Q\) assoziierte normierte Polynom. Als \(W\) wählen wir den Rest von \(-L\) modulo \(V\). Bezeichnen \(E\) den vorgegebenen Divisor und \(F\) die mit Vielfachheiten gezählten übrigen Nullstellen von \(y-L\), so gilt
+
+\[
+\mathrm{div}(y-L)=E+F-hO,\qquad
+[E]=-[F]=[\iota F].
+\]
+
+Das Paar \((V,W)\) stellt \(\iota F\) dar. Damit stehen Vorzeichen und Grad des Ergebnisses fest. Würde man in der zweiten Koordinate den Rest von \(L\) ohne Vorzeichenwechsel nehmen, so erhielte man das Negative der gesuchten Klasse.
+
+Eine nützliche Probe kommt ohne Nullstellen aus. Wir schreiben \(W=-L+Vq\) und \(Q=cV\). Ausmultiplizieren liefert
+
+\[
+f-W^2=V(cU+2Lq-Vq^2).
+\]
+
+Die Teilbarkeit bleibt also bei Spiegelung und Restbildung erhalten, auch wenn \(U\) und \(V\) einen gemeinsamen Faktor haben. Ein solcher Faktor zeigt, dass die tatsächliche Kontaktordnung die vorgegebene übersteigt. Die Division durch \(U\) bleibt zulässig.
+
+\subsection{Terminierung und Fallunterscheidung für Geschlecht zwei}\label{termination-and-the-genus-two-alternatives}
+
+\textbf{Satz 2 (Gradabstieg).} Für \(e>g\) ergibt ein Reduktionsschritt den Grad
+
+\[
+e'=\max(2g+1,2\deg L)-e<e.
+\]
+
+Bei zwei reduzierten Eingaben genügen höchstens \(g\) Reduktionsschritte. Für Geschlecht zwei genügt bereits ein Schritt.
+
+\textbf{Beweis.} Die exakte Division und die Polordnung liefern die Gleichheit. Für \(e\ge g+1\) gelten \(2g+1\le 2e-1\) und \(2\deg L\le 2e-2\). Der neue Grad ist wegen der Teilbarkeit nicht negativ und nach diesen Ungleichungen echt kleiner als der alte. Die Komposition beginnt bei höchstens \(2g\). Schon eine Abnahme um eins pro Schritt liefert die behauptete Schranke. Für Geschlecht zwei erzwingt Grad drei die Schranke \(\deg L\le 2\), also \(e'=5-3=2\). Bei Grad vier erhält man für ein kubisches Polynom \(e'=6-4=2\), für ein Polynom kleineren Grades \(e'=5-4=1\). Beide Ergebnisse sind bereits reduziert.
+
+Zusammen mit der Kürzung vertikaler Fasern und dem Eindeutigkeitsbeweis folgt die Existenz eines reduzierten Repräsentanten jeder Klasse. Beginnt man mit einem beliebigen effektiven affinen Anteil, kann man nach der Kürzung alle lokalen Entwicklungen auf einmal zusammensetzen. Auch ohne die Anfangsschranke \(2g\) genügt der strikte Gradabstieg.
+
+Für den Algorithmus hat die Schranke von einem Schritt eine unmittelbare Konsequenz. Eine ungekürzte Summe zweier Eingaben vom Grad zwei liefert genau dann einen einzelnen Punkt, wenn der Koeffizient von \(x^3\) im Interpolationspolynom verschwindet. Nach Kürzung eines vertikalen Faktors hätte die Komposition Grad zwei oder null. Zwei Eingaben vollen Gewichts mit einem Punkt als Ergebnis lassen also keine vorherige Kürzung zu.
+
+\subsection{Tangentialität als Interpolationsbedingung}\label{tangency-is-an-interpolation-condition}
+
+In Abbildung 2 verwenden wir denselben Graphen wie in Abbildung 1 und ändern das Normpolynom gemäß
+
+\[
+f-L^2=-(x^2-1)^2(x^2-4).
+\]
+
+Damit ändert sich die Kurve, der Graph bleibt gleich. An den Stellen \(1,-1\) berührt er die Kurve. Ableiten der Identität ergibt dort \(f'=2LL'\). Beide Ordinaten sind ungleich null. Division durch \(2L\) liefert die Steigung des jeweiligen Zweigs. Jeder der beiden Punkte zählt doppelt, sodass vier Bedingungen vorliegen. Die Verdopplung des zugehörigen Divisors nutzt daher denselben vierdimensionalen Raum wie die Addition zweier disjunkter Paare.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/touch-de.pdf}
+\caption{Zwei doppelte Kontakte bei \(-1,1\) lassen dieselben Restabszissen \(-2,2\) wie in Abbildung 1. Das Grundgitter umfasst 6001 gleichmäßig verteilte Stellen in \([-2{,}35,2{,}35]\). Die Vielfachheiten folgen aus der Faktorisierung.}
+\end{figure}
+
+In der Polynomdarstellung wird dies unmittelbar sichtbar. Seien \(u=x^2-1\) und \(v=L\bmod u=-4x+3/2\). Bei Verdopplung gelten \(A=B=u\) und \(C_0=2v\). Wegen \(\gcd(2v,u)=1\) können wir \(L=v+uT\) in (1) einsetzen und erhalten aus der dritten Kongruenz
+
+\[
+2vT\equiv (f-v^2)/u\pmod u.
+\]
+
+Hier ergibt sich \(T=x+1/2\), indem wir vom gewählten Polynom \(v\) abziehen und durch \(u\) teilen. So treffen wir beide Ableitungen zugleich. Als Ergebnis erhalten wir \((x^2-4,x-3)\), denn \(L\) hat den Rest \(3-x\) modulo \(x^2-4\).
+
+\subsection{Der fehlende sechste Schnittpunkt}\label{the-missing-sixth-intersection}
+
+Wir ersetzen das Polynom durch \(L=x^2-2\) und setzen
+
+\[
+f=L^2+x(x^2-1)(x^2-4).
+\]
+
+Die vier vorgegebenen Abszissen sind \(-2,-1,1,2\). Das zugehörige Produktpolynom ist \(U=(x^2-1)(x^2-4)\). Exakte Division ergibt \(Q=x\). An der Stelle null hat der Graph die Ordinate \(-2\), sodass die reduzierte Summe \((x,2)\) lautet.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/five-de.pdf}
+\caption{Bei quadratischer Interpolation bleibt ein endlicher Schnittpunkt übrig. Die Raute markiert seinen Spiegelpunkt. Das Grundgitter umfasst 6001 gleichmäßig verteilte Stellen in \([-2{,}35,2{,}35]\).}
+\end{figure}
+
+In einem festen linearen System lässt sich der fehlende Punkt genau lokalisieren. Wir betrachten \(y-L\) als Schnitt mit Polschranke \(6O\). Sein Nullstellendivisor als Schnitt ist \(\mathrm{div}(y-L)+6O\). Bei einem Polynom dritten Grades entfällt die Nullstelle im Unendlichen. Beim quadratischen Polynom sinkt die Polordnung auf fünf, sodass der Schnitt in \(O\) eine einfache Nullstelle besitzt. Der affine Divisor enthält mit Vielfachheiten genau fünf Punkte. Das reduzierte Paar benötigt keine weitere Koordinate für den Punkt im Unendlichen.
+
+Daraus folgt auch, was bei einer Formel geschieht, die das quadratische Restpolynom durch Division durch das Quadrat des kubischen Koeffizienten normiert. Hier verschwindet der erwartete Leitkoeffizient. Man muss also zuerst den Grad bestimmen und dann normieren. Die Implementierung verwendet den tatsächlichen Leitkoeffizienten von \(Q\).
+
+\subsection{Zwei im reellen Bild unsichtbare Punkte}\label{two-points-missing-from-a-real-plot}
+
+Wir kehren zum ursprünglichen kubischen Graphen zurück und setzen
+
+\[
+f=L^2-(x^2-1)(x^2-4)(x^2+1).
+\]
+
+Für dieselben vier reellen Abszissen wie in Abbildung 3 ergibt sich nun der Quotient \(-(x^2+1)\). Das Ergebnispolynom hat keine reelle Nullstelle. Mit \(x^2=-1\) folgt \(L\equiv -6x+1/2\). Über den reellen Zahlen lautet das Ergebnis also
+
+\[
+(x^2+1,6x-1/2).
+\]
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/hidden-de.pdf}
+\caption{Auf der reellen Kurve sind nur vier Schnittpunkte sichtbar. Der Restfaktor ist \(x^2+1\). Seine komplexen Nullstellen sind an den 6001 Abszissen des Grundgitters in \([-2{,}35,2{,}35]\) nicht zu erkennen.}
+\end{figure}
+
+Wer nur die reellen Schnittpunkte zählt, könnte in den Abbildungen 3 und 4 dieselbe Ursache vermuten. Im ersten Fall sinkt die Polordnung. Im zweiten bleibt sie erhalten, aber ein Faktor zerfällt über dem Grundkörper nicht. Um die Fälle zu unterscheiden, bestimmt man den Grad und untersucht den Restfaktor auf Zerlegbarkeit. Für die Addition genügt die Gradbestimmung.
+
+Alle vier Konstruktionen liefern quadratfreie Polynome fünften Grades. Das Zeichenprogramm prüft Grad, Leitkoeffizient und Quadratfreiheit vor der numerischen Auswertung mit rationaler Arithmetik. Für die Abbildungen 1 bis 4 ergänzt das Programm das gleichmäßige Gitter um die reellen Nullstellen von \(f\) im Bildbereich und setzt dort beide Ordinaten auf null. Eine reelle Zeichnung allein könnte die Glattheit über dem algebraischen Abschluss nicht belegen.
+
+\section{Zählung der Graphen kleineren Grades}\label{counting-the-graphs-of-smaller-degree}
+
+\subsection{Ein festes Ergebnis}\label{a-fixed-output}
+
+Sei \(K=\mathbb F_q\) mit ungeradem \(q\) und \(g=2\). Mit \(N\) bezeichnen wir die Anzahl rationaler Klassen, mit \(M\) die Anzahl rationaler Punkte der vollständigen Kurve. Wir definieren
+
+\[
+\Theta=\lbrace 0\rbrace\cup\lbrace [P]:P\in C(K), P\ne O\rbrace,
+\qquad S=J(K)\setminus\Theta.
+\]
+
+Wegen der Eindeutigkeit ist die Punktabbildung injektiv. Daher hat \(\Theta\) genau \(M\) Elemente. In \(S\) liegen alle reduzierten Paare vom Grad zwei, auch solche mit einem Galoisorbit der Länge zwei als Träger.
+
+\textbf{Satz 3 (Gleichverteilung der Einpunktergebnisse).} Für jeden affinen rationalen Punkt \(P\) beträgt die Anzahl geordneter Paare \((D,E)\) in \(S^2\) mit \(D+E=[P]\) genau
+
+\[
+N-2M+2. \tag{4}
+\]
+
+Für jedes solche Paar gelten \(d=1\) und \(\deg L\le 2\). Umgekehrt gehört jedes Paar in \(S^2\) mit diesen beiden Eigenschaften zu genau einer dieser Fasern.
+
+\textbf{Beweis.} Sei \(Z=[P]\). Wir wählen \(D\) beliebig in der Gruppe. Dann ist \(E=Z-D\). Auszuschließen sind \(D\in\Theta\) und \(D\in Z-\Theta\). Beide ausgeschlossenen Mengen haben je \(M\) Elemente. Jeder Punkt ihres Schnitts liefert eine Zerlegung von \(Z\) als Summe zweier Elemente aus \(\Theta\).
+
+Sind beide Summanden ungleich null, so sind sie Klassen affiner Punkte. Spiegelpunkte summieren sich zur Nullklasse. Andernfalls bilden sie einen reduzierten Repräsentanten vom Grad zwei, auch wenn derselbe unverzweigte Punkt zweimal vorkommt. In keinem Fall ergibt sich \(Z\). Es bleiben genau die Zerlegungen \((0,Z)\) und \((Z,0)\). Sie sind verschieden, weil \(Z\) ungleich null ist. Das Prinzip von Ein- und Ausschluss liefert (4). Die übrigen Aussagen folgen aus der Fallunterscheidung in Satz 2. Insbesondere gehört zu einem normierten linearen Ergebnispolynom ein affiner Punkt über dem Grundkörper.
+
+Als Gesamtzahl der geordneten Ausnahmefälle erhalten wir folglich
+
+\[
+(M-1)(N-2M+2).
+\]
+
+Ist \(S\) nicht leer, so ergibt die Division durch \((N-M)^2\) die Wahrscheinlichkeit bei zwei unabhängigen, gleichverteilten Ziehungen aus \(S\). Bedingt man auf \(d=1\), ändert sich der Nenner. Wählt man stattdessen gleichverteilt Paare rationaler Punkte, so fehlen in der Stichprobe die Klassen aus \(S\) mit nicht zerfallendem Träger.
+
+\subsection{Eine Identität für Polynome vierten Grades}\label{a-quartic-identity}
+
+Wir fixieren \(P=(a,b)\) in der affinen Karte. Für jedes \(\lambda,\mu\in K\) setzen wir
+
+\[
+L_{\lambda,\mu}=-b+\lambda(x-a)+\mu(x-a)^2,
+\quad
+T_{\lambda,\mu}=\frac{f-L_{\lambda,\mu}^2}{x-a}.
+\]
+
+Der Zähler verschwindet bei \(a\), hat Grad fünf und Leitkoeffizient eins. Also ist \(T\) ein normiertes Polynom vierten Grades. Mit \(\nu_2(T)\) bezeichnen wir die Anzahl verschiedener normierter quadratischer Teiler von \(T\). Auch ein mehrfach auftretender Teiler zählt nur einmal.
+
+\textbf{Satz 4 (Quartiken mit markiertem Punkt).} Für jeden solchen Punkt gilt
+
+\[
+\sum_{\lambda,\mu\in K}\nu_2(T_{\lambda,\mu})=N-2M+2. \tag{5}
+\]
+
+\textbf{Beweis.} Wir wählen einen auf der linken Seite gezählten Teiler \(A\) und setzen \(B=T/A\). Die beiden Eingabepaare lauten
+
+\[
+(A,L\bmod A),\qquad (B,L\bmod B).
+\]
+
+Die Teilbarkeit folgt aus \(AB\mid f-L^2\). An einer gemeinsamen Nullstelle stimmen die Ordinaten überein. Für eine Kürzung wäre dort ein Verzweigungspunkt erforderlich, da \(2\) invertierbar ist. An einem Verzweigungspunkt hat \(f-L^2\) aber nur eine einfache Nullstelle, während eine gemeinsame Nullstelle von \(A,B\) mindestens doppelt vorkommt. Also entfällt die Kürzung.
+
+Zur Prüfung der Kontaktbedingungen bezeichnen wir die beiden Reste mit \(v,w\). Das Polynom
+
+\[
+f+vw-(v+w)L=(f-L^2)+(L-v)(L-w)
+\]
+
+ist durch \(AB\) teilbar. Alle drei Kongruenzen gelten, und es ist \(\deg L<4\). Nach Satz 1 erhalten wir daher genau den gewählten Graphen zurück. Die Reduktion liefert den Faktor \(x-a\) und die Ordinate \(-L(a)=b\). Damit haben wir ein in (4) gezähltes geordnetes Paar konstruiert.
+
+Umgekehrt besitzt jedes in (4) gezählte Paar ein Interpolationspolynom vom Grad höchstens zwei mit \(L(a)=-b\). Die beiden Koeffizienten in der verschobenen Basis sind eindeutig. Da \(f-L^2\) normiert ist, stimmt das Produkt der Eingabepolynome genau mit \(T\) überein. Das erste Eingabepolynom bestimmt den Teiler \(A\). Beide Abbildungen gewinnen alle Daten zurück, einschließlich der Reihenfolge für \(A\ne B\). Im Fall \(A=B\) gibt es nur eine Wahl. Damit ist die Bijektion und somit (5) bewiesen.
+
+Der Beweis erfasst auch Kontakt höherer Ordnung an der markierten Abszisse. Nach Entfernen eines Faktors \(x-a\) bleiben die übrigen Kopien in der Quartik. Die zusätzliche Forderung \(T(a)\ne 0\) würde zulässige Summanden ausschließen. An einem Verzweigungspunkt mit \(b=0\) hat die Ableitung des Zählers an der Stelle \(a\) den Wert \(f'(a)\). Dort ist ein solcher zusätzlicher Kontakt ausgeschlossen.
+
+\subsection{Elementare Auswertung der rechten Seite}\label{an-elementary-evaluation-of-the-right-side}
+
+Sei \(M_2=\#C(\mathbb F_{q^2})\). Die Anzahl effektiver rationaler Divisoren vom Grad zwei auf der vollständigen Kurve beträgt
+
+\[
+\binom{M+1}{2}+\frac{M_2-M}{2}=\frac{M^2+M_2}{2}.
+\]
+
+Der erste Term zählt ungeordnete Paare rationaler Punkte mit zugelassener Wiederholung. Der zweite zählt zweielementige Frobeniusorbits. Wir ziehen von jedem solchen Divisor \(2O\) ab und bilden seine Klasse. Jede Klasse vom Gewicht zwei besitzt wegen der Eindeutigkeit genau ein Urbild. Für eine Klasse vom Gewicht eins ist \(P+O\) das einzige Urbild. Die Nullklasse hat für jeden der \(q+1\) rationalen Punkte der projektiven Geraden eine Faser der Doppelüberlagerung als Urbild, darunter \(2O\). Ein affines Paar kann nämlich nur durch vertikale Kürzung die Nullklasse darstellen, und eine rationale vertikale Faser hat eine rationale Abszisse.
+
+Ersetzt man diese \(q+1\) Divisoren durch eine einzige Klasse, so erhält man
+
+\[
+N=\frac{M^2+M_2}{2}-q.
+\]
+
+Damit lässt sich (5) aus zwei Punktzählungen auf der Kurve auswerten, ohne die Jacobi-Varietät aufzuzählen. Die Herleitung nutzt die Gewichtsschranke zwei. Bei höherem Geschlecht muss ein Divisor vom Grad zwei nicht jede Klasse erreichen. Das Argument lässt sich daher nicht unverändert übertragen.
+
+\subsection{Verfeinerung nach Faktorisierungstyp}\label{refinement-by-factorization-type}
+
+Hat \(T=\prod_i h_i^{e_i}\) verschiedene normierte irreduzible Faktoren der Grade \(d_i\), so gilt
+
+\[
+\nu_2(T)=[z^2]\prod_i(1+z^{d_i}+\cdots+z^{e_i d_i}).
+\]
+
+Die Wahl der Exponenten bestimmt genau einen normierten Teiler. Bezeichnen \(r\) die Anzahl verschiedener rationaler Nullstellen, \(s\) die Anzahl rationaler Nullstellen mit Vielfachheit mindestens zwei und \(t\) die Anzahl verschiedener irreduzibler quadratischer Faktoren, so folgt
+
+\[
+\nu_2(T)=\binom r2+s+t.
+\]
+
+Die drei Terme zählen Produkte verschiedener Linearfaktoren, Quadrate von Linearfaktoren und irreduzible quadratische Faktoren. Bei einer Quartik sind nur die Werte \(0,1,2,3,4,6\) möglich. Vier verschiedene rationale Nullstellen liefern sechs Möglichkeiten. Bei drei verschiedenen rationalen Nullstellen ist eine doppelt, sodass es vier Möglichkeiten gibt. Bei zwei verschiedenen rationalen Nullstellen sind entweder beide doppelt, eine ist dreifach oder ein irreduzibler quadratischer Faktor bleibt übrig. Das ergibt drei, zwei beziehungsweise zwei Möglichkeiten. Bei weniger rationalen Nullstellen ist der Ausdruck höchstens zwei.
+
+Die Involution \(A\mapsto T/A\) fasst alle Möglichkeiten bis auf eine etwaige normierte Quadratwurzel zu Paaren zusammen. Folglich ist \(\nu_2(T)\) genau dann ungerade, wenn \(T\) ein Quadrat ist. Es sei \(D_P\) die Anzahl der Quadrate in der zweiparametrigen Familie. Nach dem Beweis von Satz 4 entsprechen sie genau den Diagonalpaaren. Die Anzahl ungeordneter Paare mit Wiederholung ist daher
+
+\[
+\frac{N-2M+2+D_P}{2}.
+\]
+
+Diese Verfeinerung zeigt, welche zusätzliche Größe man beim Übergang von der Addition zur Verdopplung braucht. Aus der konstanten Anzahl geordneter Paare allein folgt noch kein konstanter Diagonalbeitrag.
+
+\subsection{Vergleich mit anderen Ergebnissen}\label{a-comparison-with-other-outputs}
+
+Bei festem \(Z\) vom Gewicht zwei ändert sich der Schnittterm beim Prinzip von Ein- und Ausschluss. Beide Summanden einer Zerlegung innerhalb von \(\Theta\) müssen Klassen affiner Punkte sein. Ihre effektive Summe ist bereits der eindeutige reduzierte Divisor für \(Z\). Der Schnitt hat daher bei verschiedenen rationalen Punkten zwei Elemente, bei einem doppelten rationalen Punkt eines und bei einem nicht zerfallenden Paar keines. Für \(Z=0\) umfasst der Schnitt ganz \(\Theta\), denn Spiegelung erhält diese Menge.
+
+Diese Fälle liefern eine unabhängige Probe. Wir summieren die Schnittgröße über alle \(Z\). Bei null erhalten wir \(M\), bei den \(M-1\) von null verschiedenen Punktklassen zusammen \(2(M-1)\) und für Gewicht zwei den Beitrag \((M-1)^2-(M-1)\). Die letzte Subtraktion entfernt zu jedem affinen Punkt seinen Spiegelpunkt. Die Summe ist wie erwartet \(M^2\), denn jedes geordnete Paar in \(\Theta^2\) hat genau eine Summe. Insgesamt ergeben sich für die geordneten Paare vollen Gewichts
+
+\[
+N(N-2M)+M^2=(N-M)^2.
+\]
+
+Dieses Argument benötigt keine Abschätzung der Körpergröße. Es zählt die tatsächlich rationalen Zerlegungen. Ein Schnitt mit schematheoretischen Vielfachheiten würde eine andere Frage beantworten.
+
+\subsection{Anzahl der Reduktionsschritte}\label{predicting-the-number-of-reductions}
+
+Man kann schon vor der Konstruktion der Graphen zählen, wie oft eine Reduktion nötig wird. Wir setzen \(B_0=N-M\), \(m=M-1\) und \(F=N-2M+2\). Unter den \(N^2\) geordneten Paaren auf einer Jacobi-Varietät vom Geschlecht zwei beträgt die Anzahl der Paare mit genau einem Reduktionsschritt
+
+\[
+R=2mF+B_0^2-B_0-m(m-1)(m-2). \tag{6}
+\]
+
+Eine Reduktion kann nur bei Kompositionsgrad drei oder vier beginnen. Grad drei erfordert einen Punkt und eine Klasse vom Gewicht zwei ohne Kürzung. Wir fixieren einen affinen Punkt \(P\). Die auszuscheidenden Klassen enthalten \(\iota P\) und einen weiteren, notwendig rationalen Punkt. Unter den \(m\) affinen Möglichkeiten scheidet als Begleiter für einen reduzierten Divisor nur \(P\) aus. Daher führen \(m-1\) der \(B_0\) Klassen zu einer Kürzung. Übrig bleiben \(B_0-m+1=F\) Möglichkeiten. Hinzu kommen die beiden Reihenfolgen.
+
+Bei Grad vier gehen wir von \(B_0^2\) Kandidaten aus. Durch vollständige Kürzung entfallen \(B_0\) inverse Paare. Jede weitere Kürzung betrifft genau ein vertikales Paar. Dessen Abszisse und der gewählte Punkt in der ersten Eingabe sind rational, denn der gekürzte Anteil dieser Eingabe ist ein fester Divisor vom Grad eins. Wir nennen den Punkt \(P\) und schreiben die effektiven Eingaben als \(P+Q\) und \(\iota P+T\). Wir wählen \(Q\) verschieden von \(\iota P\) und \(T\) verschieden von \(P\) und \(\iota Q\). Die letzten beiden Ausschlüsse sind verschieden. Sie garantieren, dass die zweite Eingabe reduziert ist und keine zweite Kürzung eintritt. Das ergibt \(m(m-1)(m-2)\) verschiedene Möglichkeiten, einschließlich einer Wiederholung von \(P\), sofern sie zulässig ist. Durch Subtraktion folgt (6).
+
+Bei einem mehrfachen unverzweigten Punkt gibt es keine Wahl zwischen zwei zu kürzenden Kopien. Ein Divisor verzeichnet Vielfachheiten, ohne die Kopien einzeln zu kennzeichnen. Das ist sowohl für (5) als auch für (6) wichtig. Ist \(m=0\), verschwindet der Term für partielle Kürzungen und es gibt keine affinen Punktergebnisse. Formel (6) bleibt gültig.
+
+\section{Algorithmen über dem Grundkörper}\label{algorithms-in-field-operations}
+
+\subsection{Eingabebedingungen und Polynomoperationen}\label{input-contract-and-polynomial-primitives}
+
+Alle Verfahren verwenden exakte Körperoperationen. Koeffizientenvektoren beginnen beim konstanten Term. Nach jeder Rechnung entfernen wir Nullen am höhergradigen Ende. Der leere Vektor steht für das Nullpolynom. Das normierte Polynom vom Grad null hat daher den Vektor \((1)\), die Ordinate des neutralen Elements dagegen den leeren Vektor. Die Bezeichnungen \texttt{divexact} und \texttt{rem} stehen für die exakte Division und die Restbildung im Polynomring.
+
+\textbf{Algorithmus 1. Polynomdivision und Eingabeprüfung.}
+
+\begin{verbatim}
+DIVIDE(a, b)
+    fordere b ungleich 0
+    q := 0
+    solange a ungleich 0 und degree(a) >= degree(b)
+        j := degree(a) - degree(b)
+        term := (lead(a) / lead(b)) mal X^j
+        a := a - term mal b
+        q := q + term
+    Rückgabe (q, a)
+
+CHECK(u, v)
+    fordere u normiert und 0 <= degree(u) <= g
+    fordere degree(v) < degree(u)
+    fordere rem(f - v^2, u) = 0
+    Rückgabe (u, v)
+\end{verbatim}
+
+Nach jedem Schritt ist der ursprüngliche Dividend die Summe aus dem bisherigen Vielfachen des Divisors und dem aktuellen Rest. Die Elimination des führenden Terms senkt den Grad strikt. Bei einer exakten Division muss der letzte Rest null sein. Für den größten gemeinsamen Teiler wiederholt man die Division mit dem bisherigen Divisor und dem neuen Rest. Das letzte von null verschiedene Glied wird normiert. Bei der Initialisierung prüfen wir einmalig \(\gcd(f,f')=1\). Verschwindet die Ableitung, so ist der größte gemeinsame Teiler \(f\) und die Prüfung schlägt fehl.
+
+Die Eingabeprüfung gehört zur mathematischen Schnittstelle. Angehängte Nullen verändern das Polynom nicht, können aber einen Gradvergleich anhand der Vektorlänge verfälschen. Mehrere Darstellungen desselben Objekts sind insbesondere dann problematisch, wenn die Anwendung Bytefolgen vergleicht. Die Implementierung normalisiert Zwischenergebnisse und verlangt bei Eingabepaaren die kanonische Form.
+
+\subsection{Interpolation ohne Nullstellenberechnung}\label{interpolation-without-root-extraction}
+
+\textbf{Algorithmus 2. Lineares System für die Kontaktbedingungen.}
+
+\begin{verbatim}
+COMPOSE((u,v), (z,w))
+    prüfe beide Eingaben
+    d := monic_gcd(u, z, v+w)
+    A := divexact(u,d)
+    B := divexact(z,d)
+    C := divexact(v+w,d)
+    H := divexact(f+v*w,d)
+    U := A*B
+    e := degree(U)
+    rows := leere Liste
+    für (D,Y,M) in [(1,v,A), (1,w,B), (C,H,U)]
+        für j von 0 bis e-1
+            column[j] := coefficients(rem(D*X^j,M), degree(M))
+        rhs := coefficients(rem(Y,M), degree(M))
+        hänge die erweiterten Zeilen [columns | rhs] an rows an
+    L := polynomial(SOLVE(rows,e))
+    Rückgabe (d,U,L)
+\end{verbatim}
+
+Dabei ergänzt \texttt{coefficients(r,n)} den Vektor am höhergradigen Ende mit Nullen auf Länge \(n\). Ein leerer Indexbereich liefert keine Einträge. Im Fall \(e=0\) sind \(A\) und \(B\) beide eins. Für einen Vektor der Länge null gibt es keine Bedingungen und die Lösung ist der leere Vektor. Eine vollständige Kürzung durchläuft damit dieselben Schritte wie jede andere Komposition.
+
+\textbf{Algorithmus 3. Eindeutige Lösung über einem Körper.}
+
+\begin{verbatim}
+SOLVE(rows,e)
+    für j von 0 bis e-1
+        suche i >= j mit rows[i,j] ungleich 0, sonst Abbruch
+        vertausche Zeile i mit Zeile j
+        teile Zeile j durch ihren Eintrag in Spalte j
+        für jede Zeile k außer j
+            ziehe von Zeile k das rows[k,j]-Fache von Zeile j ab
+    fordere alle rechten Seiten unterhalb von Zeile e-1 gleich 0
+    Rückgabe die ersten e Einträge der rechten Seite
+\end{verbatim}
+
+Nach \(j\) Schritten sind die bearbeiteten Spalten die ersten \(j\) Einheitsvektoren. Jede Zeilenoperation ist invertierbar. Gäbe es in Spalte \(j\) kein weiteres Pivotelement, wäre diese Spalte eine Linearkombination der vorherigen, im Widerspruch zum Rangnachweis. Nach der letzten Spalte verschwinden alle übrigen Koeffizientenzeilen. Ihre rechten Seiten liefern genau die Konsistenzprüfung. Ein numerischer Schwellenwert für die Pivotwahl ist über einem endlichen Körper bedeutungslos.
+
+\subsection{Komposition mit Bézout-Koeffizienten}\label{composition-with-buxe9zout-coefficients}
+
+\textbf{Algorithmus 4. Klassische Komposition zum Vergleich.}
+
+\begin{verbatim}
+BEZOUT(a,b)
+    (s,t) := (1,0)
+    (i,j) := (0,1)
+    solange b ungleich 0
+        (q,r) := DIVIDE(a,b)
+        (a,b) := (b,r)
+        (s,i) := (i,s-q*i)
+        (t,j) := (j,t-q*j)
+    teile a, s und t durch denselben Leitkoeffizienten von a
+    Rückgabe (a,s,t)
+
+CLASSICAL((u,v),(z,w))
+    (h,i,j) := BEZOUT(u,z)
+    (d,t,r) := BEZOUT(h,v+w)
+    U := divexact(u*z,d^2)
+    T := t*(i*u*w+j*z*v) + r*(f+v*w)
+    L := rem(divexact(T,d),U)
+    Rückgabe (d,U,L)
+\end{verbatim}
+
+Bei jeder Tupelzuweisung werden alle alten Werte gleichzeitig gelesen. Für die ursprünglichen Argumente \(a_0,b_0\) gelten während der Rechnung \(a=sa_0+tb_0\) und \(b=ia_0+jb_0\). Zieht man das \(q\)-Fache der zweiten Gleichung von der ersten ab, so erhält man die neue zweite Gleichung. Die gemeinsame Normierung der drei Rückgabewerte durch dieselbe Einheit erhält die Identität. In beiden Aufrufen ist das erste Argument ungleich null. Einsetzen von \(h=iu+jz\) in \(d=th+r(v+w)\) liefert genau die drei in Satz 1 benötigten Koeffizienten.
+
+Beide Verfahren verwenden dieselbe Kurvengleichung und dieselbe Normierung. Daher lassen sich ihre Interpolationspolynome schon vor der Reduktion vergleichen. Insbesondere können verschiedene zulässige Bézout-Koeffizienten keine unterschiedlichen Reste erklären. Der Äquivalenzbeweis zeigt genau, wo die Wahlfreiheit verschwindet.
+
+\subsection{Reduktion, Negation und Skalarmultiplikation}\label{reduction-negation-and-multiplication}
+
+\textbf{Algorithmus 5. Reduktion und Gruppenoperationen.}
+
+\begin{verbatim}
+REDUCE(U,L)
+    solange degree(U) > g
+        Q := divexact(f-L^2,U)
+        U := Q / lead(Q)
+        L := rem(-L,U)
+    Rückgabe CHECK(U,L)
+
+ADD(P,Q)
+    (d,U,L) := COMPOSE(P,Q)
+    Rückgabe REDUCE(U,L)
+
+NEGATE((u,v))
+    Rückgabe (u,-v)
+\end{verbatim}
+
+Das Polynom \(Q\) kann nicht verschwinden, da ein Polynom ungeraden Grades kein Quadrat ist. Sein Leitkoeffizient ist also definiert. Satz 2 garantiert die Terminierung. Jedes Zwischenpaar stellt dieselbe Klasse dar, und das reduzierte Paar ist eindeutig. Damit hat die Klammerung mehrerer Additionen keinen Einfluss auf das kanonische Endergebnis.
+
+\textbf{Algorithmus 6. Multiplikation mit einer gegebenen ganzen Zahl.}
+
+\begin{verbatim}
+MULTIPLY(k,P)
+    falls k < 0
+        P := NEGATE(P)
+        k := -k
+    Z := (1,0)
+    für jedes Bit b von k, beginnend mit dem höchstwertigen Bit
+        Z := ADD(Z,Z)
+        falls b = 1
+            Z := ADD(Z,P)
+    Rückgabe Z
+\end{verbatim}
+
+Hat das bereits gelesene Präfix den Wert \(h\), so gilt als Invariante \(Z=hP\). Das leere Präfix hat Wert null. Das Anhängen des Bits \(b\) ändert den Wert in \(2h+b\). Die beiden Gruppenoperationen liefern genau dieses Vielfache. Bei der einstelligen Darstellung der Null wird lediglich das neutrale Element verdoppelt. Für negative ganze Zahlen spiegelt man zuvor die Eingabe.
+
+Das Verfahren zeigt, weshalb eine Formel allein für disjunkte Träger nicht ausreicht. Jedes Bit verlangt eine Verdopplung. Zusammenfallende Träger sind also gewöhnliche Eingaben. Schon die erste Iteration benötigt das neutrale Element. Was bei der geometrischen Herleitung als Ausnahme erscheint, kann den Rechenaufwand bestimmen.
+
+\subsection{Rechenaufwand und Wahl des Verfahrens}\label{algebraic-cost-and-a-choice-of-method}
+
+Wir zählen Additionen, Multiplikationen und Inversionen im Grundkörper getrennt. Ein Kontaktsystem mit \(e\) Spalten und \(2e\) Zeilen benötigt höchstens \(e\) Pivotinversionen. Bearbeitet jede Zeilenoperation alle \(e+1\) Einträge, so erfordert die Pivotnormierung \(e(e+1)\) Multiplikationen. Für die Elimination in höchstens \(2e-1\) weiteren Zeilen pro Spalte kommen höchstens \(e(2e-1)(e+1)\) Multiplikationen und ebenso viele Subtraktionen hinzu. Die obere Schranke für alle Multiplikationen lautet \(2e^2(e+1)\). Für \(e=4\) erhält man vier Inversionen, 160 Multiplikationen und 140 Subtraktionen. Matrixaufbau und Polynomreduktion sind darin noch nicht enthalten.
+
+Die Spalten eines Blocks lassen sich schrittweise bilden. Aus \(R_j=Dx^j\bmod M\) gewinnt man \(R_{j+1}\) durch Verschiebung um eine Stelle und Subtraktion des führenden Vielfachen des normierten Polynoms \(M\). Ist \(\deg M=h\), so genügen nach der ersten Spalte jeweils höchstens \(h\) Multiplikationen und \(h\) Subtraktionen von Koeffizienten. Die drei Blockhöhen summieren sich zu \(2e\). Die Referenzimplementierung berechnet zur besseren Nachvollziehbarkeit jede Spalte durch direkte Division. Dann kann schon der Aufbau kubischen Aufwand in \(g\) verursachen.
+
+Bei dichter Darstellung benötigt die Division eines Polynoms vom Grad \(n\) durch eines vom Grad \(m\) höchstens \(n-m+1\) Eliminationsschritte an jeweils \(m+1\) Stellen. Im euklidischen Algorithmus summieren sich die Gradabnahmen teleskopisch. Sind die Grade durch ein konstantes Vielfaches von \(g\) beschränkt, ist der Gesamtaufwand quadratisch. Dasselbe gilt für die Aktualisierung der Bézout-Koeffizienten. Jeder Quotientengrad entspricht einer Gradabnahme. Die Multiplikation mit dem Quotienten erhöht den maximalen Koeffizientengrad höchstens um diesen Betrag, sodass die Summe aller Zuwächse jeden Zwischengrad linear beschränkt.
+
+Beide Verfahren verwenden dieselbe Reduktionsschleife. Die grobe Schranke von \(g\) Durchläufen mit jeweils quadratischem Aufwand ergibt kubischen Gesamtaufwand für die Schleife. Bei Geschlecht zwei wird sie höchstens einmal durchlaufen. Für eine geringe Zahl von Körperoperationen empfiehlt sich die klassische Komposition. Beim linearen Verfahren sind alle Bedingungen einzeln sichtbar, der Rang lässt sich ausdrücklich prüfen und für ein geliefertes Polynom lassen sich die Reste separat kontrollieren. Die Laufzeit beider Python-Verfahren hängt von den Eingabedaten ab.
+
+\section{Rechenbeispiele über endlichen Körpern}\label{worked-arithmetic-over-finite-fields}
+
+\subsection{Zwei Kurven mit sehr verschiedenen rationalen Punkten}\label{two-curves-with-very-different-rational-points}
+
+Wir betrachten \(C_3\) mit \(y^2=x^5+2x+1\) über \(\mathbb F_3\) und \(C_5\) mit \(y^2=x^5-x\) über \(\mathbb F_5\). Im ersten Körper gilt für jedes Element \(x^5=x\). Der Wert der rechten Seite ist daher stets eins. Im zweiten Körper ist er stets null. Abbildung~\ref{fig:finite} zeigt über jeder endlichen Abszisse des ersten Modells zwei rationale Punkte, beim zweiten Modell jeweils einen Verzweigungspunkt.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.96\linewidth,height=\textheight,keepaspectratio]{figures/finite.pdf}
+\caption{Alle affinen Koordinatenpaare in den Primkörpern mit drei und fünf Elementen. Der jeweilige Punkt im Unendlichen ist weggelassen. Die Punkte stehen für diskrete Körperelemente und werden nicht reell interpoliert.}
+\label{fig:finite}
+\end{figure}
+
+Als Polynome behalten die rechten Seiten den Grad fünf. Würde man \(x^5\) durch \(x\) ersetzen, weil die Werte auf dem Primkörper übereinstimmen, so gingen die Kurve und ihre Kontaktdaten verloren. Auf \(C_5\) ist die Ableitung \(-1\). Auf \(C_3\) müsste eine Nullstelle von \(f'\) die Gleichung \(x^4=-1\) erfüllen. Einsetzen in \(f\) ergäbe dann \(x+1=0\) im Widerspruch zu \(x^4=-1\). Beide Modelle sind glatt.
+
+Auf \(C_3\) liefern die sechs affinen Punkte zusammen mit dem Punkt im Unendlichen \(M=7\). Für die Zählung über der quadratischen Erweiterung schreiben wir \(\mathbb F_9=\mathbb F_3[i]\) mit \(i^2=-1\). Die von null verschiedenen Quadrate sind \(1,-1,i,-i\). Für diese vier Abszissen gelten \(x^4=1\) und \(f(x)=1\). Auch bei null hat das Polynom den Wert eins. Für die vier übrigen Abszissen ist \(x^4=-1\) und damit \(f(x)=x+1\). Durchläuft \(x\) die Werte \(\pm1\pm i\), so sind zwei der Funktionswerte Quadrate und zwei keine Quadrate. Einschließlich des Punkts im Unendlichen erhalten wir \(M_2=1+10+4=15\). Die obige Formel liefert \(N=29\).
+
+\subsection{Vierfacher Kontakt über der Abszisse null}\label{a-fourfold-contact-at-the-origins-abscissa}
+
+Der Punkt \(P=(0,1)\) auf \(C_3\) hat die Darstellung \((x,1)\). Nach der Steigungsrechnung in Abschnitt 3 ist sein Doppeltes \(D=(x^2,1+x)\). Die Addition von \(D\) zu sich selbst schreibt an der Stelle null Kontakt bis einschließlich Grad drei vor. Wir setzen \(L=1+x+ax^2+bx^3\). Ein Koeffizientenvergleich modulo \(x^4\) ergibt
+
+\[
+1+2a=0,\qquad 2a+2b=0.
+\]
+
+Im Grundkörper gilt also \(a=1,b=2\). Das Kompositionspolynom ist \(U=x^4\). Quadrieren und Subtrahieren liefert
+
+\[
+f-L^2=x^4(1+2x^2).
+\]
+
+Normieren ergibt \(V=x^2+2\). Im zugehörigen Restklassenring gilt \(x^2=1\) und \(L\) hat den Rest \(2\). Nach Spiegelung erhalten wir \(4[P]=(x^2+2,1)\). Die beiden Abszissen \(1,-1\) liegen auf dem Blatt mit Ordinate eins. Weder eine vierte Ableitung noch eine Division durch eine Fakultät war nötig.
+
+Dasselbe Beispiel lässt sich als Matrixrechnung nachvollziehen. Die ersten beiden Blöcke setzen jeweils den konstanten und den linearen Koeffizienten auf eins. Im letzten Block gelten \(C_0=2+2x\) und \(H=f+(1+x)^2\). Der Rest des letzteren Polynoms modulo \(x^4\) ist \(2+x+x^2\). Die Multiplikation des gesuchten Polynoms mit \(2+2x\) ergibt die Koeffizienten \(2,1,2+2a,2a+2b\). Der Vergleich liefert dieselbe Lösung. Die zusätzlichen Zeilen prüfen die Verträglichkeit der bereits bekannten Daten niedriger Ordnung.
+
+\subsection{Drei Kopien auf demselben Blatt}\label{three-copies-on-one-sheet}
+
+Wir behalten \(D=(x^2,1+x)\) bei und wählen \(E=(x(x+1),1)\). Bei null liegen beide Eingaben auf demselben Blatt. Es gelten \(d=1\) und \(U=x^3(x+1)\). Das Interpolationspolynom \(L=1+x+x^2\) hat an der Stelle \(-1\) den Wert eins und bei null den vorgeschriebenen dreifachen Kontakt. Durch Ausmultiplizieren erhält man
+
+\[
+f-L^2=x^3(x+1)^2.
+\]
+
+Nach der Division bleibt der Faktor \(x+1\). Der ausgegebene Punkt ist \((-1,-1)\). Die Abszisse \(-1\) war einmal vorgegeben und tritt im Rest nochmals auf. Ein Programm, das bereits bekannte Nullstellen verwirft, würde hier ein falsches Ergebnis liefern.
+
+Nun ersetzen wir \(E\) durch sein Inverses \((x(x+1),2)\). Der größte gemeinsame Teiler ist jetzt \(x\). Nach Kürzung gelten \(A=x\) und \(B=x+1\). Das lineare Polynom mit Wert eins bei null und zwei bei \(-1\) lautet \(1+2x\). Der Kompositionsgrad ist zwei, sodass wir ohne Spiegelung \((x(x+1),1+2x)\) erhalten. Dieser einzige Vorzeichenwechsel zeigt, weshalb die Kürzung der Gradentscheidung vorausgehen muss.
+
+\subsection{Eine irreduzible Eingabe und ein zerfallendes Ergebnis}\label{a-nonsplit-input-and-a-split-result}
+
+Wir verwenden wieder \(D\) und nehmen \(E=(x^2+1,1)\) hinzu. Das Polynom \(x^2+1\) hat keine Nullstelle im Grundkörper. Es teilt \(f-1=x(x^4-1)\), die Eingabe ist also zulässig. Das Polynom \(L=1+x+x^3\) hat bei null die vorgegebene lokale Entwicklung und modulo \(x^2+1\) den Rest eins. Der Quotient lautet
+
+\[
+\frac{f-L^2}{x^2(x^2+1)}=2+x+2x^2.
+\]
+
+Das zugehörige normierte Polynom ist \(x^2+2x+1=(x+1)^2\). Der Rest von \(-L\) lautet \(2x\). Aus einem nicht zerfallenden Paar und einem mehrfachen Punkt ist also ein mehrfacher rationaler Punkt entstanden. Hätte man nur die Koordinatenlisten der Punkte im Grundkörper verglichen, wäre ein ganzer Summand entfallen.
+
+\subsection{Schrittweise Skalarmultiplikation}\label{a-scalar-trace}
+
+Für \(13=(1101)_2\) lauten die aufeinanderfolgenden Präfixwerte \(1,3,6,13\). Auf \(C_3\) liefert der Binäralgorithmus mit Eingabe \([P]\) die folgenden Zwischenpaare.
+
+\[
+\begin{array}{c|l|l}
+h&u&v\\ \hline
+0&1&0\\
+1&x&1\\
+2&x^2&1+x\\
+3&x^2+2x+1&x\\
+6&x^2+2x+2&x\\
+12&x^2+x&2+x\\
+13&x+1&1
+\end{array}
+\]
+
+Die Zeile für zwei entsteht beim Verdoppeln vor der Addition für das zweite Bit. Für drei dividiert man \(f-(1+x+x^2)^2\) durch \(x^3\) und spiegelt modulo \((x+1)^2\). Bei sechs bestimmt die Verdopplung dieses Paares den Graphen. Die Zeile für zwölf enthält einen Punkt über null mit Ordinate zwei. Er hebt den letzten Summanden auf. Übrig bleibt der Punkt über \(-1\) mit Ordinate eins. Hier führt eine Addition der Gewichte zwei und eins zu einem Punkt. Satz 3 zählt ausschließlich Fälle, in denen beide Eingaben Gewicht zwei besitzen.
+
+\subsection{Zwei Reduktionen bei Geschlecht drei}\label{two-reductions-in-genus-three}
+
+Bei einer Kurvengleichung siebten Grades kann das Interpolationspolynom Grad fünf haben. Dann genügt ein einziger Reduktionsschritt nicht mehr immer. Wir wählen \(f=x^7+x+1\) über \(\mathbb F_3\) und verdoppeln \((x^3,1+2x+x^2)\). Die Ableitung \(x^6+1\) hat mit \(f\) wegen \(f-xf'=1\) keine gemeinsame Nullstelle. Die lokale Fortsetzung bis zum fünften Grad ergibt
+
+\[
+U=x^6,\qquad L=1+2x+x^2+x^3+2x^4+x^5.
+\]
+
+Der erste Quotient lautet \(x+2x^3+2x^4\). Normieren und Spiegeln ergibt
+
+\[
+U_1=x^4+x^3+2x,\qquad L_1=2+x^2.
+\]
+
+Die Identität \(f-L_1^2=x^7+2x^4+2x^2+x\) liefert den zweiten Quotienten \(x^3+2x^2+x+2\). Die neue Ordinate ist \(1+2x^2\). Die Grade durchlaufen die Folge \(6,4,3\). Dieses Beispiel prüft die Schleifenbedingung nach einer erfolgreichen Spiegelung. Eine vorzeitige Rückgabe hätte zwar die Klasse erhalten, aber die zugesicherte kanonische Form verfehlt.
+
+\section{Experimente und Reproduzierbarkeit}\label{experiments-and-reproducibility}
+
+\subsection{Umfang der endlichen Prüfungen}\label{coverage-of-the-finite-checks}
+
+Für jeden Grad \(j\) von null bis \(g\) wählen wir alle \(p^j\) möglichen Vektoren der unteren Koeffizienten eines normierten Polynoms \(u\) vom Grad \(j\). Dazu wählen wir jeweils alle \(p^j\) Vektoren der Länge \(j\) für \(v\). Wir normalisieren letztere und behalten genau die Paare mit \(u\mid f-v^2\). Vor dem Filtern beträgt die Zahl der Kandidaten
+
+\[
+1+p^2+\cdots+p^{2g}=\frac{p^{2g+2}-1}{p^2-1}.
+\]
+
+Für ein Polynom vom Grad kleiner als \(j\) gibt es genau eine Ergänzung durch Nullen auf Länge \(j\). Das Entfernen der abschließenden Nullen erzeugt daher keine Duplikate. Die Eindeutigkeit der Repräsentanten garantiert die vollständige Erfassung. Das Prüfprogramm kontrolliert zusätzlich, dass die gespeicherten Tupel verschieden sind.
+
+Für jedes geordnete Paar der gefundenen Klassen berechnet das Programm die lineare Lösung, protokolliert Komposition und Reduktionen, prüft die Teilbarkeit der Norm und vergleicht das Ergebnis mit dem Bézout-Verfahren. Jedes Ergebnis muss ein gültiges reduziertes Paar sein. Für jedes Tripel prüft das Programm die Assoziativität anhand der gespeicherten Additionstabelle. Ein fehlendes Ergebnis würde beim Nachschlagen auffallen. Da die Tabelle vor der Kommutativitätsprüfung entsteht, werden beide Reihenfolgen tatsächlich berechnet.
+
+Für jede Klasse prüft das Programm außerdem das neutrale Element, das Inverse und die Vielfachen von \(-13\) bis \(13\) durch Vergleich mit wiederholter Addition und Spiegelung. Die Schleife über alle Tripel prüft eine Eigenschaft der berechneten Operation unabhängig von den beiden Herleitungen des Interpolationspolynoms. Sie allein kann die Zugehörigkeit zur gewünschten Kurve nicht belegen. Dazu dienen der Divisorenbeweis und die direkte Zählung der Quartiken.
+
+\subsection{Gemessene Häufigkeiten}\label{the-measured-tables}
+
+Die folgenden Zeilen verwenden \(f=x^5+ax+b\). Die Größen \(R_0,R_1\) zählen Aufrufe mit null beziehungsweise einem Reduktionsschritt. Die letzte Spalte \(F\) gibt für jeden affinen Punkt die Anzahl geordneter Eingabepaare vollen Gewichts an. In jeder Zeile gilt \(R_0+R_1=N^2\).
+
+\[
+\begin{array}{r|rr|rr|rr|r}
+p&a&b&M&N&R_0&R_1&F\\ \hline
+3&2&1&7&29&295&546&17\\
+3&-1&0&4&8&46&18&2\\
+5&1&1&6&36&226&1070&26\\
+5&2&1&6&26&196&480&16\\
+5&-1&0&6&16&166&90&6\\
+7&2&1&10&66&916&3440&48\\
+7&-1&0&8&64&526&3570&50
+\end{array}
+\]
+
+In der ersten Zeile gelten \(m=6\), \(B_0=22\) und \(F=17\). Die beiden Beiträge zu (6) sind \(204\) und \(484-22-120=342\). Ihre Summe beträgt \(546\). In der fünften Zeile sind \(m=5\) und \(B_0=10\). Hier ergeben sich \(60\) und \(100-10-60=30\). Der Anteil der Additionen mit Reduktion kann sich also trotz gleichen Grades der Kurvengleichung erheblich unterscheiden.
+
+Das Kontrollmodell vom Geschlecht drei mit \(x^7+x+1\) über \(\mathbb F_3\) besitzt 34 reduzierte Klassen. Von den 1156 geordneten Paaren erfordern 244 keine Reduktion, 560 eine und 352 zwei. Das Kontrollmodell vom Geschlecht eins mit \(x^3+x+1\) über \(\mathbb F_5\) hat neun Klassen. Die entsprechenden ersten beiden Anzahlen sind 25 und 56. Insgesamt umfassen die neun geprüften Tabellen 12\,822 geordnete Paare und 682\,902 geordnete Tripel. Gezählt werden Eingaben mit zugelassenen Wiederholungen.
+
+\subsection{Eine Kontrolle ohne Komposition}\label{a-check-which-bypasses-composition}
+
+Im zweiten Experiment durchlaufen wir alle Polynome \(L\) vom Grad höchstens zwei und alle Abszissen \(a\). Gilt \(f(a)=L(a)^2\), markieren wir das Ergebnis \((a,-L(a))\). Für diesen Graphen und diese Abszisse prüfen wir durch Division, welche normierten quadratischen Polynome den Quotienten \((f-L^2)/(x-a)\) teilen. Ihre Anzahl addieren wir zum Zähler des markierten Punkts. Dieses Verfahren verwendet weder Gruppenaddition noch die Berechnung eines größten gemeinsamen Polynomteilers.
+
+\textbf{Algorithmus 7. Direkte Zählung markierter Graphen.}
+
+\begin{verbatim}
+MARKED(f,K)
+    counts := Nullabbildung auf den affinen Punkten
+    histogram := Nullabbildung auf den ganzen Zahlen
+    für jedes Tripel (l0,l1,l2) über K
+        L := l0 + l1*X + l2*X^2
+        für jedes a in K
+            (T,r) := DIVIDE(f-L^2, X-a)
+            falls r ungleich 0, weiter zum nächsten a
+            k := 0
+            für jedes Paar (c,d) über K
+                falls rem(T, X^2+c*X+d) = 0 dann k := k+1
+            counts[(a,-L(a))] += k
+            histogram[k] += 1
+    Rückgabe counts und histogram
+\end{verbatim}
+
+Zu jedem affinen Punkt gehören \(q^2\) Graphen, denn die beiden übrigen Koeffizienten legen den konstanten Term fest. Das Histogramm zählt daher \((M-1)q^2\) markierte Graphen. Seine gewichtete Summe muss \((M-1)F\) betragen. In derselben Reihenfolge der Modelle wie oben erhielten wir
+
+\[
+\begin{array}{r|rrrrrr|r}
+\text{Zeile}&0&1&2&3&4&6&\text{gewichtete Summe}\\ \hline
+1&12&0&30&6&6&0&102\\
+2&24&0&3&0&0&0&6\\
+3&60&0&65&0&0&0&130\\
+4&85&0&40&0&0&0&80\\
+5&120&0&0&0&0&5&30\\
+6&267&4&132&4&26&8&432\\
+7&170&6&161&2&4&0&350
+\end{array}
+\]
+
+Die Spalten entsprechen den Werten von \(\nu_2\). Im fünften Modell sind alle affinen rationalen Punkte Verzweigungspunkte. Der Nullgraph liefert alle fünf markierten Quartiken mit jeweils sechs Möglichkeiten, denn \(x^5-x\) zerfällt in fünf verschiedene Linearfaktoren. Damit ist die gesamte gewichtete Summe ausgeschöpft. Für jeden anderen markierten Graphen gibt es folglich keine Möglichkeit. Eine gleichverteilte Wahl des Graphen lieferte in diesem Beispiel meist keine Zerlegung.
+
+\subsection{Eine Faser von Hand}\label{one-fibre-by-hand}
+
+Für \(P=(0,1)\) auf \(C_3\) ist das Interpolationspolynom \(L=2+\lambda x+\mu x^2\). Ausmultiplizieren ergibt
+
+\[
+T=x^4-\mu^2x^3-2\lambda\mu x^2
+-(\lambda^2+\mu)x+(2-\lambda).
+\]
+
+Indizieren wir die Zeilen mit \(\lambda\) und die Spalten mit \(\mu\), so erhalten wir die neun Anzahlen
+
+\[
+\begin{array}{c|rrr}
+&0&1&2\\ \hline
+0&2&2&2\\
+1&0&2&0\\
+2&2&4&3
+\end{array}
+\]
+
+Links oben besitzt \(x^4-1=(x^2-1)(x^2+1)\) genau die beiden angegebenen quadratischen Teiler. Rechts unten ist \(T=x^2(x+1)^2\). Die Teiler \(x^2\), \(x(x+1)\) und \((x+1)^2\) liefern drei Möglichkeiten. Der mittlere Teiler ist bei der Bildung des komplementären Teilers ein Fixpunkt. Unten in der Mitte ergibt \(T=x(x+1)(x-1)^2\) nach der Nullstellenformel vier Teiler. Die Summe aller neun Einträge ist wie erwartet \(17\).
+
+Die Grenzen der Experimente sind bewusst gewählt. Die Probedivision ist bei \(q=7\) eine gut nachvollziehbare Kontrolle der quadratischen Teiler. Schon die äußere Schleife über die Graphen wächst wie \(q^3\) und die Anzahl der Gruppentripel wie \(N^3\). Diese Prüfverfahren eignen sich für kleine Beispiele. Die eigentliche Arithmetik erfordert keine Aufzählung der Gruppe.
+
+\subsection{Wiederholung der Messungen}\label{repeating-the-measurements}
+
+Führen Sie die folgenden Befehle im Projektverzeichnis aus. Für die Arithmetik genügt die Python-Standardbibliothek. Das zweite Skript deklariert seine Abhängigkeiten direkt im Quelltext. Der letzte Befehl erzeugt beide Formate jeder Abbildung neu.
+
+\begin{verbatim}
+python3 -B python/verify.py
+uv run python/test_licence.py
+uv run paper/figures/generate_figures.py
+\end{verbatim}
+
+Die Prüfbedingungen müssen aktiviert sein. Das erste Skript verweigert die Ausführung im optimierten Modus. Die ausgegebenen Tupel enthalten Koeffizienten in aufsteigender Reihenfolge. Negative Körperelemente erscheinen als kleinste nichtnegative Reste. So steht in der fünften Zeile für \(-1\) der Wert \(4\). Die Datei \texttt{research/Tables.txt} hält die Ausgabe fest. Die arithmetischen Tabellen enthalten keine Zufallsbeispiele. Die Lizenzdemonstration erzeugt bei jedem Aufruf neue Schlüssel und damit andere Zeichenfolgen.
+
+Beide Kompositionsverfahren verwenden dieselben Polynomoperationen, dieselbe Normierung und Eingabeprüfung sowie die gesamte Reduktionsroutine gemeinsam. Ihre Übereinstimmung schließt einen gemeinsamen Fehler in diesen Teilen nicht aus. Deshalb ergänzen die Handrechnung, die Graphenzählung und Gleichung (6) den Vergleich. Die allgemeinen Beweise bleiben für die Gültigkeit außerhalb der Testfälle erforderlich.
+
+\section{Ein Lizenzcode zur Eingabe durch den Kunden}\label{a-licence-a-customer-can-enter}
+
+\subsection{Was soll die Software prüfen?}\label{what-the-product-should-decide}
+
+Ein Anbieter verkauft Produkt 42 mit einer bis zu einem bestimmten Tag gültigen Lizenz. Der Kunde erhält einen Code und darf die Software auch ohne Netzverbindung installieren. Das Produkt soll prüfen, ob der Anbieter die angegebene Seriennummer für dieses Produkt und bis zu diesem Tag autorisiert hat. Wer die Anwendung erhält, kann auch auf die darin enthaltenen Prüfdaten zugreifen. Deshalb enthält die Anwendung einen öffentlichen Prüfschlüssel. Der private Signaturschlüssel bleibt beim Anbieter.
+
+Dieses Kapitel beschreibt zwei getrennt wählbare Varianten. Die Laborvariante verwendet die oben entwickelte Arithmetik für Geschlecht zwei und führt die vollständige Prüfgleichung vor. Die reguläre Offlinevariante überlässt das Signieren und Prüfen der Ed25519-Implementierung der Python-Bibliothek \texttt{cryptography}~\cite{RFC8032,pyca}. Nur diese zweite Variante kommt als Grundlage für einen praktischen Einsatz infrage. Sie ist von der kleinen Jacobi-Varietät unabhängig.
+
+Eine Prüfsumme kann versehentliche Eingabefehler erkennen. Eine öffentlich bekannte Prüfsummenregel belegt jedoch keine Freigabe durch den Anbieter. Mit einem vertrauenswürdigen öffentlichen Schlüssel lässt sich dagegen eine Signatur über genau die Bytes prüfen, die die Lizenz beschreiben. Gegenüber einer unsignierten Seriennummer gewinnt man so eine Möglichkeit, die Herkunft der Freigabe zu prüfen. Aus der Wahl einer komplizierteren Kurve allein folgt keine zusätzliche Sicherheit.
+
+Auch ein gültiger Code lässt sich kopieren. Die Ablaufprüfung hängt von der Verlässlichkeit der Zeitquelle ab. Eine vollständig offline arbeitende Installation kann von einem neuen Widerruf erst erfahren, wenn sie aktualisierte Informationen erhält. Die Meldung an den Kunden sollte daher genau angeben, was feststeht. Die Lizenz wurde für dieses Produkt ausgestellt und liegt nach der verwendeten Uhr innerhalb ihrer Gültigkeitsdauer.
+
+\subsection{Die zu signierenden Daten}\label{the-data-to-be-signed}
+
+Beide Varianten kodieren dieselbe 15~Byte lange Nachricht \(M\). Die ganzen Zahlen sind vorzeichenlos, das höchstwertige Byte steht zuerst. Die Positionen beginnen bei null.
+
+\[
+\begin{array}{r|r|l|l}
+\text{Position}&\text{Byte}&\text{Feld}&\text{Bedingung}\\ \hline
+0&1&\text{Version}&1\\
+1&2&\text{Produkt}&1\text{ bis }65535\\
+3&4&\text{letzter Tag}&\text{UTC-Tag einschließlich}\\
+7&8&\text{Seriennummer}&\text{positiv}
+\end{array}
+\]
+
+Tag null ist der 1.~Januar 1970. Der letzte gültige Tag wird in ganzen UTC-Tagen seit diesem Datum angegeben. Im Beispiel hat das Produkt die Nummer 42, der letzte Tag ist 22000 und die Seriennummer 123456. In hexadezimaler Darstellung ergibt sich folgende Nachricht, wobei Leerzeichen die Felder trennen.
+
+\begin{verbatim}
+01 002a 000055f0 000000000001e240
+\end{verbatim}
+
+Das feste Format vermeidet Mehrdeutigkeiten bei Leerzeichen, Vorzeichen, regionalen Einstellungen und Feldreihenfolge. Die Seriennummer ist eine öffentliche Kennung. Das Format bietet keine Vertraulichkeit. Benötigt der Anbieter Kundendaten, kann er die Zuordnung zwischen Seriennummer und Kunde außerhalb der Lizenz verwalten.
+
+Die Eingabe der Signaturfunktion enthält eine feste Kennung der jeweiligen Variante, abgeschlossen durch ein Nullbyte. Die beiden Kennungen sind verschieden. Ihre genauen Bytefolgen stehen im Quelltext. Welche Prüfung aufgerufen wird, legt das Produkt über eine vertrauenswürdige Konfiguration fest. Der Kunde kann durch Änderung eines Bytes keine schwächere Prüfung auswählen. Insbesondere führt eine fehlgeschlagene Ed25519-Prüfung nicht zu einem zweiten Versuch mit dem Laborverfahren.
+
+\subsection{Ein vollständiger Versuch mit der hyperelliptischen Gruppe}\label{a-complete-experiment-with-the-hyperelliptic-group}
+
+Der Versuch verwendet die 29 Klassen von \(C_3\). Wir bezeichnen mit \(G\) die Klasse des Punkts \((0,1)\). Wegen der Eindeutigkeit der reduzierten Darstellung ist sie von null verschieden. Da die Gruppenordnung prim ist, gilt \(29G=0\) und jede von null verschiedene Klasse erzeugt die Gruppe. Diese Eigenschaften dienen der Prüfung eines kleinen Beispiels. Die gewählten Parameter bieten keine praktische Sicherheit.
+
+Die Demonstration verwendet eine Gleichung nach dem Schnorr-Prinzip. Die Antwort enthält ein Pluszeichen, und in den Prüfwert geht die Nachricht ein. Die zugrunde liegende Identifikationsgleichung findet sich mit einer eigenen Vorzeichenkonvention in~\cite[Abschnitt 3]{RFC8235}. Das hier gewählte Lehrbeispiel verwendet ein eigenes Format. Eine Kompatibilität mit diesem Dokument wird nicht beansprucht.
+
+Ein von null verschiedenes reduziertes Paar stellen wir durch die fünf Bytes \(n,u_0,u_1,v_0,v_1\) dar. Dabei ist \(n\) der Grad des ersten Polynoms. Wir lassen seine führende Eins weg, speichern die übrigen Koeffizienten in aufsteigender Reihenfolge und füllen beide Listen mit Nullen auf. Bei Grad eins müssen beide ungenutzten Positionen null sein. Der Dekodierer rekonstruiert die Polynome, prüft Teilbarkeit und Schranken und vergleicht die erneute Kodierung mit der Eingabe. So erkennt er abweichende Füllbytes und nichtkanonische Reste. Beispielsweise hat \(G\) die Kodierung \texttt{01\ 00\ 00\ 01\ 00}.
+
+Wir wählen den geheimen Skalar \(a\) gleichverteilt zwischen eins und 28. Die öffentliche Klasse lautet \(Y=aG\). Für jeden Versuch wählen wir unabhängig einen neuen Wert \(k\) aus demselben Bereich und bilden \(R=kG\). Zur Berechnung von \(e\) wenden wir SHA-256 auf die Laborkennung, die Kodierungen von \(R,Y\) und die Nachricht in dieser Reihenfolge an. Den Hashwert lesen wir als ganze Zahl mit dem höchstwertigen Byte zuerst und nehmen den Rest modulo 29. Die Antwort lautet
+
+\[
+s=(k+ea)\bmod 29.
+\]
+
+Der Lizenzdatensatz enthält \(M\), die Kodierung von \(R\) und ein Byte für \(s\). Die Werte \(a\) und \(k\) bleiben beim Aussteller. Der Prüfer kennt \(Y\) bereits.
+
+\textbf{Algorithmus 8. Ausstellung und Prüfung im Labor.}
+
+\begin{verbatim}
+LAB-ISSUE(a,M)
+    fordere 1 <= a < 29
+    ziehe ein neues k gleichverteilt von 1 bis 28
+    Y := MULTIPLY(a,G)
+    R := MULTIPLY(k,G)
+    e := CHALLENGE(R,Y,M)
+    s := (k+e*a) mod 29
+    Rückgabe TEXT(M || PACK(R) || BYTE(s))
+
+LAB-VERIFY(Y,code,product,day)
+    dekodiere genau 21 Byte, sonst Ablehnung
+    lies M, R, s und prüfe die Punktkodierung
+    fordere Y gültig und ungleich 0 und s < 29
+    e := CHALLENGE(R,Y,M)
+    fordere MULTIPLY(s,G) = ADD(R,MULTIPLY(e,Y))
+    Rückgabe POLICY(M,product,day)
+\end{verbatim}
+
+\textbf{Aussage 5 (Annahme einer korrekt erzeugten Antwort).} Für eine gültige Nachricht, übereinstimmende öffentliche Daten und erfüllte Lizenzbedingungen akzeptiert das Laborverfahren die Antwort des Ausstellers.
+
+\textbf{Beweis.} Nach Division mit Rest gibt es eine nichtnegative ganze Zahl \(t\) mit \(k+ea=s+29t\). Aus der Gruppenwirkung folgt
+
+\[
+R+eY=kG+e(aG)=(k+ea)G=sG+t(29G)=sG.
+\]
+
+Die Bytekodierung ist auf den zulässigen Paaren injektiv. Der Grad bestimmt die Position der weggelassenen führenden Eins und alle anderen Koeffizienten liegen vor. Der Prüfer rekonstruiert daher dasselbe \(R\) und berechnet den Hashwert aus denselben Bytes. Damit folgt die Annahme der Antwort.
+
+Diese Aussage beweist die Korrektheit des Rechenwegs. Sie sagt nichts darüber aus, wie schwierig es ist, ohne Berechtigung eine Signatur zu erzeugen. Die Laufzeit der Skalarmultiplikationen und Polynomdivisionen in diesem Python-Versuch ist datenabhängig. An der kleinen Gruppe lässt sich die Mathematik im Einzelnen verfolgen. Der Laborschlüssel hat nur 28 zulässige Werte. Die Tests erfassen sie alle.
+
+\subsection{Die Offlinevariante mit digitaler Signatur}\label{the-offline-signature-profile}
+
+Ed25519 verwendet eine Signatur von 64~Byte und einen öffentlichen Schlüssel von 32~Byte~\cite[Abschnitt 5.1]{RFC8032}. Der öffentliche Schlüssel gehört zur vertrauenswürdig ausgelieferten Anwendung. Der Anbieter signiert die Kennung der Variante gefolgt von der 15~Byte langen Nachricht. Der Kunde erhält die Nachricht und die vollständige Signatur. Der öffentliche Schlüssel ist kein Bestandteil des Codes.
+
+\textbf{Algorithmus 9. Offline prüfbare Lizenz.}
+
+\begin{verbatim}
+ISSUE(signing_key,product,last,serial)
+    M := fixed_width_fields(1,product,last,serial)
+    signature := Ed25519.Sign(signing_key, label || M)
+    Rückgabe TEXT(M || signature)
+
+VERIFY(trusted_key,code,expected_product,today)
+    bytes := DECODE(code,79) oder Ablehnung
+    M := erste 15 Byte
+    signature := übrige 64 Byte
+    fordere Ed25519.Verify(trusted_key,label || M,signature)
+    Rückgabe POLICY(M,expected_product,today)
+
+POLICY(M,expected_product,today)
+    lies version, product, last und serial aus M
+    fordere version = 1 und product > 0 und serial > 0
+    fordere product = expected_product
+    fordere 0 <= today <= last
+    Rückgabe serial
+\end{verbatim}
+
+Die Anwendung nutzt die Bibliotheksfunktionen für Schlüsselerzeugung, Signatur und Prüfung einschließlich der zugrunde liegenden Ed25519-Arithmetik. Eine ungültige Signatur löst eine Ausnahme aus, die das Kommandozeilenprogramm als Ablehnung behandelt. Signaturprüfung und Lizenzbedingungen lassen sich getrennt beobachten. Ein echter Datensatz für Produkt 42 bleibt auch bei Vorlage für Produkt 41 eine gültig signierte Aussage. Er erteilt für Produkt 41 jedoch keine Berechtigung.
+
+Die Installation liefert das erwartete Produkt und den aktuellen Tag. In einer realen Anwendung müssen das Produkt oder sein Dienst die Schlüsselwahl, die Produktkennung und den Umgang mit der Zeitquelle kontrollieren. Für reproduzierbare Tests sind diese Angaben über Kommandozeilenoptionen zugänglich. Wer zugleich mit dem Code auch den Prüfschlüssel vorgibt, kann lediglich die Übereinstimmung mit diesem Schlüssel prüfen. Ein unabhängiger Nachweis der Identität des Anbieters fehlt dann.
+
+\subsection{Wie lang wird ein Lizenzcode?}\label{how-long-is-a-code}
+
+Wir kodieren die Bytes mit dem Base32-Alphabet aus RFC~4648~\cite[Abschnitt 6]{RFC4648}. Bei der hier festgelegten Länge entfallen die abschließenden Füllzeichen. Jedes Zeichen trägt fünf Bits. Für \(n\) Byte werden also \(\lceil 8n/5\rceil\) Zeichen benötigt. Je fünf Zeichen bilden eine Gruppe. Zwischen den Gruppen steht ein Bindestrich. Der Dekodierer akzeptiert die gruppierte und die durchgehende Schreibweise in Groß- und Kleinbuchstaben. Er prüft Länge, Alphabet und Position der Trennzeichen. Durch erneutes Kodieren kontrolliert er die ungenutzten Bits am Ende.
+
+Die Laborvariante umfasst 21~Byte. Sie benötigt 34 Zeichen und sechs Bindestriche. Die signierte Offlinevariante umfasst 79~Byte und benötigt 127 Zeichen und 25 Bindestriche. Beide Codes lassen sich einfügen, aber der zweite ist mühsam abzutippen. Der Unterschied ergibt sich aus den Größen dieser beiden konkreten Formate. Er erlaubt keinen allgemeinen Vergleich der Kurvenfamilien.
+
+Eine kurze Eingabe und eine Offlineprüfung sind zwei getrennte Anforderungen. Besteht bei der Installation eine Netzverbindung, kann ein Dienst einen kurzen einlösbaren Verweis gegen die vollständige signierte Lizenz tauschen. Der Dienst muss Einlösung, Authentifizierung, Begrenzung der Anfragen und Wiederherstellung regeln. Die installierte Software kann die gespeicherte Lizenz anschließend offline prüfen. Bei einer isolierten Installation lässt sich die vollständige Signatur als Lizenzdatei oder über die Zwischenablage übertragen. In beiden Fällen bleibt die Signatur ungekürzt. Der Prototyp implementiert die eigenständig prüfbare Textform.
+
+\subsection{Eingabe aus Kundensicht}\label{trying-the-customer-workflow}
+
+Starten Sie im Projektverzeichnis eine der beiden Demonstrationen.
+
+\begin{verbatim}
+uv run python/licence.py --lab-enter
+uv run python/licence.py --enter
+\end{verbatim}
+
+Jeder Aufruf erzeugt neue Schlüssel und gibt zwei Codes aus. Beim ersten Befehl kopieren Sie den Wert hinter \texttt{Lab\ only} ohne die Bezeichnung in die Eingabeaufforderung. Beim zweiten verwenden Sie den Wert hinter \texttt{Offline\ ticket}. Eine gültige Eingabe liefert die Seriennummer 123456. Die interaktiven Beispiele verwenden Tag 21000. Ein neuer Aufruf erzeugt einen anderen Schlüssel. Bewahren Sie deshalb die Codes jeweils mit den zugehörigen öffentlichen Daten auf.
+
+Für die Prüfung in einem getrennten Prozess übernehmen Sie den vom Aussteller ausgegebenen öffentlichen Ed25519-Schlüssel. Setzen Sie seinen Hexadezimalwert im folgenden Befehl an die Stelle von \texttt{PUBLIC\_HEX}.
+
+\begin{verbatim}
+uv run python/licence.py --public-hex PUBLIC_HEX --product 42 --day 21000
+\end{verbatim}
+
+Fügen Sie an der Eingabeaufforderung den Offlinecode ein. Dieser Aufruf erzeugt keinen Signaturschlüssel. Ohne Tagesangabe wird der aktuelle UTC-Tag verwendet. In einem ausgelieferten Produkt würde der vertrauenswürdige Schlüssel getrennt von der Kundeneingabe verteilt. Das Beispiel verwirft den temporären Signaturschlüssel nach der Ausstellung. Es enthält weder einen dauerhaften Signaturdienst noch einen Schlüsselspeicher.
+
+\subsection{Akzeptanztests und ihre Grenzen}\label{acceptance-tests-and-their-limits}
+
+Jeder Test verwendet ein neues Schlüsselpaar und vergleicht bei erfolgreicher Prüfung die ausgegebene Seriennummer mit der ausgestellten. Der letzte gültige Tag wird akzeptiert, der Folgetag abgelehnt. Die Tests verlangen außerdem die Ablehnung bei falschem Produkt, einem anderen öffentlichen Schlüssel, fehlerhafter Schreibweise, verkürztem Code und Übergabe eines Laborcodes an die Offlineprüfung.
+
+Für jede der 79 Bytepositionen eines signierten Datensatzes ändert der Test das niederwertigste Bit, kodiert den Datensatz erneut und verlangt eine Ablehnung durch die Signaturprüfung. So prüft er die Bindung der Nachricht und die Fehlerbehandlung an jeder Position dieses Beispiels. Aus diesem endlichen Regressionstest lässt sich keine statistische Fälschungswahrscheinlichkeit ableiten.
+
+Die Laborvariante zeigt, an welcher Stelle die geometrische Addition in eine vom Kunden ausführbare Prüfung eingeht. Die zweite Variante zeigt, wie eine Anwendung die Signatur einer gepflegten Bibliothek überlässt. Für einen Betrieb wären zusätzlich eine geschützte Ausstellung, Verteilung und Wechsel öffentlicher Schlüssel, Unterstützung älterer Versionen und Regeln für Verlängerungen und verlorene Codes erforderlich. Diese Betriebsfragen liegen außerhalb des Versuchs.
+
+\section{Reichweite der Formalisierung}\label{what-the-formalization-establishes}
+
+\subsection{Die Schnittstelle zwischen Geometrie und Algebra}\label{an-interface-between-geometry-and-algebra}
+
+Die Lean-Datei trennt die vorausgesetzten Identitäten von ihren Folgerungen. Das sieht man am Prädikat \texttt{Contact} über einem beliebigen kommutativen Ring \(R\). In der Anwendung ist \(R=K[x]\). Die Variablen \texttt{a,b,c,h} bezeichnen \(A,B,C_0,H\) und die Variable \texttt{l} steht für \(L\). Die Zeugen \(i,j,k\) sind exakte Quotienten. Das formale Prädikat benötigt weder Division noch Nullstellenberechnung noch eine Zeichnung.
+
+Die Aussage \texttt{construct} setzt eine Bézout-Identität und die beiden Gleichungen (2) voraus. Sie liefert explizit den Graphen von \(L_0\). Die gesonderte Aussage \texttt{cancel\_eq} gewinnt die erste Gleichung in (2) aus den definierenden Quotientenidentitäten in einem Integritätsbereich mit von null verschiedenem \(d\). Vertauschen der Eingaben ergibt die zweite. Der größte gemeinsame Teiler im Manuskript ist normiert, also ist \(d\) tatsächlich ungleich null. Die Existenz der Bézout-Koeffizienten folgt im Text aus dem euklidischen Algorithmus.
+
+Die Aussage \texttt{unique\_mod} beweist die Teilbarkeit von \(L-L_0\) durch \(AB\). Für die Umkehrung überträgt \texttt{shift} die Zeugen auf jeden anderen Repräsentanten. Die zusammenfassende Aussage \texttt{contact\_iff} charakterisiert die gesamte Lösungsmenge. Damit wird die Rolle der Ringvoraussetzung sichtbar. Mit den angegebenen Identitäten lässt sich die Restklasse in jedem kommutativen Ring beschreiben. Die Wahl des eindeutigen Repräsentanten mit beschränktem Grad ist ein zusätzlicher Schritt im Polynomring.
+
+Die Normrechnung in \texttt{norm\_factor} verwendet die beiden Identitäten für \(dC_0\) und \(dH\). Sie benötigt weder die Bézout-Relation noch einen Integritätsbereich. Liegen für einen Graphen die drei Quotienten der Kontaktbedingungen vor, lässt sich die Normidentität unabhängig von der Konstruktion des Graphen prüfen. Deshalb sind die drei Gleichungen auch dann nützlich, wenn der erweiterte euklidische Algorithmus das Ergebnis direkt berechnet.
+
+\subsection{Grenzen der formalen Beweise zu Grad und Anzahl}\label{the-descent-and-counting-boundaries}
+
+Die Identität \texttt{reflect} setzt eine exakte Zerlegung \(f-L^2=u z\) voraus. Nach der Normierung wählt man \(z=V\) und \(u=cU\). Die Variable \(q\) ist ein beliebiges Polynom mit \(W=-L+Vq\). Daraus folgt die Teilbarkeit der gespiegelten Norm. Die Aussagen \texttt{descent} und \texttt{degree\_four} prüfen die ganzzahligen Ungleichungen, sobald die Gradformel vorliegt. Für das Nullpolynom ergibt sich im Maximum mit \(k=0\) derselbe Wert wie mit dem Grad \(-\infty\).
+
+Die punktweise Gleichheit \texttt{fibre\_indicator} ist eine ganzzahlige Identität für zwei Zugehörigkeitstests. Summation und Variablenwechsel durch \(x\mapsto z-x\) ergeben \texttt{fibre\_count}. Die Aussage gilt für jede entscheidbare Teilmenge einer endlichen abelschen Gruppe. Der Satz \texttt{point\_fibre} setzt voraus, dass die Null und das von null verschiedene Ziel in der Teilmenge liegen und jede Zerlegung des Ziels innerhalb dieser Menge einen Nullsummanden enthält. Er wertet die verbleibende Summe zu zwei aus. Der Beweis von Satz 3 prüft diese Voraussetzung für \(\Theta\) anhand der reduzierten Repräsentanten.
+
+Eine Formalisierung des gesamten geometrischen Arguments müsste zusätzlich die glatte Kurve, ihre lokalen Ordnungen, die Hauptdivisorrechnung und die Entsprechung zwischen reduzierten Paaren und festen Divisorklassen behandeln. Diese Beweise stehen im Text. Keine Lean-Deklaration dieses Projekts setzt die Korrektheit einer Python-Funktion voraus oder identifiziert ein Tupel durch bloße Definition mit einer Divisorklasse. Auch die Bijektion für markierte Quartiken und die Zählung der Reduktionsschritte sind im Text bewiesen.
+
+\subsection{Skalare und Annahme einer Lizenz}\label{scalars-and-licence-acceptance}
+
+Der Satz \texttt{bit\_step} beschreibt das Anhängen eines einzelnen Bits. Der Satz \texttt{scan} überträgt den Schritt auf eine Liste mit beliebigem Präfixwert. Die Verallgemeinerung des Präfixes ist nötig, weil der rekursive Aufruf beim aktualisierten Wert beginnt. Für den Beweis genügt ein additives kommutatives Monoid, da die Verarbeitung nichtnegativer Skalare nur die Addition verwendet. Für negative Skalare kommt die Inversenbildung in der Gruppe hinzu.
+
+Die Aussage \texttt{licence\_equation} setzt \(nG=0\) und \(k+ea=s+qn\) über den natürlichen Zahlen voraus. Für \(n=29\) liefern die Ordnungsrechnung im Text und der Quotient der Division mit Rest die Voraussetzungen. Lean beweist die Gleichung, die das Laborverfahren prüft. Schlüsselerzeugung, Hashfunktion, Dekodierung, Prüfung der Lizenzbedingungen und die Ed25519-Bibliothek gehören nicht zu dieser formalen Aussage.
+
+\subsection{Wiederholung der Axiomenprüfung}\label{reproducing-the-kernel-audit}
+
+Verwenden Sie das auf Lean 4.36.0 festgelegte Projekt im Verzeichnis \texttt{lean}. Das Paket bindet FormalPapers über eine feste Revision ein. Das Beweismodul importiert Mathlib direkt. Führen Sie die folgenden Befehle aus.
+
+\begin{verbatim}
+lake build GeometricJacobians
+lake env lean checks/Audit.lean
+\end{verbatim}
+
+Der zweite Befehl importiert das kompilierte Modul und fragt jede in der Prüfdatei aufgeführte Definition und jeden dort genannten Satz ab. Anhang F enthält die genaue Ausgabe. Die größte gemeldete Axiomenmenge besteht aus \texttt{propext}, \texttt{Classical.choice} und \texttt{Quot.sound}. Der strikte Build verlief ohne Warnungen und ohne Beweisplatzhalter. Die ausgegebenen Abhängigkeiten betreffen die Deklarationen im Kern. Über die Stärke der ausdrücklich vorausgesetzten Hypothesen eines Satzes sagen sie nichts aus.
+
+Die Anhänge enthalten die Quelltexte zum Vergleich mit den Algorithmen. Im PDF können lange Zeilen umbrechen. Für einen portablen Satz werden Lean-Symbole in Anhang E in Klartext wiedergegeben. Zum Kompilieren dient die beiliegende Lean-Datei mit den Originalzeichen.
+
+\section{Vergleich und Schlussfolgerungen}\label{comparison-and-conclusions}
+
+\subsection{Was war bereits bekannt?}\label{which-parts-were-already-known}
+
+Leitenberger~\cite[Abschnitt 2]{Leitenberger} legt auf einer komplexen Kurve mit Gleichung fünften Grades einen kubischen Graphen durch vier vorgegebene Punkte und spiegelt die restlichen Schnittpunkte. Abschnitt 3 jener Arbeit gibt explizite Formeln unter allgemeinen Lagebedingungen. In unserer Notation entscheidet der Koeffizient von \(x^3\) darüber, ob die Polordnung sechs beträgt. Abbildung 3 und Gleichung (5) behandeln gerade die kleinere Polordnung. Abbildung 4 verdeutlicht außerdem die in~\cite{Leitenberger} beschriebene Unterscheidung zwischen einer reellen Klasse und einem reellen Träger.
+
+Bernatska und Kopeliovich~\cite[Lemma 5.2 und Gleichung (5.3)]{Bernatska} verbinden zwei teilerfremde Polynomsysteme durch Interpolation. Zur Übertragung ihrer Formel setzen wir \(F_1=A\), \(F_2=B\), \(L_1=v\) und \(L_2=w\). Wir wählen \(sA+tB=1\). Dann lautet ihr Interpolationspolynom \(sAw+tBv\), also der Fall \(r=0\) unserer Rekonstruktion. Bei einem gemeinsamen nichtkonstanten Faktor ist diese zweigliedrige Einsdarstellung unmöglich. Der dritte Term von Cantors Komposition und der letzte Block von (1) liefern die fehlenden Kontaktinformationen. Dieselbe Arbeit behandelt mehrfache Punkte in Abschnitt 3.3 und rationale Interpolation in Abschnitt 3.5 mit anderen Formeln.
+
+Der nächstliegende allgemeine Ausgangspunkt ist die Kompositionsformel bei Galbraith~\cite[Gleichung (10.7)]{Galbraith}. Sein Modell lautet \(y^2+H_{\rm old}y=F_{\rm old}\). Setzt man \(H_{\rm old}=0\) und \(F_{\rm old}=f\) und teilt die drei Erzeuger durch ihren größten gemeinsamen Teiler, so ergibt sich unser Ausdruck für \(L_0\). Das vorliegende lineare System berechnet dasselbe Polynom und liefert zugleich eine Probe für alle Kongruenzen. Dafür fallen zusätzliche Körperoperationen an.
+
+Die Zählformeln (5) und (6) folgen aus der geometrischen Analyse. Wir haben sie hier vollständig hergeleitet. Ob sie in anderer Form schon in der Literatur stehen, bleibt offen. Der erste Zählschritt verwendet das gewöhnliche Prinzip von Ein- und Ausschluss für eine Verschiebung der Punktmenge. Für den Test einer Implementierung ist die genaue Entsprechung mit markierten Polynomen entscheidend. Sie erfasst mehrfache Faktoren ebenso wie rationale Klassen mit nicht zerfallendem Träger.
+
+\subsection{Was wurde aus der ursprünglichen Idee?}\label{what-became-of-the-original-algorithm}
+
+Der Graph durch vier Punkte liefert eine ausführbare Gruppenoperation. Zwei Polynomreste speichern die Eingaben, die dritte Kongruenz bestimmt den Kontakt höherer Ordnung und nach Spiegelung liefert der Quotient das Ergebnis. Bei Geschlecht zwei erkennt man bereits am Graphen, ob ein einzelner Punkt übrig bleibt. Bei höherem Geschlecht kann dasselbe Polynomverfahren eine weitere Reduktion erfordern, wie das Beispiel siebten Grades zeigt.
+
+Mit der Implementierung und dem Vergleich sind die Aufgaben aus Abschnitt 5.3 der archivierten Fassung bearbeitet. Zugleich zeigt sich der praktische Unterschied zwischen einem Interpolationspolynom und einer Liste von Schnittpunkten. Ein Prüfprogramm führt unter Umständen viele Verdopplungen und Additionen aus. Einige Gruppenelemente haben Punkte, für deren Darstellung man den Körper erweitern müsste. Alle Rechnungen lassen sich mit Koeffizienten im Grundkörper durchführen.
+
+Der Laborversuch zeigt, wie die implementierte Gruppenoperation in die Prüfung einer korrekt erzeugten Signatur eingeht. Die gesonderte Offlinevariante für ein Kundenprodukt verwendet eine gepflegte Signaturbibliothek. Ein kurzer Code zur manuellen Eingabe würde eine andere Verteilung mit einem Einlösedienst oder einem zusätzlichen Übertragungsweg erfordern.
+
+\subsection{Autorschaft und Prüfung}\label{authorship-and-verification}
+
+Peter Hense ist der alleinige menschliche Autor und trägt die Verantwortung für das Manuskript. Ein KI-Programmierassistent unterstützte die mathematische Ausarbeitung, den Literaturvergleich, den Textentwurf, die Programme, die Abbildungen und die formalen Beweise. Der Kern von Lean 4.36.0 prüfte die kompilierten Deklarationen unabhängig. Anhang F enthält die Ausgabe von \texttt{\#print\ axioms}. Die Unterscheidung zwischen formalen Ergebnissen, mathematischen Beweisen und endlichen Experimenten gilt für die gesamte Arbeit.
