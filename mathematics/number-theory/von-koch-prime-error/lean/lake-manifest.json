@@ -3,19 +3,7 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
-      "url": "https://github.com/phense/math-papers.git",
-      "type": "git",
-      "subDir": "02-von-koch-prime-error/lean",
-      "scope": "",
-      "rev": "36276967fa29b4339d96ed1c6cc76cd13a48bd5f",
-      "name": "VonKochPrimeError",
-      "manifestFile": "lake-manifest.json",
-      "inputRev": "36276967fa29b4339d96ed1c6cc76cd13a48bd5f",
-      "inherited": false,
-      "configFile": "lakefile.toml"
-    },
-    {
-      "url": "https://github.com/phense/math-papers.git",
+      "url": "https://github.com/phense/published-papers.git",
       "type": "git",
       "subDir": "01-lindelof-hypothesis/lean",
       "scope": "",
@@ -23,7 +11,7 @@
       "name": "LindelofHypothesis",
       "manifestFile": "lake-manifest.json",
       "inputRev": "30e956de5b79f0dc84ad4dcfb60275b1e37c311b",
-      "inherited": true,
+      "inherited": false,
       "configFile": "lakefile.toml"
     },
     {
@@ -44,7 +32,7 @@
       "subDir": null,
       "scope": "",
       "rev": "3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c",
-      "name": "«cslib-frontier»",
+      "name": "\u00abcslib-frontier\u00bb",
       "manifestFile": "lake-manifest.json",
       "inputRev": "release-v4.36.0",
       "inherited": true,
@@ -183,7 +171,7 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "OneSidedSmoothing",
+  "name": "VonKochPrimeError",
   "lakeDir": ".lake",
   "fixedToolchain": false
 }

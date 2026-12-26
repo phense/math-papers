@@ -2,7 +2,7 @@
 
 Peter Hense (2026). *Optimal one-sided smoothing in the prime number theorem*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25232919](https://doi.org/10.5281/zenodo.25232919) · [All versions](https://doi.org/10.5281/zenodo.25232918)
 
-[All papers](https://github.com/phense/math-papers) · [Read the PDF](paper/optimal-one-sided-smoothing.pdf) · [Read online](paper/optimal-one-sided-smoothing.md) · [LaTeX sources](paper/latex) · [Lean proof](lean/OneSidedSmoothing.lean)
+[All papers](../../../README.md) · [Read the PDF](paper/optimal-one-sided-smoothing.pdf) · [Read online](paper/optimal-one-sided-smoothing.md) · [LaTeX sources](paper/latex) · [Lean proof](lean/OneSidedSmoothing.lean)
 
 A one-sided average reduces the contributions of the zeta zeros in the explicit formula at the price of moving the main term. How should the averaging law depend on $x$?
 
@@ -39,7 +39,7 @@ The links below point to the main proof steps. The [root](lean/OneSidedSmoothing
 
 ## Verify the proof
 
-Start in `02a-optimal-one-sided-smoothing` with Git, [elan](https://github.com/leanprover/elan), Bash and Python 3 installed. The [toolchain](lean/lean-toolchain) selects Lean 4.36.0. Lake fetches [Paper 02](https://doi.org/10.5281/zenodo.25211110) at [revision 36276967fa29](https://github.com/phense/math-papers/tree/36276967fa29b4339d96ed1c6cc76cd13a48bd5f/02-von-koch-prime-error/lean) and its dependencies, including the [Lean proof of Paper 01](https://doi.org/10.5281/zenodo.25193490). The [manifest](lean/lake-manifest.json) records the exact revisions.
+Start in `optimal-one-sided-smoothing` with Git, [elan](https://github.com/leanprover/elan), Bash and Python 3 installed. The [toolchain](lean/lean-toolchain) selects Lean 4.36.0. Lake fetches [Paper 02](https://doi.org/10.5281/zenodo.25211110) at [revision 36276967fa29](https://github.com/phense/published-papers/tree/36276967fa29b4339d96ed1c6cc76cd13a48bd5f/02-von-koch-prime-error/lean) and its dependencies, including the [Lean proof of Paper 01](https://doi.org/10.5281/zenodo.25193490). The [manifest](lean/lake-manifest.json) records the exact revisions.
 
 ```sh
 cd lean
@@ -74,4 +74,4 @@ With TeX Live, run pdfLaTeX, BibTeX and two further passes of pdfLaTeX on `main`
 
 Peter Hense is the sole author and takes responsibility for the mathematics, formal proofs and text. OpenAI Codex assisted with the arguments, Lean implementation, numerical checks and drafting. Section 13 describes the formal verification.
 
-Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../LICENSE). The [source notice](https://github.com/phense/math-papers/blob/30e956de5b79f0dc84ad4dcfb60275b1e37c311b/01-lindelof-hypothesis/lean/vendor/openai-math/NOTICE.md) describes the OpenAI proofs used by Paper 01. Those sources retain their [Apache 2.0 license](https://github.com/phense/math-papers/blob/30e956de5b79f0dc84ad4dcfb60275b1e37c311b/01-lindelof-hypothesis/lean/vendor/openai-math/LICENSE).
+Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../../../LICENSE). The [source notice](https://github.com/phense/published-papers/blob/30e956de5b79f0dc84ad4dcfb60275b1e37c311b/01-lindelof-hypothesis/lean/vendor/openai-math/NOTICE.md) describes the OpenAI proofs used by Paper 01. Those sources retain their [Apache 2.0 license](https://github.com/phense/published-papers/blob/30e956de5b79f0dc84ad4dcfb60275b1e37c311b/01-lindelof-hypothesis/lean/vendor/openai-math/LICENSE).

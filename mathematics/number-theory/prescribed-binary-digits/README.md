@@ -2,7 +2,7 @@
 
 Peter Hense (2026). *Pairwise Coprime Composites with Prescribed Leading and Trailing Binary Digits*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25642796](https://doi.org/10.5281/zenodo.25642796) · [All versions](https://doi.org/10.5281/zenodo.25642795)
 
-[All papers](https://github.com/phense/math-papers) · [PDF](paper/prescribed-binary-digits.pdf) · [Read online](paper/prescribed-binary-digits.md) · [LaTeX sources](paper/latex/main.tex) · [Lean proof](lean/PrescribedBinaryDigits.lean)
+[All papers](../../../README.md) · [PDF](paper/prescribed-binary-digits.pdf) · [Read online](paper/prescribed-binary-digits.md) · [LaTeX sources](paper/latex/main.tex) · [Lean proof](lean/PrescribedBinaryDigits.lean)
 
 For every sufficiently large prime $p$, the construction gives a squarefree composite with $p$ binary digits and two long blocks of ones at the ends. Its prime factors are one modulo $2p$ and are disjoint across indices. The blocks have length proportional to $p$ for two or three factors and of order $p/\log p$ for a growing number of factors.
 
@@ -31,4 +31,4 @@ With TeX Live, run pdfLaTeX, BibTeX and two further passes of pdfLaTeX on `main`
 
 Peter Hense is the sole author and takes responsibility for the mathematics, formal proofs and text. AI coding agents assisted with the research, formalization and drafting. The manuscript reports the scope of the kernel checks and the axiom lists.
 
-Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../LICENSE). The external Lean libraries are fetched separately under their own licenses.
+Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../../../LICENSE). The external Lean libraries are fetched separately under their own licenses.

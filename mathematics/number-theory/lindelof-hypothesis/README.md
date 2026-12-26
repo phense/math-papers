@@ -1,6 +1,6 @@
 # The Lindelöf hypothesis via averaged prime sums
 
-[All papers](../README.md) · [Read the PDF](paper/lindelof-hypothesis.pdf) · [Read online](paper/lindelof-hypothesis.md) · [LaTeX sources](paper/latex) · [Lean proof](lean/LindelofHypothesis/LindelofProof.lean)
+[All papers](../../../README.md) · [Read the PDF](paper/lindelof-hypothesis.pdf) · [Read online](paper/lindelof-hypothesis.md) · [LaTeX sources](paper/latex) · [Lean proof](lean/LindelofHypothesis/LindelofProof.lean)
 
 For every $\varepsilon>0$ there are constants $C>0$ and $T\geq 1$ such that
 
@@ -25,9 +25,9 @@ The argument uses OpenAI's Gaussian explicit formula, rounding theorem and arith
 
 ## Verify the proof
 
-[Zenodo archives the Lean proof, version 1.0.0](https://doi.org/10.5281/zenodo.25193490). The archive contains the [Lean sources at revision 1daf047be2b9](https://github.com/phense/math-papers/tree/1daf047be2b907523cc65b5a5b9c6e95b93487b7/01-lindelof-hypothesis/lean), the licenses and a verification guide.
+[Zenodo archives the Lean proof, version 1.0.0](https://doi.org/10.5281/zenodo.25193490). The archive contains the [Lean sources at revision 1daf047be2b9](https://github.com/phense/published-papers/tree/1daf047be2b907523cc65b5a5b9c6e95b93487b7/01-lindelof-hypothesis/lean), the licenses and a verification guide.
 
-With Git and [elan](https://github.com/leanprover/elan) installed, start in the paper directory (`01-lindelof-hypothesis`) or the extracted archive (`lindelof-lean-1.0.0`). The first build fetches the pinned dependencies and compiles the comparison proofs.
+With Git and [elan](https://github.com/leanprover/elan) installed, start in the paper directory (`lindelof-hypothesis`) or the extracted archive (`lindelof-lean-1.0.0`). The first build fetches the pinned dependencies and compiles the comparison proofs.
 
 ```sh
 cd lean
@@ -60,4 +60,4 @@ The directory includes the style file and bibliography. With TeX Live, run pdfLa
 
 Peter Hense takes responsibility for the manuscript and formalization. Under his direction, AI coding agents including OpenAI Codex developed proof arguments, wrote Lean code and drafted the manuscript. The paper includes the verification details and disclosure.
 
-Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../LICENSE). The [OpenAI sources](lean/vendor/openai-math) retain their [Apache 2.0 license](lean/vendor/openai-math/LICENSE).
+Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../../../LICENSE). The [OpenAI sources](lean/vendor/openai-math) retain their [Apache 2.0 license](lean/vendor/openai-math/LICENSE).

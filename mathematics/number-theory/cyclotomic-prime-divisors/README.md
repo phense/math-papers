@@ -2,7 +2,7 @@
 
 Peter Hense (2026). *Distinct Prime Divisors of Normalized Cyclotomic Values at Two*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25642792](https://doi.org/10.5281/zenodo.25642792) · [All versions](https://doi.org/10.5281/zenodo.25642791)
 
-[All papers](https://github.com/phense/math-papers) · [PDF](paper/cyclotomic-prime-divisors.pdf) · [Read online](paper/cyclotomic-prime-divisors.md) · [LaTeX sources](paper/latex/main.tex) · [Lean proof](lean/CyclotomicPrimeDivisors.lean)
+[All papers](../../../README.md) · [PDF](paper/cyclotomic-prime-divisors.pdf) · [Read online](paper/cyclotomic-prime-divisors.md) · [LaTeX sources](paper/latex/main.tex) · [Lean proof](lean/CyclotomicPrimeDivisors.lean)
 
 For each of two classes of indices $m<X$, more than $X^{61/100}$ distinct normalized cyclotomic values at two have the required number of distinct prime divisors. The threshold is two divisors for $m\not\equiv4\pmod8$ and three for $m\equiv4\pmod8$. A second count restricts the odd part of the index to at most two prime factors.
 
@@ -31,4 +31,4 @@ With TeX Live, run pdfLaTeX, BibTeX and two further passes of pdfLaTeX on `main`
 
 Peter Hense is the sole author and takes responsibility for the mathematics, formal proofs and text. AI coding agents assisted with the research, formalization and drafting. The manuscript reports the scope of the kernel checks and the axiom lists.
 
-Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../LICENSE). The external Lean libraries are fetched separately under their own licenses.
+Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../../../LICENSE). The external Lean libraries are fetched separately under their own licenses.

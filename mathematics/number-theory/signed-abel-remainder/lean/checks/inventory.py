@@ -9,10 +9,10 @@ ROOT = "SignedAbelRemainder"
 NS = "MathPapers.SignedAbel."
 BUILD = Path(".lake")
 PINS = {
-    "VonKochPrimeError": ("https://github.com/phense/math-papers.git",
+    "VonKochPrimeError": ("https://github.com/phense/published-papers.git",
                           "36276967fa29b4339d96ed1c6cc76cd13a48bd5f",
                           "02-von-koch-prime-error/lean"),
-    "LindelofHypothesis": ("https://github.com/phense/math-papers.git",
+    "LindelofHypothesis": ("https://github.com/phense/published-papers.git",
                             "30e956de5b79f0dc84ad4dcfb60275b1e37c311b",
                             "01-lindelof-hypothesis/lean"),
     "FormalPapers": ("https://github.com/google-deepmind/formal-papers.git",

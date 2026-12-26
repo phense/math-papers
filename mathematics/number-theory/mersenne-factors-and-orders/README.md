@@ -2,7 +2,7 @@
 
 Peter Hense (2026). *Small Prime Factors of Mersenne Numbers and the Order of Two*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25642794](https://doi.org/10.5281/zenodo.25642794) · [All versions](https://doi.org/10.5281/zenodo.25642793)
 
-[All papers](https://github.com/phense/math-papers) · [PDF](paper/mersenne-factors-and-orders.pdf) · [Read online](paper/mersenne-factors-and-orders.md) · [LaTeX sources](paper/latex/main.tex) · [Lean proof](lean/MersenneFactorsAndOrders.lean) · [Unconditional estimates](lean/splitting/OrderEstimates.lean)
+[All papers](../../../README.md) · [PDF](paper/mersenne-factors-and-orders.pdf) · [Read online](paper/mersenne-factors-and-orders.md) · [LaTeX sources](paper/latex/main.tex) · [Lean proof](lean/MersenneFactorsAndOrders.lean) · [Unconditional estimates](lean/splitting/OrderEstimates.lean)
 
 The number of primes $p\le x$ for which $2^p-1$ has a prime divisor at most $p^{1+\epsilon}$ is $O(\epsilon\pi(x))$, uniformly for $x\ge2$ and $\epsilon\ge0$. The same sieve bounds the number of odd primes $q\le x$ for which the order of two is a prime power by $O(x/\log^2 x)$. The verification guide explains how to check the unconditional estimates in Lean 4.34.1 alongside the Lean 4.36.0 proofs.
 
@@ -43,4 +43,4 @@ With TeX Live, run pdfLaTeX, BibTeX and two further passes of pdfLaTeX on `main`
 
 Peter Hense is the sole author and takes responsibility for the mathematics, formal proofs and text. AI coding agents assisted with the research, formalization and drafting. The manuscript reports the scope of the kernel checks and the axiom lists.
 
-Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../LICENSE). The external Lean libraries are fetched separately under their own licenses.
+Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../../../LICENSE). The external Lean libraries are fetched separately under their own licenses.

@@ -2,7 +2,7 @@
 
 Peter Hense (2026). *Prime powers and the oscillatory structure of the Abel remainder*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25241774](https://doi.org/10.5281/zenodo.25241774) · [All versions](https://doi.org/10.5281/zenodo.25241773)
 
-[All papers](https://github.com/phense/math-papers) · [Read the PDF](paper/signed-abel-remainder.pdf) · [Read online](paper/signed-abel-remainder.md) · [LaTeX sources](paper/latex) · [Lean proof](lean/SignedAbelRemainder.lean)
+[All papers](../../../README.md) · [Read the PDF](paper/signed-abel-remainder.pdf) · [Read online](paper/signed-abel-remainder.md) · [LaTeX sources](paper/latex) · [Lean proof](lean/SignedAbelRemainder.lean)
 
 At each prime the jumps of $\pi(x)$ and $\theta(x)/\log x$ cancel. The resulting Abel remainder is continuous. With $\mathrm{Li}(x)$ integrated from 2, it satisfies
 
@@ -31,7 +31,7 @@ Theorems 2, 4 and 5 give the expansion through any fixed order, the joint logari
 
 ## Verify the proof
 
-Start in `02b-signed-abel-remainder` with Git and [elan](https://github.com/leanprover/elan) installed. The [toolchain](lean/lean-toolchain) selects Lean 4.36.0. The [manifest](lean/lake-manifest.json) pins Paper 02 at [revision 36276967fa29](https://github.com/phense/math-papers/tree/36276967fa29b4339d96ed1c6cc76cd13a48bd5f/02-von-koch-prime-error/lean) and includes the dependencies of [Paper 01](https://doi.org/10.5281/zenodo.25193490).
+Start in `signed-abel-remainder` with Git and [elan](https://github.com/leanprover/elan) installed. The [toolchain](lean/lean-toolchain) selects Lean 4.36.0. The [manifest](lean/lake-manifest.json) pins Paper 02 at [revision 36276967fa29](https://github.com/phense/published-papers/tree/36276967fa29b4339d96ed1c6cc76cd13a48bd5f/02-von-koch-prime-error/lean) and includes the dependencies of [Paper 01](https://doi.org/10.5281/zenodo.25193490).
 
 ```sh
 cd lean
@@ -59,4 +59,4 @@ With TeX Live, run pdfLaTeX, BibTeX and two further passes of pdfLaTeX on `main`
 
 Peter Hense is the sole author and takes responsibility for the mathematics, formal proofs and text. OpenAI Codex assisted with the mathematical arguments, Lean implementation and drafting. Section 7 reports the formal verification.
 
-Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../LICENSE). The [source notice](https://github.com/phense/math-papers/blob/30e956de5b79f0dc84ad4dcfb60275b1e37c311b/01-lindelof-hypothesis/lean/vendor/openai-math/NOTICE.md) describes the OpenAI proofs used by Paper 01. Those sources retain their [Apache 2.0 license](https://github.com/phense/math-papers/blob/30e956de5b79f0dc84ad4dcfb60275b1e37c311b/01-lindelof-hypothesis/lean/vendor/openai-math/LICENSE).
+Peter Hense licenses his original manuscript, Lean proofs and accompanying materials under [CC BY 4.0](../../../LICENSE). The [source notice](https://github.com/phense/published-papers/blob/30e956de5b79f0dc84ad4dcfb60275b1e37c311b/01-lindelof-hypothesis/lean/vendor/openai-math/NOTICE.md) describes the OpenAI proofs used by Paper 01. Those sources retain their [Apache 2.0 license](https://github.com/phense/published-papers/blob/30e956de5b79f0dc84ad4dcfb60275b1e37c311b/01-lindelof-hypothesis/lean/vendor/openai-math/LICENSE).
