@@ -1,0 +1,321 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{microtype}
+\fi
+
+\usepackage{arxiv}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{natbib}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=arxivlink,
+  citecolor=arxivlink,
+  urlcolor=arxivlink,
+  pdftitle={Volatility-Capped Trend Following on 2x and 3x Daily-Reset Nasdaq-100 Products under German Retail Taxation},
+  pdfauthor={Peter Hense},
+  pdfkeywords={Nasdaq-100, leveraged ETFs, daily reset, trend following, realized volatility, tax deferral, sector rotation, Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Volatility-Capped Trend Following on 2x and 3x Daily-Reset Nasdaq-100 Products under German Retail Taxation}
+\shorttitle{Volatility-Capped 2x and 3x Leveraged Trend Following}
+\author{Peter Hense}
+\date{2026-12-26}
+
+\subjclass{91G10 (Primary), 91G70, 68V20 (Secondary)}
+\keywords{Nasdaq-100, leveraged ETFs, daily reset, trend following, realized volatility, tax deferral, sector rotation, Lean 4}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We apply the same daily trend rule to European Nasdaq-100 products with 2$\times$ and 3$\times$ leverage. Each variant uses its own US trend series and the same volatility filter. In the 2016--2026 simulation with next-open fills, the 3$\times$ variant had higher compound annual growth (34.64\% versus 29.06\%), while the 2$\times$ variant had a smaller maximum drawdown (31.8\% versus 42.3\%). These estimates depend on execution and simplified German tax assumptions. Leverage, signal series and tax treatment change together. In a separate US simulation with the same 2$\times$ leverage model, F6 on the Nasdaq-100 returned 26.62\% per year versus 9.07\% for rotation among three sectors. In a separate Amundi test, a 0.5\% exit buffer reduced exits from 29 to 26 but increased maximum drawdown. Lean 4 verifies the two-step wealth identities, quadratic coefficients, allocation bounds and a two-gain tax identity. The comparison is exploratory.
+\end{abstract}
+
+\noindent\emph{Research only. This study provides no investment advice or automated execution.}
+
+\section{Introduction}
+A moving average measures trend~\citep{Faber2007}. A volatility filter limits exposure in turbulent periods~\citep{MoreiraMuir2017}. Here the product resets its leverage daily, so the sequence of returns matters~\citep{AvellanedaZhang2010}. For fixed leverage $L$ and a small daily index return $r$, Taylor expansion at zero gives
+\[
+\log(1+Lr)-L\log(1+r)=-q(L)r^2+O(|r|^3),\qquad q(L)=L(L-1)/2.
+\]
+The linear terms cancel and the quadratic terms are $-L^2r^2/2$ and $Lr^2/2$. This comparison assumes positive wealth factors and ignores fees and financing. Figure~\ref{fig:vol-decay} illustrates the exact coefficients. Replacing summed squared returns by annualized variance gives an approximation to relative log growth. It does not predict a fixed annual loss. Section 3 separates the algebra checked in Lean from this interpretation.
+
+We compare standalone sleeves. A sleeve switches between the leveraged product and cash. Section 4 also reports an optional annually rebalanced portfolio.
+
+\section{Strategy Specification and EUR Instruments}
+\label{sec:spec}
+The simulation assumes no currency conversion fee on the two EUR listings.
+\begin{itemize}
+  \item \textbf{2$\times$ Nasdaq-100 (\texttt{LQQp\_EQ}):} Amundi Nasdaq-100 Daily (2x) Leveraged UCITS ETF (Acc), ISIN \texttt{FR0010342592}, Euronext Paris EUR, 30\% \emph{Teilfreistellung} ($18.4625\%$ tax). Signal pair: US \texttt{QLD} + \texttt{QQQ}.
+  \item \textbf{3$\times$ Nasdaq-100 (\texttt{QQQ3m\_EQ}):} WisdomTree NASDAQ~100 3x Daily Leveraged, ISIN \texttt{IE00BLRPRL42}, Borsa Italiana EUR, 0\% \emph{Teilfreistellung} ($26.375\%$ tax). Signal pair: US \texttt{TQQQ} + \texttt{QQQ}.
+\end{itemize}
+We model a German private account without church tax or allowances. The base rate is 25\% plus a 5.5\% surcharge on that tax, or 26.375\%. For a qualifying equity fund the model taxes 70\% of the gain, giving 18.4625\%. Amundi classified FR0010342592 as an equity fund in its April 2026 factsheet. We model the WisdomTree debt security without the exemption. The distinction depends on product classification, not the leverage multiple. These fixed rates are scenarios applied across the sample, including earlier tax regimes.\footnote{See \href{https://www.amundietf.de/pdfDocuments/monthly-factsheet/FR0010342592/DEU/DEU/INSTITUTIONNEL/ETF}{Amundi factsheet, 2026-04-30}, \href{https://www.wisdomtree.eu/de-de/etps/equities/wisdomtree-nasdaq-100-3x-daily-leveraged}{WisdomTree product terms}, \href{https://www.gesetze-im-internet.de/invstg_2018/__2.html}{InvStG, section 2(6)}, \href{https://www.gesetze-im-internet.de/invstg_2018/__20.html}{InvStG, section 20(1)}}
+
+After each US session, use adjusted USD closes. Let $C_t$ denote QLD for 2$\times$ and TQQQ for 3$\times$. Each simple moving average ends at $t$ and includes the current close. Compute $\sigma_{20}$ from the last 20 simple QQQ returns (21 closes) using the sample standard deviation multiplied by $\sqrt{252}$. The exchange calendar determines the close, including shortened sessions.
+
+\begin{definition}[Solution A (\texttt{F6}) and Variant \texttt{F8}]
+The leveraged sleeve is invested under \texttt{F6} ($w_{\mathrm{F6}} = 1$) if and only if
+\[
+  \bigl(C_t > \mathrm{SMA}_{200} \;\land\; \sigma_{20} < 0.35\bigr)
+  \;\lor\;
+  \bigl(C_t > \mathrm{SMA}_{50} \;\land\; C_t > \mathrm{SMA}_{20} \;\land\; \sigma_{20} < 0.28\bigr).
+\]
+Otherwise F6 holds EUR cash. F8 assigns weight 1 if the first clause holds, 1/2 if only the second holds (including equality with the 200-day average), and zero otherwise. The primary tests use unbuffered F6. Section 4.6 examines the exit buffer used by the Amundi indicator. A discretionary limit order during the next US--European overlap may fill at a different price or remain unfilled.
+
+\end{definition}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_vol_decay_and_signal.pdf}
+  \caption{(a) The annualized quadratic term in the small-return approximation, using QQQ volatility as a proxy. (b) Target weights by price state. At a cutoff the corresponding strict volatility test fails.}
+  \label{fig:vol-decay}
+\end{figure}
+
+\section{Formal Mathematical Model}
+\label{sec:lean-model}
+All theorems in this section are formalized in the Lean~4 (\texttt{v4.36.0}) module \path{MathPapers.LeveragedTrendVolCap} (file \path{lean/LeveragedTrendVolCap.lean}).
+
+\begin{theorem}[Two-Step Daily-Reset Path Dependence: $2\times$ vs.\ $3\times$]
+\label{thm:twostep}
+For $L \in \mathbb{R}$ and opposing daily returns $+r, -r$, $(1+Lr)(1-Lr) = 1 - L^2 r^2$. For any $r \neq 0$:
+\begin{enumerate}
+  \item if $r^2 < 1$, then $(1 + 2r)(1 - 2r) < (1 - r^2)^2$ (gap $r^2(2+r^2)$);
+  \item $(1 + 3r)(1 - 3r) < (1 + 2r)(1 - 2r)$ (exact shock gap $5r^2 > 0$);
+  \item if $r^2 < 1/3$, then $(1 + 3r)(1 - 3r) < (1 - r^2)^3$, and for $r^2 < 1/9$, $\log((1+3r)(1-3r)) < 3\log(1-r^2)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Direct polynomial factorization gives $(1-r^2)^2 - (1-4r^2) = r^2(2+r^2) > 0$, $(1-4r^2)-(1-9r^2)=5r^2>0$, and $(1-r^2)^3 - (1-9r^2) = r^2(6+3r^2-r^4) > 0$ for $r^2 < 1/3$; for $r^2<1/9$ both wealth factors are positive and $\log$ is strictly increasing. Outside the positive-factor domain the formulas are polynomial comparisons only.
+\end{proof}
+
+\begin{theorem}[Exact $2\times$ / $3\times$ / $-3\times$ Quadratic Volatility-Drag Hierarchy]
+\label{thm:hierarchy}
+Let $q(L) = L(L-1)/2$. Then $q(2) = 1$, $q(3) = 3 = 3q(2)$, $q(-3) = 6 = 2q(3)$, and $q(-L) - q(L) = L > 0$ for every $L > 0$. Moreover, for $L>0$, any drift $\mu > 0$ and $r \in \mathbb{R}$,
+\[
+  \bigl(1 - L(\mu+r)\bigr)\bigl(1 - L(\mu-r)\bigr) < \bigl(1 + L(\mu+r)\bigr)\bigl(1 + L(\mu-r)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Direct evaluation yields $q(2)=1$, $q(3)=3$, $q(-3)=6$, $q(-L)-q(L)=L$, and an algebraic drift gap of $4L\mu > 0$.
+\end{proof}
+
+\begin{theorem}[Signal Automaton and Leverage Exposure Bounds]
+\label{thm:signal}
+For every snapshot $s$ and leverage $L \ge 0$: (i) $0 \le w_{\mathrm{F8}}(s) \le w_{\mathrm{F6}}(s) \le 1$ and $0 \le L w_{\mathrm{F6}}(s) \le L$; (ii) lowering $\sigma_{20}$ at fixed prices preserves \texttt{investedF6}, while $\sigma_{20} \ge 0.35$ forces $w_{\mathrm{F6}}(s) = w_{\mathrm{F8}}(s) = 0$; (iii) \texttt{earlyRecovery}$(s)$ implies $\max(\mathrm{SMA}_{50}, \mathrm{SMA}_{20}) < C$ and $\sigma_{20} < 0.28$; and (iv) for an optional 35/15/50 wrapper $\beta(L, w) = 0.35 + 0.50\,L w$, $\beta(L, w_{\mathrm{F6}}(s)) \in [0.35, 0.35 + L/2]$.
+\end{theorem}
+\begin{proof}
+The exposure formula assumes unit core exposure at target weights. Actual weights can drift between rebalances. The weight pairs (F6, F8) are $(0,0)$, $(1,1/2)$ and $(1,1)$. Lowering volatility preserves each satisfied clause. At 0.35 or above both clauses fail. Substitution gives the bounds.
+\end{proof}
+
+\begin{theorem}[Tax Deferral for Two Gains]
+\label{thm:tax}
+For $g_1, g_2 > 0$ and $\tau \in (0, 1)$, define
+\begin{align*}
+  \mathrm{TaxedOnce}(g_1, g_2, \tau) &= 1 + ((1+g_1)(1+g_2)-1)(1-\tau), \\
+  \mathrm{TaxedTwice}(g_1, g_2, \tau) &= (1 + g_1(1-\tau))(1 + g_2(1-\tau)).
+\end{align*}
+Then
+\[
+  \mathrm{TaxedOnce}(g_1, g_2, \tau) - \mathrm{TaxedTwice}(g_1, g_2, \tau) = \tau(1-\tau)g_1 g_2 > 0.
+\]
+Set $\tau_{\rm ETF}=0.184625$ and $\tau_{\rm ETP}=0.26375$. For the same gain $g>0$ the lower rate gives higher wealth $1+g(1-\tau)$. The two coefficients are approximately 0.1505 and 0.1942. The former is 22.5\% smaller for identical positive gains. This gives no fixed saving per trade.
+
+\end{theorem}
+\begin{proof}
+Polynomial expansion gives $g_1 g_2 (1-\tau)(1-(1-\tau)) = \tau(1-\tau)g_1 g_2 > 0$, and direct rational arithmetic verifies $\tau_{\mathrm{ETF}}(1-\tau_{\mathrm{ETF}}) < \tau_{\mathrm{ETP}}(1-\tau_{\mathrm{ETP}})$.
+\end{proof}
+
+\section{Empirical Audit Evidence (Standalone 100\% Sleeve)}
+\label{sec:empirical}
+The original search carries an explicit \texttt{UNADJUSTED} disclosure across roughly 45 exploratory variants~\cite{BaileyBorweinLopezdePradoZhu2017,HarveyLiu2015}.
+
+\subsection{European products and execution assumptions}
+\label{sec:eu}
+Table~\ref{tab:eu-10y} compares European listings. For each European date the simulation uses the latest strictly earlier US signal. It models trades at the adjusted open or close, charging 15 basis points per side unless marked otherwise. Invalid or extreme opens could be replaced by that day's close. Such replacements use later information. Without a frozen price panel and replacement log we cannot certify the open fills.
+
+Compound annual growth (CAGR) uses terminal wealth after simulated liquidation. The model approximates cash rates and loss offsets. It omits separate fund prepayments and can miss accrued interest tax when fully invested. Daily net asset values (NAV) exclude terminal liquidation. Maximum drawdown (DD) and the daily mean divided by daily volatility and multiplied by $\sqrt{252}$ (Sharpe, zero reference rate) use those NAVs. Calmar divides CAGR by absolute DD. RT counts signal exits and PF divides summed winning by absolute losing trade profits before tax. Neither includes compulsory liquidation.
+
+\begin{table}[htbp]
+  \centering
+  \caption{European listings, 2016-12-19 to 2026-12-23. Initial wealth EUR 100,000. Open and close refer to the next European session. Stress rows use the open. UW is the longest time underwater in calendar days.}
+  \label{tab:eu-10y}
+  \small
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    Variant (100\% Sleeve) & Net (EUR) & CAGR & Max DD & UW & Sharpe & Calmar & RT & PF \\
+    \midrule
+    \texttt{F6} 3$\times$ NDX (\texttt{QQQ3.MI} Open, 26.4\%) & 1,962,557 & 34.64\% & $-42.3\%$ & 549 & 0.86 & 0.82 & 28 & 3.78 \\
+    \texttt{F6} 3$\times$ NDX (\texttt{QQQ3.MI} Close, 26.4\%) & 1,727,294 & 32.93\% & $-50.4\%$ & 598 & 0.84 & 0.65 & 28 & 4.21 \\
+    \texttt{QQQ3.MI} stress (50 bps/side) & 1,678,141 & 32.55\% & $-43.0\%$ & 550 & 0.83 & 0.76 & 28 & 3.45 \\
+    \texttt{F6} 2$\times$ NDX (\texttt{LQQ.PA} Open, 18.5\%) & \textbf{1,285,370} & \textbf{29.06\%} & \textbf{$-31.8\%$} & 541 & \textbf{0.96} & \textbf{0.91} & 29 & \textbf{6.34} \\
+    \texttt{F6} 2$\times$ NDX (\texttt{LQQ.PA} Close, 18.5\%) & 1,121,055 & 27.31\% & $-31.7\%$ & 557 & 0.92 & 0.86 & 29 & 5.53 \\
+    \texttt{LQQ.PA} stress (50 bps/side) & 1,080,873 & 26.85\% & $-33.7\%$ & 549 & 0.90 & 0.80 & 29 & 5.18 \\
+    B\&H 3$\times$ NDX (\texttt{QQQ3.MI}, 26.4\%) & 1,515,349 & 31.20\% & $-80.3\%$ & 960 & 0.79 & 0.39 & 0 & --- \\
+    B\&H 2$\times$ NDX (\texttt{LQQ.PA}, 18.5\%) & 1,154,896 & 27.69\% & $-61.2\%$ & 849 & 0.84 & 0.45 & 0 & --- \\
+    1$\times$ NDX B\&H (\texttt{SXRV.DE}, 18.5\%) & 485,484 & 17.10\% & $-31.3\%$ & 729 & 0.95 & 0.55 & 0 & --- \\
+    All-World B\&H (\texttt{VWRL.AS}, 18.5\%) & 255,907 & 9.84\% & $-33.3\%$ & 702 & 0.78 & 0.30 & 0 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+With 121 monthly deposits of EUR 500 including the initial deposit, simulated terminal values were EUR 340,126 for F6 3$\times$, EUR 273,982 for F6 2$\times$, EUR 146,369 for SXRV.DE and EUR 107,066 for VWRL.AS. Raw account drawdowns would mix contributions with performance. In the lump-sum test, 2026 returns through December 23 before liquidation were $-$16.1\% for F6 3$\times$ and +11.5\% for F6 2$\times$. In 2022 they were $-$35.6\% and $-$20.5\%, respectively.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Synthetic ten-year windows and a separate bootstrap of European NAV returns. Worst denotes minimum CAGR. MC columns give the fifth percentile of CAGR, median DD and fraction of paths losing over half from peak.}
+  \label{tab:decades-mc}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    Strategy & Wins vs.\ 1$\times$ & Med.\,CAGR & Worst & Full DD & MC p5 & MC DD & $P(|DD|>50\%)$ \\
+    \midrule
+    \texttt{F6} 3$\times$ NDX (26.4\%) & 16 / 18 & 19.16\% & $+0.13\%$ & $-71.9\%$ & $+6.8\%$ & $-63.9\%$ & 89.8\% \\
+    \texttt{F6} 2$\times$ NDX (18.5\%) & 16 / 18 & 15.71\% & \textbf{$+4.05\%$} & \textbf{$-43.0\%$} & \textbf{$+10.1\%$} & \textbf{$-45.5\%$} & \textbf{35.8\%} \\
+    1$\times$ NDX B\&H (18.5\%) & --- & 12.62\% & $-9.92\%$ & $-83.3\%$ & $+6.4\%$ & $-31.9\%$ & 5.6\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Overlapping windows and resampled paths}
+Table~\ref{tab:decades-mc} separates historical and bootstrap statistics. The synthetic series uses reconstructed USD index signals and EUR returns. A one-session lag allocates the next close-to-close return, a different convention from European open fills. The 18 windows start each January from 1999 through 2016 and end in December of year ten. They overlap heavily. Both variants exceeded 1$\times$ CAGR in 16 windows. The 2$\times$ variant exceeded 3$\times$ on Sharpe in 17 windows and on CAGR in seven. The full drawdown series in Figure~\ref{fig:empirical} ends on 2026-10-26. For 1999--2016, CAGRs were 16.45\% (3$\times$), 15.13\% (2$\times$) and 5.68\% (1$\times$). In a separate comparison, none of nine inverse rules beat cash in any of the 18 windows. The coefficient identity alone cannot establish this outcome.
+
+The bootstrap draws contiguous blocks of 20 daily returns with replacement from each European NAV series (open scenario, seed 42). Each of 1,000 paths is truncated to the original length. It neither generates new signals nor recomputes taxes and liquidation. The frequencies describe these resampled paths only. The fifth percentiles of signed drawdown were $-83.8\%$ (3$\times$), $-66.2\%$ (2$\times$) and $-51.1\%$ (1$\times$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_empirical_audit.pdf}
+  \caption{(a) European CAGR with maximum drawdown in parentheses. (b) European Sharpe and Calmar ratios scaled by 100, absolute synthetic drawdown and the bootstrap frequency of drawdowns exceeding 50\%.}
+  \label{fig:empirical}
+\end{figure}
+
+\subsection{Intraday Check Frequency and S\&P~500 Cross-Check}
+Figure~\ref{fig:intraday} uses US TQQQ as a proxy for the 3$\times$ product across 1,269 sessions (2021-06-14 to 2026-07-02). The EUR 482,449 scenario samples the fifth-to-last minute bar and fills at the next bar open. It cannot use the final close. A completed US signal followed by the next US open yields EUR 454,542. Symmetric checks every 60, 30, 15 and 5 minutes yield EUR 443,930, EUR 433,097, EUR 426,316 and EUR 362,268 respectively. Checking only exits every 15 minutes with daily entries yields EUR 470,213, above the next-open baseline. A blanket claim against all intraday variants would therefore be unwarranted.
+
+Of 44 days with a 15-minute signal change, 16 reversed by the close. The simulation scales minute prices using same-day closing data, so it cannot establish real-time feasibility. The Milan-hour rows restrict the US proxy by time of day. A separate sample of 729 hourly Milan sessions cannot validate minute fills.
+
+On the S\&P 500, DBPG.DE and 3USL.MI recorded 41 and 44 signal exits. Their annual growth rates were 12.0\% and 13.4\%, with Sharpe ratios of 0.58 and 0.53, versus 12.1\% and 0.87 for SXR8.DE. The comparison does not isolate a causal effect of index choice.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/fig_intraday_decay.pdf}
+  \caption{TQQQ proxy in EUR, EUR 100,000 initial capital and 15 basis points per side. The pre-close and next-open rules use different information. Milan labels refer to local time.}
+  \label{fig:intraday}
+\end{figure}
+
+\subsection{Fixed Nasdaq-100 versus monthly sector rotation at 2$\times$ leverage}
+\label{sec:sector}
+
+Could monthly sector selection protect F6 during a prolonged change in market leadership? We kept the daily F6 rule and replaced the single Nasdaq-100 allocation with three equal sector allocations. At each US month-end we ranked sectors by the arithmetic mean of their unleveraged 3-, 6- and 12-month returns in EUR. The universe comprised XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV and XLY, with XLRE and XLC eligible once each had 12 months of history.
+
+Each selected sector used its own 2$\times$ USD series for trend and its own unleveraged USD returns for volatility. We checked both F6 conditions daily, including the recovery rule. A sector that failed both tests moved only its own proceeds to EUR cash. It could reinvest those proceeds on a fresh signal. The other allocations drifted until the next monthly reset to equal weights after costs and tax, including the cash reserved for inactive sectors.
+
+We used Yahoo Finance adjusted US closes. For QQQ and each sector we doubled the daily USD return, deducted USD funding and a 1\% annual charge prorated by calendar days, then converted the resulting level to EUR without hedging. A separate control used observed QLD prices and QQQ volatility. All decisions filled at the following US close. These simulations use a different execution time from the European study in Section~\ref{sec:eu}.
+
+We started with EUR 10,000 on 2016-12-27 and liquidated on 2026-12-24. We charged 15 basis points per side, taxed realized FIFO gains after loss offsets at 18.4625\% and taxed positive cash interest daily at 26.375\%. For the last 42 sessions we held the 2026-10-26 annual rates constant at 3.88\% for USD and 2.44\% for EUR while updating exchange rates.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{F6 at 2$\times$ leverage. Drawdown uses daily account values after realized taxes and includes final liquidation. Each purchase or sale counts once, including partial trades and liquidation.}
+  \label{tab:sector}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Allocation & Net EUR & CAGR & Max DD & Avg. cash & Trade sides \\
+    \midrule
+    Nasdaq-100 (modeled) & 105,682 & 26.62\% & $-$34.27\% & 18.59\% & 56 \\
+    Three sectors (modeled) & 23,796 & 9.07\% & $-$47.96\% & 9.19\% & 551 \\
+    Nasdaq-100 (QLD control) & 112,637 & 27.43\% & $-$34.34\% & 18.79\% & 58 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In Table~\ref{tab:sector}, the fixed Nasdaq-100 rule finished with 4.44 times the wealth of the sector strategy and a smaller drawdown. Trading costs explain little of the gap. With zero trading costs the respective CAGRs were 27.53\% and 10.47\%.
+
+Technology (XLK) ranked in the top three at 74 of 120 scheduled selections. After daily filtering, the portfolio held XLK for 1,395 of 2,512 return intervals. Its average portfolio weight before leverage was 18.59\%.
+
+Figure~\ref{fig:sector} compares the two modeled rules over 17 overlapping ten-year windows, starting each January from 2000 to 2016 and ending in December of year ten. Nasdaq-100 had higher CAGR in 16 windows and smaller maximum drawdown in 13. Only in 2004--2013 did rotation earn more (7.27\% versus 7.09\%), with a deeper drawdown ($-$62.57\% versus $-$39.13\%). We retain Nasdaq-100 for F6. These overlapping observations provide no independent test of how either rule would fare during a future decade of technology underperformance.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_sector_comparison.pdf}
+  \caption{Modeled F6 allocations. Panel (a) shows estimated proceeds after a hypothetical sale at each month-end and at the endpoints. Panel (b) shows the annualized return gap by starting year. Positive values favor Nasdaq-100.}
+  \label{fig:sector}
+\end{figure}
+
+\subsection{Optional 35/15/50 portfolio with annual rebalancing}
+\label{sec:wrapper}
+An optional allocation resets annually to 35\% global equities (VWRL.AS proxy), 15\% EUR cash and 50\% F6. Over the European sample, the 3$\times$ version reached EUR 724,158 (21.9\% CAGR, $-$32.1\% DD, Sharpe 0.84) and the 2$\times$ version EUR 544,968 (18.5\%, $-$25.8\%, 0.95). Both the allocation and the rebalancing differ from the standalone comparison.
+
+\subsection{A 0.5\% exit buffer for Amundi}
+\label{sec:buffer}
+The Amundi 2$\times$ indicator uses a 0.5\% exit buffer by default. Let $h_t$ be its target after US close $t$, with 1 for invested and 0 for cash. Start in cash before the first complete observation. Set $k_t=1-0.005h_{t-1}$ and write $M_{n,t}$ for the $n$-session QLD moving average. The next target is 1 exactly when
+
+\[
+(C_t>k_t M_{200,t} \land \sigma_{20}<0.35)
+\lor (C_t>k_t \max(M_{50,t},M_{20,t}) \land \sigma_{20}<0.28).
+\]
+
+A cash position still requires an ordinary F6 entry. Once invested, either clause can keep the position open. At 30\% volatility and a 200-day average of USD 100, a QLD close of USD 99.80 preserves an existing position. At USD 99.50 the position closes. Neither price triggers a purchase. The volatility limits never move. Update the target at every US close, including Paris holidays, and use the latest completed target at the next Paris open.
+
+We repeated the comparison for Amundi alone over 2,563 Paris sessions from 2016-12-19 to 2026-12-23. We started with EUR 10,000, traded fractional units at the open, charged 15 basis points per side and liquidated at the final close. We taxed realized gains after loss offsets at 18.4625\% and applied a 26.375\% tax to each day’s positive cash interest (actual/360). The last annual rate of 2.44\% applies after 2026-10-26. TradingView supplied two missing Paris sessions in the adjusted Yahoo Finance series. These inputs and daily interest accounting differ from Section 4.1. The appropriate comparison here is the unbuffered 28.95\% CAGR in the same run.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Amundi at the next Paris open. Drawdowns use daily closing values including final liquidation. Signal exits exclude liquidation. A quick reversal is a pair of successive switches at most three Paris sessions apart.}
+  \label{tab:buffer}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Exit buffer & Net EUR & CAGR & Max DD & Exits & Quick reversals \\
+    \midrule
+    None (F6) & 127,453 & 28.95\% & $-$31.79\% & 29 & 28 \\
+    0.5\% & 132,706 & 29.47\% & $-$33.06\% & 26 & 23 \\
+    1.0\% & 122,850 & 28.48\% & $-$37.88\% & 23 & 18 \\
+    1.5\% & 125,509 & 28.76\% & $-$32.67\% & 20 & 13 \\
+    2.0\% & 124,342 & 28.63\% & $-$32.67\% & 20 & 13 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The 0.5\% buffer reduced the exit count by three and raised CAGR by 0.52 percentage points. The maximum drawdown deepened by 1.27 points. Exposure differed on only six Paris sessions (2018-10-19, 2018-11-09, 2019-01-30, 2022-07-27, 2022-12-15 and 2025-02-28). Wider buffers reduced turnover further but all earned less than F6.
+
+On synthetic 2$\times$ exposure from 1999 through 2025, the buffer returned 19.44\% annually versus 19.51\% for F6. Maximum drawdowns were $-$42.26\% and $-$46.03\%, respectively. With fills at the next US close, the buffer improved CAGR in five of 18 overlapping decades and reduced drawdown in eleven. We examined 12 rules including F6 without correcting for selection. The evidence supports fewer switches in the Paris sample but does not establish a persistent return advantage.
+
+The Python function \texttt{amundi\_target} implements this extension. Disabling the buffer in the indicator restores the original F6 rule used elsewhere in this paper. The Lean results in Section 3 cover the original model only.
+
+\section{Limitations, Lean~4 Formalization, and Axiom Audit}
+The original European F6 study recorded only 28--29 signal exits over ten years. The additional sector test reuses much of that market history and has no independent holdout. Selection across roughly 45 variants, overlapping samples, proxy data and uncertain fills limit inference. A volatility threshold acts after observation and cannot cap overnight losses. The European comparison changes leverage, the US trend series, the product and the tax rate together.
+
+\paragraph{Lean 4 verification.}
+Lean 4 (v4.36.0) built \path{LeveragedTrendVolCap} with warnings treated as errors and no proof placeholders. The axiom audit covers all 29 public theorems. Each uses only the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Run \texttt{lake env lean checks/Audit.lean} after the build to inspect each \texttt{\#print axioms} result.
+
+\paragraph{AI-assistance disclosure.}
+Peter Hense is the sole author and takes responsibility for the manuscript. AI coding agents assisted with drafting, code, figures and formalization. The Lean 4 kernel (v4.36.0) independently checked the proofs. The axiom audit covers the formal results only. The Python reference implements the rules and does not reproduce the historical data or the simulations.
+
+\paragraph{License.}
+Peter Hense licenses this work under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

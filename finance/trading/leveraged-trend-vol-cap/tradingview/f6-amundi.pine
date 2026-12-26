@@ -1,0 +1,176 @@
+//@version=6
+// Manual research indicator for FR0010342592. Only regular, adjusted US daily data drive F6.
+// Use EURONEXT:LQQ or XETR:L8I7. For a US-close alert, use NASDAQ:QQQ on 1D.
+indicator("Amundi Nasdaq 2× · Trend & Vol", overlay=false, precision=2)
+
+bool useBuffer = input.bool(true, "Use 0.5% SMA exit buffer", tooltip="Only an existing position can stay in the band. Switch off for the original entry and exit thresholds. Volatility limits never change.")
+float holdFactor = useBuffer ? 0.995 : 1.0
+bool showSma = input.bool(true, "Show projected QLD SMA 200", tooltip="On LQQ and L8I7, move the line with the chart price to preserve the percentage gap at the last confirmed US signal. This is a visual reference only.")
+bool showFloor = input.bool(false, "Show projected 0.5% trend buffer", tooltip="Requires the SMA line and exit buffer. Recovery can still hold below this line.")
+bool showBoard = input.bool(true, "Show trend and volatility dashboard")
+bool showMarks = input.bool(true, "Mark allocation changes on price")
+bool shade = input.bool(false, "Tint price chart by allocation")
+bool onLeft = input.bool(false, "Move dashboard to the left")
+
+bool oneDay = timeframe.isdaily and timeframe.multiplier == 1
+bool usDaily = oneDay and syminfo.prefix == "NASDAQ" and syminfo.ticker == "QQQ"
+if not (oneDay or timeframe.isintraday) or not chart.is_standard
+    runtime.error("Use standard candles or bars on 1D or an intraday interval.")
+
+// Compute inside each US context so European holidays and intraday bars never change the windows.
+// Request both candidates. At the EU open the latest mapped US bar may be yesterday's
+// completed bar or today's developing bar. The timestamps decide which one is usable.
+trendData() =>
+    float longAvg = ta.sma(close, 200)
+    float midAvg = ta.sma(close, 50)
+    float shortAvg = ta.sma(close, 20)
+    float trendRatio = close / longAvg
+    float recoveryRatio = close / math.max(midAvg, shortAvg)
+    [time_close[0], close, longAvg, midAvg, shortAvg, time_close[1], close[1], longAvg[1], midAvg[1], shortAvg[1],
+     time_close[2], trendRatio[2], recoveryRatio[2], time_close[3], trendRatio[3], recoveryRatio[3],
+     time_close[4], trendRatio[4], recoveryRatio[4], time_close[5], trendRatio[5], recoveryRatio[5]]
+
+riskData() =>
+    float ret = close / close[1] - 1.0
+    float sigma = ta.stdev(ret, 20, false) * math.sqrt(252.0)
+    [time_close[0], sigma, time_close[1], sigma[1], time_close[2], sigma[2],
+     time_close[3], sigma[3], time_close[4], sigma[4], time_close[5], sigma[5]]
+
+string qld = ticker.new("AMEX", "QLD", session.regular, adjustment.dividends)
+string qqq = ticker.new("NASDAQ", "QQQ", session.regular, adjustment.dividends)
+[qldTimeLatest, qldCloseLatest, qldLongLatest, qldMidLatest, qldShortLatest, qldTimePrevious, qldClosePrevious, qldLongPrevious, qldMidPrevious, qldShortPrevious, t2, a2, b2, t3, a3, b3, t4, a4, b4, t5, a5, b5] = request.security(qld, "1D", trendData(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+[qqqTimeLatest, qqqVolLatest, qqqTimePrevious, qqqVolPrevious, u2, v2, u3, v3, u4, v4, u5, v5] = request.security(qqq, "1D", riskData(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+// Freeze each EU bar at its opening time. Only the optional QQQ daily host can use
+// its own closing timestamp on the confirmed closing update. Check both source clocks.
+bool usClosing = usDaily and barstate.isconfirmed
+int cutoff = usClosing ? time_close : time
+bool useLatestTrend = qldTimeLatest <= cutoff
+bool useLatestRisk = qqqTimeLatest <= cutoff
+int asOf = useLatestTrend ? qldTimeLatest : qldTimePrevious
+int riskAsOf = useLatestRisk ? qqqTimeLatest : qqqTimePrevious
+float price = useLatestTrend ? qldCloseLatest : qldClosePrevious
+float ma200 = useLatestTrend ? qldLongLatest : qldLongPrevious
+float ma50 = useLatestTrend ? qldMidLatest : qldMidPrevious
+float ma20 = useLatestTrend ? qldShortLatest : qldShortPrevious
+float vol = useLatestRisk ? qqqVolLatest : qqqVolPrevious
+bool aligned = asOf == riskAsOf and asOf <= cutoff and (not usClosing or asOf == cutoff)
+bool fresh = cutoff - asOf < 5 * 86400000
+bool ready = aligned and fresh and not na(price) and not na(ma200) and not na(ma50) and not na(ma20) and not na(vol)
+
+bool core = ready and price > ma200 and vol < 0.35
+bool recovery = ready and price > ma50 and price > ma20 and vol < 0.28
+
+// Today's thresholds depend on the previous US target. Catch up on US sessions
+// skipped during a European closure before evaluating today's completed signal.
+var int lastTarget = na
+var int processed = na
+bool wasHeld = lastTarget == 100
+if ready and useBuffer and (na(processed) or asOf > processed)
+    times = array.from(qldTimeLatest, qldTimePrevious, t2, t3, t4, t5)
+    riskTimes = array.from(qqqTimeLatest, qqqTimePrevious, u2, u3, u4, u5)
+    trends = array.from(qldCloseLatest / qldLongLatest, qldClosePrevious / qldLongPrevious, a2, a3, a4, a5)
+    rebounds = array.from(qldCloseLatest / math.max(qldMidLatest, qldShortLatest), qldClosePrevious / math.max(qldMidPrevious, qldShortPrevious), b2, b3, b4, b5)
+    risks = array.from(qqqVolLatest, qqqVolPrevious, v2, v3, v4, v5)
+    for i = 5 to 1
+        int stamp = array.get(times, i)
+        if stamp < asOf and (na(processed) or stamp > processed)
+            int j = array.indexof(riskTimes, stamp)
+            float trend = array.get(trends, i)
+            float rebound = array.get(rebounds, i)
+            if j >= 0 and not na(trend) and not na(rebound)
+                float risk = array.get(risks, j)
+                if not na(risk)
+                    float floorRatio = wasHeld ? holdFactor : 1.0
+                    wasHeld := (trend > floorRatio and risk < 0.35) or (rebound > floorRatio and risk < 0.28)
+
+bool holdTrend = price > ma200 * holdFactor and vol < 0.35
+bool holdRecovery = price > ma50 * holdFactor and price > ma20 * holdFactor and vol < 0.28
+bool invested = ready and (core or recovery or (wasHeld and (holdTrend or holdRecovery)))
+int target = invested ? 100 : 0
+bool bufferHold = invested and not (core or recovery)
+// Unknown data is never a cash signal. The first valid observation sets the baseline.
+bool changed = ready and not na(lastTarget) and target != lastTarget
+bool enter = changed and invested
+bool exitToCash = changed and not invested
+if ready
+    lastTarget := target
+    processed := asOf
+
+color jade = #29C59A
+color amber = #F4B64D
+color coral = #F07570
+color blue = #82C8FF
+color muted = #B2C1D5
+color ink = #101B2C
+color slate = #1B2B40
+color riskColor = vol < 0.28 ? jade : vol < 0.35 ? amber : coral
+color stateColor = not ready ? muted : invested ? jade : amber
+
+// Display only. The Amundi close divided by this line equals QLD / its SMA.
+// Never use the changing local quote in the decision or in a switch alert.
+bool amundiChart = syminfo.ticker == "LQQ" or syminfo.ticker == "L8I7"
+float projected = showSma and amundiChart and ready and price > 0 and close > 0 ? close * ma200 / price : na
+plot(projected, "QLD SMA 200 (projected)", color=#F6A623, linewidth=2, style=plot.style_linebr, precision=3, force_overlay=true)
+plot(showFloor and useBuffer ? projected * holdFactor : na, "QLD trend buffer (projected)", color=#E67565, style=plot.style_linebr, precision=3, force_overlay=true, linestyle=plot.linestyle_dashed)
+
+// The lower pane uses percentage points. Raw QLD values stay in the Data Window.
+plot(ready ? vol * 100 : na, "QQQ realized volatility (%)", color=riskColor, linewidth=2, style=plot.style_linebr)
+upper = hline(35, "Trend cap 35%", color=coral, linestyle=hline.style_dashed)
+lower = hline(28, "Recovery cap 28%", color=jade, linestyle=hline.style_dashed)
+fill(lower, upper, color=color.new(amber, 90), title="Only trend can qualify")
+plot(ready ? price : na, "QLD adjusted close (USD)", display=display.data_window)
+plot(ready ? ma200 : na, "QLD SMA 200 (USD)", display=display.data_window)
+plot(ready ? ma50 : na, "QLD SMA 50 (USD)", display=display.data_window)
+plot(ready ? ma20 : na, "QLD SMA 20 (USD)", display=display.data_window)
+plot(ready ? target : na, "Amundi target weight (%)", display=display.data_window)
+plot(ready ? (bufferHold ? 1 : 0) : na, "Held by SMA buffer", display=display.data_window)
+bgcolor(shade and ready ? color.new(stateColor, 92) : na, title="Amundi 2x allocation", force_overlay=true)
+plotshape(showMarks and enter, title="Switch to Amundi", style=shape.labelup, location=location.belowbar, color=jade, text="2x", textcolor=ink, size=size.tiny, force_overlay=true)
+plotshape(showMarks and exitToCash, title="Switch to cash", style=shape.labeldown, location=location.abovebar, color=amber, text="CASH", textcolor=ink, size=size.tiny, force_overlay=true)
+
+alertcondition(enter, "Amundi Nasdaq 2x | Invested", "Amundi 2x allocation changed to 100% Amundi Nasdaq-100 2x (FR0010342592). Check the US close date.")
+alertcondition(exitToCash, "Amundi Nasdaq 2x | EUR cash", "Amundi 2x allocation changed to 100% EUR cash. Check the US close date.")
+alertcondition(changed, "Amundi Nasdaq 2x | Any switch", 'Amundi Nasdaq 2x target {{plot("Amundi target weight (%)")}}% of sleeve. QQQ volatility {{plot("QQQ realized volatility (%)")}}%.')
+
+// PASS reflects the original entry tests. HOLD is an exit exception. Rounding is for display only.
+number(float x) =>
+    str.tostring(x, "0.00")
+gap(float avg) =>
+    (price > avg ? "+" : "") + number(100.0 * (price / avg - 1.0)) + "%"
+cell(table board, int col, int row, string value, color fg, color bg) =>
+    table.cell(board, col, row, value, text_color=fg, bgcolor=bg, text_size=size.small, text_halign=col == 0 ? text.align_left : text.align_right)
+maRow(table board, int row, string name, float avg) =>
+    cell(board, 0, row, name, muted, ink)
+    cell(board, 1, row, ready ? number(avg) : "—", color.white, ink)
+    cell(board, 2, row, ready ? gap(avg) : "—", price > avg ? jade : invested and price > avg * holdFactor ? amber : coral, ink)
+ruleRow(table board, int row, string name, string cap, bool passed) =>
+    cell(board, 0, row, name, color.white, slate)
+    cell(board, 1, row, cap, muted, slate)
+    cell(board, 2, row, not ready ? "—" : passed ? "PASS" : "FAIL", passed ? jade : coral, slate)
+
+var table panel = table.new(onLeft ? position.top_left : position.top_right, 3, 10, bgcolor=ink, frame_color=slate, frame_width=1, force_overlay=true)
+if barstate.islast and showBoard
+    string status = not ready ? "CHECK DATA" : invested ? "AMUNDI 2x" : "EUR CASH"
+    string stamp = na(asOf) ? "—" : str.format_time(asOf, "dd MMM yy", "America/New_York")
+    string basis = usDaily ? "US daily" : "Bar open"
+    cell(panel, 0, 0, "Nasdaq 2×", ink, stateColor)
+    cell(panel, 1, 0, status, ink, stateColor)
+    cell(panel, 2, 0, ready ? "100%" : "—", ink, stateColor)
+    cell(panel, 0, 1, "US close", muted, slate)
+    cell(panel, 1, 1, aligned ? stamp : "Pending", color.white, slate)
+    cell(panel, 2, 1, not aligned ? "Sync" : not fresh ? "Stale" : not ready ? "Warm-up" : basis, muted, slate)
+    cell(panel, 0, 2, "QLD · USD", blue, ink)
+    cell(panel, 1, 2, ready ? number(price) : "—", blue, ink)
+    cell(panel, 2, 2, "vs SMA", muted, ink)
+    maRow(panel, 3, "SMA 200", ma200)
+    maRow(panel, 4, "SMA 50", ma50)
+    maRow(panel, 5, "SMA 20", ma20)
+    cell(panel, 0, 6, "QQQ · 1x", blue, ink)
+    cell(panel, 1, 6, "20D ann.", muted, ink)
+    cell(panel, 2, 6, ready ? number(100 * vol) + "%" : "—", riskColor, ink)
+    ruleRow(panel, 7, "Trend · 200", "vol < 35%", core)
+    ruleRow(panel, 8, "Recovery · 50 + 20", "vol < 28%", recovery)
+    cell(panel, 0, 9, "SMA exit buffer", muted, ink)
+    cell(panel, 1, 9, useBuffer ? "0.5%" : "OFF", color.white, ink)
+    cell(panel, 2, 9, bufferHold ? "HOLD" : "—", amber, ink)

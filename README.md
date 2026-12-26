@@ -60,6 +60,22 @@ How can a polynomial encode the sum of two divisor classes when the curves meet 
 
 [English PDF](computer-science/cryptography/geometric-jacobians/paper/geometric-jacobians.pdf) · [Deutsches PDF](computer-science/cryptography/geometric-jacobians/paper/geometric-jacobians-de.pdf) · [LaTeX](computer-science/cryptography/geometric-jacobians/paper/latex/) · [Python](computer-science/cryptography/geometric-jacobians/python/) · [Lean proofs](computer-science/cryptography/geometric-jacobians/lean/GeometricJacobians.lean) · [Verification guide](computer-science/cryptography/geometric-jacobians/README.md#reproduce-the-checks) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25657360) · [aiXiv](https://aixiv.online/abs/2612.11041)
 
+## Finance
+
+### [Trading](finance/trading/)
+
+#### [Volatility-Capped Trend Following on 2x and 3x Daily-Reset Nasdaq-100 Products under German Retail Taxation](finance/trading/leveraged-trend-vol-cap/)
+
+The study compares two leveraged Nasdaq-100 products and a monthly sector rotation. Section 4.6 examines how a 0.5% moving-average exit buffer changes turnover and drawdown for Amundi 2×.
+
+[PDF](finance/trading/leveraged-trend-vol-cap/paper/leveraged-trend-vol-cap.pdf) · [Read online](finance/trading/leveraged-trend-vol-cap/paper/leveraged-trend-vol-cap.md) · [LaTeX sources](finance/trading/leveraged-trend-vol-cap/paper/latex/main.tex) · [Lean proofs](finance/trading/leveraged-trend-vol-cap/lean/LeveragedTrendVolCap.lean) · [Python](finance/trading/leveraged-trend-vol-cap/python/strategy.py) · [Pine Script](finance/trading/leveraged-trend-vol-cap/tradingview/f6-amundi.pine) · [Indicator guide](finance/trading/leveraged-trend-vol-cap/tradingview/f6-amundi.md)
+
+#### [Mega-Cap Regression-Channel Dislocations and Post-Regression Trailing Stops as a Core-Satellite Overlay](finance/trading/megacap-regression-satellite/)
+
+A large drop below a rising regression line triggers a manual review. A trailing stop activates only when the price recovers to the fitted line. The paired comparison covers eight positions, five still open at the endpoint.
+
+[PDF](finance/trading/megacap-regression-satellite/paper/megacap-regression-satellite.pdf) · [Read online](finance/trading/megacap-regression-satellite/paper/megacap-regression-satellite.md) · [LaTeX sources](finance/trading/megacap-regression-satellite/paper/latex/main.tex) · [Lean proofs](finance/trading/megacap-regression-satellite/lean/MegacapRegressionSatellite.lean) · [Python](finance/trading/megacap-regression-satellite/python/strategy.py)
+
 ## License
 
 © 2026 Peter Hense. The author's original manuscripts, figures, Lean proofs, scripts and documentation are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See the [full license](LICENSE).
