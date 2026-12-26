@@ -4,6 +4,8 @@
 
 Peter Hense, 2026-12-26. Follow-up to the archived 2010 bachelor's thesis.
 
+English preprint · [Version 1.0.0](https://doi.org/10.5281/zenodo.25657360) · [All versions](https://doi.org/10.5281/zenodo.25657359) · [aiXiv](https://aixiv.online/abs/2612.11041)
+
 [All papers](../../../README.md) · [Lean proofs](lean/GeometricJacobians.lean) · [Python implementation](python/jacobian.py) · [CC BY 4.0](../../../LICENSE)
 
 | Edition | Manuscript | LaTeX entry point |

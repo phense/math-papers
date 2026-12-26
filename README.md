@@ -58,7 +58,7 @@ For every sufficiently large prime $p$, the construction gives a squarefree comp
 
 How can a polynomial encode the sum of two divisor classes when the curves meet with multiplicity or the remaining points have no coordinates in the ground field? The paper relates interpolation to Cantor composition and counts the exceptional cases in genus two. The accompanying code compares both methods on nine curves.
 
-[English PDF](computer-science/cryptography/geometric-jacobians/paper/geometric-jacobians.pdf) · [Deutsches PDF](computer-science/cryptography/geometric-jacobians/paper/geometric-jacobians-de.pdf) · [LaTeX](computer-science/cryptography/geometric-jacobians/paper/latex/) · [Python](computer-science/cryptography/geometric-jacobians/python/) · [Lean proofs](computer-science/cryptography/geometric-jacobians/lean/GeometricJacobians.lean) · [Verification guide](computer-science/cryptography/geometric-jacobians/README.md#reproduce-the-checks)
+[English PDF](computer-science/cryptography/geometric-jacobians/paper/geometric-jacobians.pdf) · [Deutsches PDF](computer-science/cryptography/geometric-jacobians/paper/geometric-jacobians-de.pdf) · [LaTeX](computer-science/cryptography/geometric-jacobians/paper/latex/) · [Python](computer-science/cryptography/geometric-jacobians/python/) · [Lean proofs](computer-science/cryptography/geometric-jacobians/lean/GeometricJacobians.lean) · [Verification guide](computer-science/cryptography/geometric-jacobians/README.md#reproduce-the-checks) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25657360) · [aiXiv](https://aixiv.online/abs/2612.11041)
 
 ## License
 
