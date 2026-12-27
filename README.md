@@ -56,7 +56,7 @@ For every sufficiently large prime $p$, the construction gives a squarefree comp
 
 For a prescribed positive mean $a$ and a finite bandwidth $T>0$, every optimizer has order $1+aT$ atoms. All optimizers share the same terminal Fourier modulus. Integrating this quantity over the cutoffs recovers the full minimum, and a shifted geometric grid gives an explicit error bound from finitely many observations.
 
-[PDF](mathematics/harmonic-analysis/finite-band-fourier-optimization/paper/finite-band-fourier-optimization.pdf) · [Read online](mathematics/harmonic-analysis/finite-band-fourier-optimization/paper/finite-band-fourier-optimization.md) · [LaTeX sources](mathematics/harmonic-analysis/finite-band-fourier-optimization/paper/latex/main.tex) · [Lean proof](mathematics/harmonic-analysis/finite-band-fourier-optimization/lean/FiniteBandFourierOptimization.lean) · [Verification guide](mathematics/harmonic-analysis/finite-band-fourier-optimization/README.md#verify-the-proof)
+[PDF](mathematics/harmonic-analysis/finite-band-fourier-optimization/paper/finite-band-fourier-optimization.pdf) · [Read online](mathematics/harmonic-analysis/finite-band-fourier-optimization/paper/finite-band-fourier-optimization.md) · [LaTeX sources](mathematics/harmonic-analysis/finite-band-fourier-optimization/paper/latex/main.tex) · [Lean proof](mathematics/harmonic-analysis/finite-band-fourier-optimization/lean/FiniteBandFourierOptimization.lean) · [Verification guide](mathematics/harmonic-analysis/finite-band-fourier-optimization/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25672399) · [aiXiv](https://aixiv.online/abs/2612.11072)
 
 ## Computer science
 

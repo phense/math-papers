@@ -1,6 +1,6 @@
 # One-Sided Fourier Optimization at Finite Bandwidth
 
-Peter Hense · Preprint dated 2026-12-26
+Peter Hense (2026). *One-Sided Fourier Optimization at Finite Bandwidth*. Zenodo, version 1.0.0. [DOI 10.5281/zenodo.25672399](https://doi.org/10.5281/zenodo.25672399) · [All versions](https://doi.org/10.5281/zenodo.25672398) · [aiXiv 2612.11072](https://aixiv.online/abs/2612.11072)
 
 [PDF](paper/finite-band-fourier-optimization.pdf) · [Read online](paper/finite-band-fourier-optimization.md) · [LaTeX sources](paper/latex/main.tex) · [Lean package](lean/FiniteBandFourierOptimization.lean) · [All papers](https://github.com/phense/published-papers)
 
