@@ -60,7 +60,7 @@ Eleven conditions on Möbius sums, Dirichlet series, Farey discrepancy and Li's 
 
 Under the Riemann hypothesis, the normalized fourth power of the Farey counting error converges weakly to a measure supported on the rationals. A reduced fraction of denominator $q$ receives mass $2I/q^5$, where $I$ is the fourth-power integral of the one-sided profile. Rescaled profiles also approximate the distribution within the shrinking peaks.
 
-[PDF](mathematics/number-theory/farey-fourth-moment/paper/farey-fourth-moment.pdf) · [Read online](mathematics/number-theory/farey-fourth-moment/paper/farey-fourth-moment.md) · [LaTeX sources](mathematics/number-theory/farey-fourth-moment/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/farey-fourth-moment/lean/FareyFourthMoment.lean) · [Verification guide](mathematics/number-theory/farey-fourth-moment/README.md#verify-the-proof)
+[PDF](mathematics/number-theory/farey-fourth-moment/paper/farey-fourth-moment.pdf) · [Read online](mathematics/number-theory/farey-fourth-moment/paper/farey-fourth-moment.md) · [LaTeX sources](mathematics/number-theory/farey-fourth-moment/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/farey-fourth-moment/lean/FareyFourthMoment.lean) · [Verification guide](mathematics/number-theory/farey-fourth-moment/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25694387) · [aiXiv](https://aixiv.online/abs/2612.11474)
 
 ### [Harmonic analysis](mathematics/harmonic-analysis/)
 

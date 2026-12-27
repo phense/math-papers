@@ -1,6 +1,6 @@
 # The Fourth Moment of Farey Discrepancy
 
-Peter Hense · Preprint · 2026-12-27
+Peter Hense (2026). *The Fourth Moment of Farey Discrepancy*. Zenodo preprint, version 1.0.0. [DOI 10.5281/zenodo.25694387](https://doi.org/10.5281/zenodo.25694387) · [All versions](https://doi.org/10.5281/zenodo.25694386) · [aiXiv 2612.11474](https://aixiv.online/abs/2612.11474)
 
 [PDF](paper/farey-fourth-moment.pdf) · [Read online](paper/farey-fourth-moment.md) · [LaTeX sources](paper/latex/main.tex) · [Lean package](lean/FareyFourthMoment.lean) · [All papers](https://github.com/phense/published-papers)
 
