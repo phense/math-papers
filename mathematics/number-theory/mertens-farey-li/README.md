@@ -41,6 +41,17 @@ python3 -B research/check_manuscript.py --pdf paper/mertens-farey-li.pdf
 
 The sources include the vector figure. To build the PDF with TeX Live, run `python3 -B research/build_pdf.py`. The builder runs pdfLaTeX, BibTeX and two further pdfLaTeX passes before replacing the PDF. Add `--check` for a byte comparison without replacing it. The release used TeX Live 2026 with pdfTeX 1.40.29 and BibTeX 0.99e. Different TeX packages can change the bytes. With Tectonic and Poppler, `python3 -B research/build_pdf.py --check-tectonic` checks a temporary rendering.
 
+## HTML source archive
+
+For a standalone LaTeXML conversion, run the [source builder](research/build_html_source.py) from this paper's directory. It packages the LaTeX files, the license and a copy of the Markdown figure encoded for LaTeXML. The resulting HTML embeds Figure 1 directly. The print engines still use the original vector PDF.
+
+```sh
+work=$(mktemp -d)
+python3 -B research/build_html_source.py "$work/source.zip"
+unzip -q "$work/source.zip" -d "$work/source"
+(cd "$work/source" && latexmlc --format=html5 --dest=html/index.html main.tex)
+```
+
 ## Authorship and license
 
 Peter Hense is the sole author and takes responsibility for the mathematics, formal proofs and manuscript. AI coding agents assisted with the proofs, verification scripts and drafting.
