@@ -1,0 +1,386 @@
+lake env lean checks/Minor.lean
+'FareyFourthMoment.SecondMoment.fareyContL2_isBigO_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.rotation_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.control_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Control.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Control.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Control.minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.minor_sup_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.minor_integral_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Profile.lean
+'FareyFourthMoment.count_by_numerator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.row_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_count_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.continuous_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.zero_arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Control.profile_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_integrable_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Control.profile_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_pos_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Control.profile_integral_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Limits.lean
+'FareyFourthMoment.rest_away' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.cells_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Control.major_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.volume_arcs_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Localization.error_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Control.joint_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.joint_error_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Localization.test_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Localization.frozen_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Localization.anchor_error_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.pair_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.atom_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.paired_limit_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.interval_limit_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.circle_limit_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.periodic_limit_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.omitted_mass_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.finite_list_strict_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.tail_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.atom_tail_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.weight_zeta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.total_pos_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.total_limit_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Spatial.lean
+'FareyFourthMoment.source_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.block_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.peaks_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.weak_interval_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.weak_circle_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Localization.selection_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.selection_limit_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.half_limit_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.family_limit_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.missed_limit_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.missed_cutoff_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Blocks.lean
+'FareyFourthMoment.power_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Dyadic.median_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Dyadic.sum_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Dyadic.gcd_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Dyadic.signal_L2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.cancellation_of_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.cancellation_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Envelope.power_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Envelope.bands_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Envelope.remainder_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Envelope.global_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Envelope.rest_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Envelope.rest_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_integrable_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Quarter.major_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Threshold.lean
+'FareyFourthMoment.Envelope.localization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_pos_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.joint_error_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.selection_limit_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.missed_cutoff_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.paired_limit_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.interval_limit_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.circle_limit_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.weak_interval_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.weak_circle_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.total_limit_of_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Converse.lean
+'FareyFourthMoment.SecondMoment.integral_fareyDiscrepancy_mul_exp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FareyFourthMoment.SecondMoment.abs_mertens_le_two_pi_mul_fareyContL1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FareyFourthMoment.first_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.quarter_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_integrable_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.localization_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.defect_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.lower_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Upper.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Upper.rest_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.upper_iff_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.upper_iff_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.upper_iff_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Upper.first_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.mertens_limit_of_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.fourth_jump_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Relative.lean
+'FareyFourthMoment.rescaled_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Localization.rescaled_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Localization.relative_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.moving_half_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.moving_half_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.cosine_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.cosine_zeta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.cosine_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.spatialTest_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Upper.spatial_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Upper.spatial_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.spatial_ratio_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.rational_profile_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.rational_profile_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.profile_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.profile_and_tail_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.relative_rate_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Rate.lean
+'FareyFourthMoment.double_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.fine_cut_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.fast_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.short_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.long_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.square_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Frame.cells_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Frame.integral_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.outside_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.double_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.double_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.paired_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.energy_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.difference_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.dyadic_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.weak_rate_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.circle_rate_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.total_rate_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Pairing.lean
+'FareyFourthMoment.power_tail_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.rational_increments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.U_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.secondSaw_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.weighted_rotation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.weighted_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.center_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Frame.disjoint_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.outer_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.sum_mates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.deviation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.sum_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.test_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.double_base_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.fourth_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.paired_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.both_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.rectangles_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.RangeBound.exterior_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.paired_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.scale_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.paired_difference_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.paired_rate_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.paired_circle_rate_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.paired_total_rate_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Variation.lean
+'FareyFourthMoment.spread_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Wide.spread_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.spread_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Frame.spread_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Frame.spread_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Frame.spread_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Frame.spread_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.profile_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.profile_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.variation_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Fast.variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.spread_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.variation_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.measurable_rate_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.integral_tail_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.refined_relative_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Prefix.lean
+'FareyFourthMoment.Prefix.Bound.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.cross_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Bound.row_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Bound.cauchy_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Bound.cauchy_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Bound.mean_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Bound.cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.dilation_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.dilation_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Box.integrand_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.perron' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Box.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Box.contour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Box.reciprocal_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.powers_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.estimate_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.centered_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.centered_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.near_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Transform.center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.center_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.displacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Transform.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Transform.near_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.root_profile_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Transform.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Transform.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Transform.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.excess_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.Prefix.Transform.excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.variation_of_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FareyFourthMoment.root_variation_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lake env lean checks/Canonical.lean
+'FareyFourthMoment.Canonical.minor_sup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.minor_integral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.rest_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.profile_integrable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.profile_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.joint_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.paired_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.interval_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.circle_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.periodic_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.weak_interval' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.weak_circle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.total_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.total_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.omitted_mass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.finite_list_strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.selection_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.half_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.moving_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.family_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.missed_limit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.missed_cutoff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.spatial_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.weak_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.circle_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.total_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.profile_and_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.relative_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.variation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.measurable_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.integral_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.refined_relative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.prefix_estimate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.rational_center' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.root_profile' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'FareyFourthMoment.Canonical.root_variation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]

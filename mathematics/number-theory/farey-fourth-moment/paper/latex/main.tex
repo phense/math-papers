@@ -1,0 +1,1048 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{microtype}
+\fi
+\usepackage{arxiv}
+% Some HTML converters skip local style files.
+\providecommand{\shorttitle}[1]{}
+\providecommand{\subjclass}[1]{}
+\providecommand{\keywords}[1]{}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs}
+\usepackage{textcomp,pifont}
+% Preserve U+271D when copying the private Lean axiom name from the PDF.
+\newcommand{\leanPrivate}{%
+  \ifPDFTeX\ding{61}\else
+    \special{pdf:code /Span << /ActualText <FEFF271D> >> BDC}%
+    \ding{61}\special{pdf:code EMC}%
+  \fi}
+\usepackage[numbers]{natbib}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=arxivlink,
+  citecolor=arxivlink,
+  urlcolor=arxivlink,
+  pdftitle={The Fourth Moment of Farey Discrepancy},
+  pdfauthor={Peter Hense}
+}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\bibsep}{5pt plus 1pt minus 1pt}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\title{The Fourth Moment of Farey Discrepancy}
+\shorttitle{The Fourth Moment of Farey Discrepancy}
+\author{Peter Hense}
+\date{2026-12-27}
+\subjclass{11B57, 11K38, 11M26, 68V20}
+\keywords{Farey fractions, discrepancy, Mertens function, weak convergence, Lean 4}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $D_N(x)$ be the counting error for the positive Farey fractions of order $N$. Under the Riemann hypothesis, the measures $N^{-3}D_N(x)^4 dx$ on the circle converge weakly to a purely atomic measure. Each reduced fraction of denominator $q$ receives mass $2I/q^5$, where $I$ is the integral of the fourth power of the one-sided Farey profile. The total mass tends to $2I\zeta(4)/\zeta(5)$. We estimate the relative mass of each peak uniformly for $q\le N^{1/16}$. For every $0<p<1/2$ the error against the atomic limit is $O_p(N^{-p})$ uniformly over the bounded Lipschitz unit ball. A sum of rescaled profiles retains the widths of the peaks and approximates the measure in total variation at the same rate. A weaker hypothesis on dyadic maxima of the Mertens function $M$ suffices for convergence. Conversely, the sharp upper bound for the total mass implies the spatial limit and forces $M(N)=o(N^{3/4})$.
+\end{abstract}
+
+\section{Where the fourth moment lies}\label{sec:1}
+
+For an integer $N\ge1$, list the reduced fractions in $[0,1]$ with denominator at most $N$ in increasing order. With $\varphi$ denoting Euler's totient, the list is
+\[
+0=r_0<r_1<\cdots<r_{A_N}=1,\qquad
+A_N=\sum_{m\le N}\varphi(m).
+\]
+
+We count a positive fraction at its own position and exclude zero. In the convention of \citet[\S{}3]{Hense}, put
+\begin{equation}\label{eq:1}
+D_N(x)=\mathrm{card}\lbrace 1\le i\le A_N:r_i\le x\rbrace-A_Nx,\qquad
+U_N(x)=D_N(x)/N,\qquad 0\le x\le1.
+\end{equation}
+
+Write $\nu_N(g)=\int g d\nu_N$ for integration against the measure
+\[
+d\nu_N(x)=N^{-3}D_N(x)^4 dx=N U_N(x)^4 dx,\qquad T_N=\nu_N(1).
+\]
+
+On the first gap $0<x<1/N$ we have $D_N(x)=-A_N x$. Hence
+\[
+\nu_N([0,1/N])=\frac15\left(\frac{A_N}{N^2}\right)^4
+\longrightarrow \frac15\left(\frac{3}{\pi^2}\right)^4.
+\]
+
+Even this first interval carries a positive amount of mass as its length tends to zero. Near a fixed reduced fraction $a/q$ we will find $|U_N|$ of order $1/q$ on an interval of length comparable to $1/(qN)$. These scales predict a mass of order $q^{-5}$ for the peak. The problem is to account for every denominator and to bound the mass between the peaks.
+
+\subsection{The spatial limit}\label{sec:1.1}
+
+Let $\mathcal R_q$ be the set of integers $0\le a<q$ with $\gcd(a,q)=1$, so $\mathcal R_1$ consists of zero. Put $F(0)=0$ and, for $t>0$, set
+\begin{equation}\label{eq:2}
+F(t)=\sum_{m\le t}\varphi(m)\left(\frac1m-\frac1t\right)-\frac{3t}{\pi^2},
+\qquad I=\int_0^\infty F(t)^4 dt.
+\end{equation}
+
+All arithmetic sums with no lower limit start at one. We use $I$ as a finite constant only under hypotheses that imply its finiteness.
+
+\begin{theorem}[Spatial limit and rate]\label{thm:1}
+Assume the Riemann hypothesis (RH). Then $0<I<\infty$. On the circle $\mathbb R/\mathbb Z$ the pushforwards of $\nu_N$ converge weakly to
+\begin{equation}\label{eq:3}
+\Lambda_{\mathrm{circ}}=
+2I\sum_{q\ge1}\frac{1}{q^5}\sum_{a\in\mathcal R_q}\delta_{a/q}.
+\end{equation}
+
+On $[0,1]$ the weak limit is
+\begin{equation}\label{eq:4}
+\Lambda=I(\delta_0+\delta_1)
++2I\sum_{q\ge2}\frac{1}{q^5}\sum_{a\in\mathcal R_q}\delta_{a/q}.
+\end{equation}
+
+In particular,
+\begin{equation}\label{eq:5}
+T_N\longrightarrow C_4=2I\frac{\zeta(4)}{\zeta(5)}.
+\end{equation}
+
+For every $0<p<1/2$ we have
+\begin{equation}\label{eq:6}
+\sup_g|\nu_N(g)-\Lambda(g)|\ll_p N^{-p},
+\end{equation}
+where the supremum is over real functions on $[0,1]$ with $|g|\le1$ and $|g(x)-g(z)|\le |x-z|$. The same bound holds on the circle with its usual distance.
+\end{theorem}
+
+For the circle each class has one representative in $[0,1)$. The two endpoint masses in \eqref{eq:4} combine into a single atom at zero in \eqref{eq:3}. Its share of the total mass is $\zeta(5)/\zeta(4)$. Figure~\ref{fig:1} shows what remains visible in the interior.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/interior-mass}
+\caption{\small Numerical values of $100\nu_N([0,x])/T_N$ at orders 512 and 2048. The step function uses \eqref{eq:4} through denominator 200, divided by its own total and expressed as a percentage. The mesh is $10^{-4}$ on $[0.1,0.9]$ and $5\cdot10^{-6}$ near $1/2$. The two rises on either side of $1/2$ merge into a single jump in the limit. Weak convergence makes no prediction for the cumulative function at the jump itself.}\label{fig:1}
+\end{figure}
+
+\subsection{Moving intervals}\label{sec:1.2}
+
+For $H=N^{1/16}$ take all reduced centers $a/q$ in $[0,1]$ with $q\le H$. At each center take the open half intervals
+\begin{equation}\label{eq:7}
+x=\frac aq+\sigma\frac{t}{qN},\qquad 0<t<H,\qquad \sigma\in\lbrace-1,1\rbrace,
+\end{equation}
+keeping only the inward side at 0 and 1. Call these intervals cells and write $\mathcal A_N$ for their union. For a cell $J$, let $q_J$ be its denominator.
+
+\begin{theorem}[Mass of a moving cell]\label{thm:2}
+Under RH,
+\begin{equation}\label{eq:8}
+\sup_J\left|q_J^5\nu_N(J)-I\right|\longrightarrow0.
+\end{equation}
+
+For any selection $\mathcal S_N$ of the cells, uniformly over the selection,
+\begin{equation}\label{eq:9}
+\nu_N\left(\bigcup_{J\in\mathcal S_N}J\right)
+=I\sum_{J\in\mathcal S_N}q_J^{-5}+o(1).
+\end{equation}
+
+If $\mathcal A_N(Q)$ denotes the union of the cells with $q_J\le Q$, then for each fixed integer $Q\ge1$,
+\begin{equation}\label{eq:10}
+\lim_{N\to\infty}\nu_N([0,1]\setminus\mathcal A_N(Q))
+=2I\sum_{q>Q}\frac{\varphi(q)}{q^5}
+\quad\text{lies in}\quad\left(0,\frac{2I}{3Q^3}\right].
+\end{equation}
+\end{theorem}
+
+In particular every fixed finite list of rational peaks misses positive mass. For a finite set $P$ of reduced points on the circle, removing the cells on both sides of each point leaves limiting mass $C_4-2I\sum_{a/q\in P}q^{-5}$ by \eqref{eq:5} and \eqref{eq:9}. Statement \eqref{eq:8} controls even cells whose masses tend to zero. Theorem~\ref{thm:7} gives the error in \eqref{eq:8} under RH and treats arbitrary measurable subsets of the cells by retaining the shape of the profile.
+
+\subsection{A weaker hypothesis and a converse}\label{sec:1.3}
+
+Let $\mu$ be the Möbius function and $M(x)=\sum_{d\le x}\mu(d)$. Consider the condition
+\begin{equation}\label{eq:11}
+\sum_{j\ge0} \rho_j^4<\infty,\qquad
+\rho_j=2^{-3j/4}\max_{1\le m\le 2^{j+1}}|M(m)|.
+\end{equation}
+
+For example, $M(m)\ll m^\theta$ with $0\le\theta<3/4$ gives $\rho_j\ll 2^{-j(3/4-\theta)}$.
+
+\begin{theorem}[Cancellation and the total mass]\label{thm:3}
+Condition \eqref{eq:11} suffices for $0<I<\infty$, the weak limits \eqref{eq:3} and~\eqref{eq:4}, the total limit \eqref{eq:5} and Theorem~\ref{thm:2}. Boundedness of $T_N$ alone implies $0<I<\infty$, \eqref{eq:8}, \eqref{eq:9} and weak convergence of the restrictions $\nu_N|_{\mathcal A_N}$ to $\Lambda$.
+
+Whenever $I<\infty$, the following four assertions are equivalent.
+
+\begin{enumerate}
+\item $\limsup_{N\to\infty}T_N\le C_4$.
+\item $T_N\to C_4$.
+\item $\nu_N$ converges weakly to \eqref{eq:4} on the interval.
+\item The pushforwards of $\nu_N$ converge weakly to \eqref{eq:3} on the circle.
+\end{enumerate}
+
+Each assertion implies $M(N)=o(N^{3/4})$.
+\end{theorem}
+
+The equivalence uses the first Fourier coefficient of $D_N$. A bound on $T_N$ controls this coefficient and hence $M(N)$. The resulting estimate for $M$ locates the mass on $\mathcal A_N$. Any excess in the total must come from the complement.
+
+\subsection{Relation to earlier work}\label{sec:1.4}
+
+\citet[pp. 345--348 and Propositions 1--6]{Dress} describes the oscillations beside fractions of small denominator and uses major and minor arcs to determine the absolute discrepancy. His counting error has sign opposite to \eqref{eq:1}. The scaling function in \eqref{eq:2} also has a precedent. \citet[Theorem 2.2]{KunikIV}, as restated by \citet[pp. 3--4, (1.4) and the limit following (1.5)]{Kunik}, uses a periodic function $\Phi_N$ and an odd function $h$. Counting zero in his interval gives
+\[
+\Phi_N(x)=\frac{D_N(x)+1/2}{N},\qquad
+h(t)=\frac{3t}{\pi^2}+\frac1t\sum_{m\le t}\varphi(m)
+-\sum_{m\le t}\frac{\varphi(m)}m=-F(t)\quad(t>0).
+\]
+
+For each fixed reduced $a/q$, Kunik proves that $-q\Phi_N(a/q+t/(qN))$ tends to $h(t)$ uniformly on each fixed compact interval of $t$. For the integral of the fourth power we control the accumulated error as the denominator cutoff and the windows grow. A separate estimate bounds the mass of their complement.
+
+\citet[Lemma 2.1, \S\S{}3--4 and Theorem 7.3]{Park} studies the quadratic discrepancy, a Gaussian smoothing of an associated arithmetic sum and sparse sampling in the order. His Theorem~\ref{thm:7}.3 gives an asymptotic in natural density for the sum of squared rank deviations under RH, simplicity of the nontrivial zeros and his condition (7.6). Here the fourth power is taken in the spatial variable at each order. Sections 2 through 6 use RH only through an estimate for $M$. The total variation bound in Section~\ref{sec:7} also uses the growth of the reciprocal of zeta in a half-plane.
+
+\citet[(1.9), (1.11)--(1.12) and Theorem 1.7]{KW} split the remainder in the summatory totient into an arithmetic and an analytic part. Write $E(t)=\sum_{m\le t}\varphi(m)-3t^2/\pi^2$ for $t\ge1$. Expanding the fractional part in their function $f$ gives
+\[
+f(t)=-\sum_{d\ge1}\frac{\mu(d)}d\lbrace t/d\rbrace
+=\sum_{m\le t}\sum_{d\mid m}\frac{\mu(d)}d-\frac{t}{\zeta(2)}
+=\sum_{m\le t}\frac{\varphi(m)}m-\frac{6t}{\pi^2}.
+\]
+
+The floor terms stop at $d\le t$ and the remaining series converges absolutely. The divisor identity follows by multiplying $1-1/\ell$ over the primes $\ell$ dividing $m$. Thus their analytic part is $E^{\mathrm{AN}}(t)=E(t)-tf(t)=-tF(t)$. They prove that $E^{\mathrm{AN}}(t)\ll_\epsilon t^{1/2+\epsilon}$ for every $\epsilon>0$ is equivalent to RH. In Section~\ref{sec:7} we recover the forward estimate by a finite sum argument that also bounds $D_N(a/q)$ uniformly in $q$.
+
+\section{Rotations and the quadratic estimate}\label{sec:2}
+
+We give the arithmetic calculations in the normalization of \eqref{eq:1}. For $s>1$, let $\zeta(s)=\sum_{m\ge1}m^{-s}$. We use $\zeta(2)=\pi^2/6$ and $\zeta(4)=\pi^4/90$. For example, on $[-\pi,\pi]$ the sine coefficients of $x$ are $2(-1)^{k+1}/k$ and the nonconstant cosine coefficients of $x^2$ are $4(-1)^k/k^2$, by integration by parts. Parseval gives $\pi^2/3=2\zeta(2)$ and $\pi^4/5=(\pi^2/3)^2+8\zeta(4)$.
+
+\subsection{The input from RH}\label{sec:2.1}
+
+Under RH we use the bound of \citet[(3$^\prime$)--(4)]{Littlewood} in the form
+\begin{equation}\label{eq:12}
+|M(m)|\ll_\eta m^{1/2+\eta}
+\qquad (m\ge1, \eta>0).
+\end{equation}
+
+Under RH the series $\sum_{d\ge1}\mu(d)d^{-s}$ converges at $s=1/2+\eta$. Its partial sums $B(k)$ are bounded there, so
+\[
+M(m)=m^s B(m)-\sum_{k<m} B(k)((k+1)^s-k^s).
+\]
+
+The positive differences sum to $m^s-1$, giving \eqref{eq:12}. We use both the fixed exponent $3/5$ and exponents arbitrarily close to $1/2$.
+
+\subsection{The counting formula and its tail}\label{sec:2.2}
+
+Write $b(z)=\lbrace z\rbrace-1/2$, where $\lbrace z\rbrace=z-\lfloor z\rfloor$, and let $S_m(x)=\sum_{k\le m} b(kx)$. To count the reduced pairs $1\le r\le sx$, $1\le s\le N$, insert $\sum_{d\mid\gcd(r,s)}\mu(d)$. Dividing both entries by $d$ gives
+\[
+\mathrm{card}\lbrace i\ge1:r_i\le x\rbrace
+=\sum_{d\le N}\mu(d)\sum_{k\le N/d}\lfloor kx\rfloor .
+\]
+
+At $x=1$ the inner sum is $(m^2+m)/2$ for $m=\lfloor N/d\rfloor$. Replacing $m$ by $N/d$ costs $O(N/d)$ in each term. Since $\sum_d\mu(d)/d^2=1/\zeta(2)$ and $\sum_{d>N}d^{-2}\le1/N$, we get
+\begin{equation}\label{eq:13}
+A_N=\frac{N^2}{2\zeta(2)}+O(N\log(2N))
+=\frac{3N^2}{\pi^2}+O(N\log(2N)).
+\end{equation}
+
+Subtracting $xA_N$ leaves the negative sum of the fractional parts. Also $\sum_{d\le N}\mu(d)\lfloor N/d\rfloor=\sum_{k\le N}\sum_{d\mid k}\mu(d)=1$. Thus
+\begin{equation}\label{eq:14}
+\begin{aligned}
+D_N(x)+\tfrac12
+&=-\sum_{d\le N}\mu(d)S_{\lfloor N/d\rfloor}(x)\\
+&=-\sum_{k\le N} M(N/k)b(kx).
+\end{aligned}
+\end{equation}
+
+In particular $\int_0^1D_N=-1/2$. Reflection permutes the full Farey set $\mathcal F_N=\lbrace r_0,\dots,r_{A_N}\rbrace$. Counting a point of overlap in the two closed intervals gives
+\begin{equation}\label{eq:15}
+D_N(x)+D_N(1-x)=-1+\mathbf 1_{\mathcal F_N}(x).
+\end{equation}
+
+This holds also at 0 and 1.
+
+Let $P_{N,B}(x)=\sum_{d\le B}\mu(d)S_{\lfloor N/d\rfloor}(x)$ for a positive integer $B$. Suppose that $0<\alpha\le1$ and
+\[
+|M(m)|\le C m^{1-\alpha}\qquad (1\le m\le N),\qquad C\ge1.
+\]
+
+Exchanging the order of summation in the tail of \eqref{eq:14} gives
+\begin{equation}\label{eq:16}
+\begin{aligned}
+|D_N(x)+\tfrac12+P_{N,B}(x)|
+&\le \tfrac12\sum_{k\le N/B}|M(N/k)-M(B)|\\
+&\le C N^{1-\alpha}\sum_{k\le N/B}k^{\alpha-1}
+\le \frac C\alpha N B^{-\alpha}.
+\end{aligned}
+\end{equation}
+
+When $B>N$ the tail is empty. Otherwise $B\le N/k$ throughout. The final estimate follows by integration from zero. The choice $B=1$ and $|S_N|\le N/2$ give $|U_N|\le 1+C/\alpha$.
+
+\subsection{A sliding sum}\label{sec:2.3}
+
+\begin{lemma}\label{thm:4}
+Let $a,q$ be coprime nonnegative integers, $q\ge1$, and $qx=a+y$ with $y\ge0$. For every integer $m\ge0$,
+\begin{equation}\label{eq:17}
+|S_m(x)-q^{-1}S_m(y)|\le 2q+my.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $u\le v$, floor monotonicity gives $b(v)\le b(u)+v-u$. Permutation of the residues modulo $q$ gives
+\begin{equation}\label{eq:18}
+\sum_{j=0}^{q-1}b(z+ja/q)=b(qz).
+\end{equation}
+
+Indeed, writing $qz=\lfloor qz\rfloor+w$, $0\le w<1$, the fractional parts on the left are $(j+w)/q$ in some order. Now $(k+j)x$ lies between $kx+ja/q$ and $kx+ja/q+y$. Apply the one-sided inequality at the two ends of this interval and sum over $j$. By \eqref{eq:18},
+\[
+b((k+q)y)-qy\le\sum_{j=0}^{q-1}b((k+j)x)\le b(ky)+qy .
+\]
+
+Sum over $1\le k\le m$. Shifting a sum of $m$ terms of modulus at most $1/2$ by $j$ places costs at most $j$ from the two ends, also when $m<j$. Thus the middle sum differs from $qS_m(x)$ by at most $q(q-1)/2$. The lower bound has an additional shift of $q$ places. Dividing by $q$ proves \eqref{eq:17}.
+\end{proof}
+
+For $x,y\in[0,1]$ as in Lemma~\ref{thm:4}, \eqref{eq:16} and \eqref{eq:17} yield
+\begin{equation}\label{eq:19}
+\left|U_N(x)-\frac{U_N(y)}q\right|
+\le\frac{2C}{\alpha}B^{-\alpha}
++\frac{2qB}N+y\sum_{d\le B}\frac1d+\frac1N.
+\end{equation}
+
+Here $\sum_{d\le B}\lfloor N/d\rfloor\le N\sum_{d\le B}1/d$, and the constant terms in \eqref{eq:14} cost at most $1/N$.
+
+\subsection{The second moment}\label{sec:2.4}
+
+We recall the calculation behind \citet[Theorems 3.1 and 3.3]{Hense}. For $k,l\ge1$ the identity of \citet[p. 105, (24)]{Mikolas} reads
+\begin{equation}\label{eq:20}
+\int_0^1 b(kx)b(lx)dx=\frac{\gcd(k,l)^2}{12kl}.
+\end{equation}
+
+To see this, write $k=du$, $l=dv$, $d=\gcd(k,l)$. Periodicity removes $d$. Substitute $x=(j+s)/(uv)$ on the $uv$ subintervals, with $0\le j<uv$ and $0\le s\le1$. The residues of $j$ modulo $u$ and $v$ run over all pairs. By \eqref{eq:18} the sum of the products at fixed $s$ is $b(s)^2$. Division by $uv$ and integration give $1/(12uv)$.
+
+Each $b(kx)$ has mean zero on the unit interval. Squaring \eqref{eq:14} and using \eqref{eq:20} gives
+\begin{equation}\label{eq:21}
+\int_0^1 D_N^2 dx=\frac14+
+\frac1{12}\sum_{k,l\le N}M(N/k)M(N/l)\frac{\gcd(k,l)^2}{kl}.
+\end{equation}
+
+Using \eqref{eq:12} with $\eta=\epsilon/2$, the absolute value of the sum is at most a constant times
+\[
+N^{1+\epsilon}
+\sum_{d\ge1}d^{-1-\epsilon}
+\left(\sum_{u\ge1}u^{-3/2-\epsilon/2}\right)^2 .
+\]
+
+Here we used $k=du$, $l=dv$ and dropped the coprimality condition after taking absolute values. Both series converge. Consequently under RH
+\begin{equation}\label{eq:22}
+E_N:=N\int_0^1 U_N^2 dx=\frac1N\int_0^1 D_N^2 dx
+\ll_\epsilon N^\epsilon\qquad(\epsilon>0).
+\end{equation}
+
+\section{From zero to all rational points}\label{sec:3}
+
+\subsection{The complementary estimate}\label{sec:3.1}
+
+We assume RH throughout Section~\ref{sec:3} except in the count by numerator. Fix the constant $C\ge1$ in $|M(m)|\le C m^{3/5}$. In \eqref{eq:19} set $\alpha=2/5$ and $B=\lceil R^{2/3}\rceil$, where $1\le R\le N$. If $q\le N/R$ and $0\le y\le1/R$, the two terms involving $q$ and $y$ sum to at most $3B/R\le6R^{-1/3}$. Thus
+\begin{equation}\label{eq:23}
+\left|U_N(x)-\frac{U_N(y)}q\right|\le12 C R^{-4/15}.
+\end{equation}
+
+For $S\ge1$ with $S^2\le N$, remove the open cells \eqref{eq:7} with $S$ in place of $H$ in both cutoffs. Take $x$ in the complement in $[0,1]$. There is a reduced fraction $a/q$ with
+\[
+1\le q\le\lfloor N/S\rfloor,\qquad
+y=|qx-a|\le\frac{1}{\lfloor N/S\rfloor+1}<\frac SN.
+\]
+
+Among $0,x,\ldots,\lfloor N/S\rfloor x$ on the circle two cyclic neighbors have at most the average spacing. Subtraction and reduction give the claim, including the case of coincident points. Since $y<1$, $0\le a\le q$. If $qx<a$, replace $x$ by $1-x$ and $a$ by $q-a$. This costs at most $1/N$ in the absolute height by \eqref{eq:15}.
+
+We can use \eqref{eq:23} with $R=S$ since $S/N\le1/S$. Either $q>S$ or $y=0$. In the first case $|U_N(y)|/q\le4C/S$ by \eqref{eq:16}. In the second it is zero. We have proved the pointwise estimate
+\begin{equation}\label{eq:24}
+|U_N(x)|\le 17C S^{-4/15}.
+\end{equation}
+
+Since the cells are open, \eqref{eq:24} also covers their centers and outer edges when the closures are disjoint apart from common centers. With $S=H$ it gives $|D_N(x)|\ll N^{59/60}$. In particular \eqref{eq:22} with $\epsilon=1/60$ gives
+\begin{equation}\label{eq:25}
+\nu_N([0,1]\setminus\mathcal A_N)
+\le \sup_{x\notin\mathcal A_N}|U_N(x)|^2 E_N
+\ll N^{-1/60}.
+\end{equation}
+
+\subsection{Counting by numerator}\label{sec:3.2}
+
+We can count near zero without RH. For $0<t\le N$, the positive fraction $m/s$ is at most $t/N$ precisely when $m\le t$ and $mN/t\le s\le N$, subject to coprimality. Each complete block of $m$ consecutive denominators contains $\varphi(m)$ choices. The incomplete block and the rounding of the lower end give an error at most $m+1$ from $\varphi(m)(N-mN/t)/m$. This estimate includes $m=t$ when $t$ is an integer. Divide the sum by $N$ and subtract $A_Nt/N^2$. By \eqref{eq:13},
+\begin{equation}\label{eq:26}
+U_N(t/N)=F(t)+O\left(\frac{(t+1)^2+t\log(2N)}N\right)
+\quad(0\le t\le N).
+\end{equation}
+
+At zero both sides of the approximation vanish. Each new summand in \eqref{eq:2} starts at zero at its integer threshold. Thus $F$ is continuous and $U_N(t/N)\to F(t)$ for each fixed $t\ge0$.
+
+For $t\ge2$ fix $S=t/2$ and let $N$ tend to infinity. The point $t/N$ lies outside all the cells used in \eqref{eq:24} once $N>St+S$. For $a=0$ we have $qt>S$, while for $a\ge1$ and $q\le S$ we have $aN-qt>S$. Equations \eqref{eq:24} and \eqref{eq:26} give
+\begin{equation}\label{eq:27}
+|F(t)|\ll t^{-4/15},\qquad \int_T^\infty F(t)^4 dt\ll T^{-1/15}
+\quad(T\ge2).
+\end{equation}
+
+In particular $I$ is finite. It is positive because $F(t)=-3t/\pi^2$ on $[0,1]$.
+
+\subsection{All cells together}\label{sec:3.3}
+
+Two distinct reduced fractions $a/q$ and $b/r$ have distance at least $1/(qr)$. For $q,r\le H$ the two radii sum to at most $2H^2/(Nqr)$. Thus the cells are disjoint once $2H^2<N$, including the two open sides at a common center. Their combined length in the measure $N dx$ is
+\begin{equation}\label{eq:28}
+N|\mathcal A_N|=2H\sum_{q\le H}\frac{\varphi(q)}q\le2H^2.
+\end{equation}
+
+On \eqref{eq:7} define $W_N(x)=\sigma F(t)/q$. For the right side take $R=N/H=H^{15}$ and $y=t/N$ in \eqref{eq:23}, so the error is at most $12C H^{-4}$. Formula \eqref{eq:26} costs $O(H^{-4})$ uniformly for $0\le t\le H$ since $N=H^{16}$. For the left side apply the right estimate at $(q-a)/q$ and use \eqref{eq:15}. We obtain, uniformly even up to the ends of each separate cell,
+\begin{equation}\label{eq:29}
+U_N\left(\frac aq+\sigma\frac{t}{qN}\right)
+=\sigma\frac{F(t)}q+O(H^{-4}).
+\end{equation}
+
+Together with \eqref{eq:28} this proves the joint fourth-norm estimate
+\begin{equation}\label{eq:30}
+N\int_{\mathcal A_N}|U_N-W_N|^4 dx\ll H^{-14}.
+\end{equation}
+
+The heights $U_N$ are bounded by \eqref{eq:16}, and $F$ is bounded by taking the limit in \eqref{eq:26}. The inequality $|u^4-v^4|\le4\max(|u|,|v|)^3|u-v|$ now gives
+\begin{equation}\label{eq:31}
+N\int_{\mathcal A_N}|U_N^4-W_N^4|dx\ll H^{-2}.
+\end{equation}
+
+The estimate for a single small peak is more precise. Multiply \eqref{eq:29} by $q\le H$. Then $qU_N$ and $\sigma F$ are bounded and differ by $O(H^{-3})$. With $I_H=\int_0^H F^4 dt$ we get
+\begin{equation}\label{eq:32}
+\left|q^5\nu_N(J)-I_H\right|
+=\left|\int_0^H\left((qU_N(x(t)))^4-F(t)^4\right)dt\right|
+\ll H^{-2}.
+\end{equation}
+
+Here the change of variables contributes $N|dx|=dt/q$. Four powers of $q$ come from the height and the fifth from the width. Since $I_H\to I$, \eqref{eq:32} proves \eqref{eq:8}.
+
+\section{Testing the limit and removing peaks}\label{sec:4}
+
+We isolate the part of the proof that also works with a weaker estimate on $M$. Suppose that $F$ is bounded, $I<\infty$ and that the signed error in \eqref{eq:29} is $O(H^{-2-d})$ for some $d>0$. This includes the case $d=2$ just proved under RH. Multiplication by $q$ and integration as in \eqref{eq:32} give
+\begin{equation}\label{eq:33}
+\epsilon_N:=\sup_J\left|q_J^5\nu_N(J)-I\right|
+\ll H^{-d}+\int_H^\infty F(t)^4 dt=o(1).
+\end{equation}
+
+There are $2\varphi(q)$ cells for each $q\le H$. For $q=1$ the two centers are distinct endpoints. For $q\ge2$ there are two sides at each center. Consequently the error in \eqref{eq:9} is bounded by
+\begin{equation}\label{eq:34}
+\epsilon_N\sum_{J\in\mathcal S_N}q_J^{-5}
+\le 2\epsilon_N\sum_{q\ge1}\frac{\varphi(q)}{q^5}
+\le 2\epsilon_N\zeta(4).
+\end{equation}
+
+The convergent series lets us test the entire family at once. Let $g$ be real and continuous on $[0,1]$ and let $\omega_g(h)$ denote its modulus of continuity at distance $h$. Write $c_J$ for the center of the cell $J$. Then
+\begin{equation}\label{eq:35}
+\begin{aligned}
+\left|\int_{\mathcal A_N} g d\nu_N-I\sum_J\frac{g(c_J)}{q_J^5}\right|
+&\le \omega_g(H/N)\nu_N(\mathcal A_N)
++2\zeta(4)\lVert g\rVert_\infty\epsilon_N,\\
+\nu_N(\mathcal A_N)&\le 2\zeta(4)(I+\epsilon_N).
+\end{aligned}
+\end{equation}
+
+Both errors tend to zero. The sum in \eqref{eq:35}, including its factor $I$, tends to
+\begin{equation}\label{eq:36}
+I(g(0)+g(1))+2I\sum_{q\ge2}\frac1{q^5}\sum_{a\in\mathcal R_q}g(a/q)
+=\Lambda(g).
+\end{equation}
+
+Indeed the omitted terms have absolute sum at most $2I\lVert g\rVert_\infty\sum_{q>H}q^{-4}$. This proves convergence on the cells. Whenever the complementary mass tends to zero, the omitted integral is bounded by that mass times $\lVert g\rVert_\infty$. Under RH, \eqref{eq:25} therefore proves \eqref{eq:4}. A continuous circle test lifts to one with $g(0)=g(1)$. The endpoint terms in \eqref{eq:36} add to $2Ig(0)$, giving \eqref{eq:3}.
+
+To compute the total, group the integers $1,\ldots,n$ according to their gcd with $n$. This gives $\sum_{q\mid n}\varphi(q)=n$. Multiplying by $n^{-5}$ and summing yields
+\begin{equation}\label{eq:37}
+\zeta(5)\sum_{q\ge1}\frac{\varphi(q)}{q^5}
+=\sum_{n\ge1}\frac{n}{n^5}=\zeta(4).
+\end{equation}
+
+Taking $g=1$ proves \eqref{eq:5}. For any fixed integer $Q\ge1$, eventually $H\ge Q$. Subtract \eqref{eq:9} for the cells with $q\le Q$ from \eqref{eq:5}. Every term of the resulting tail is positive, and $\sum_{q>Q}q^{-4}\le\int_Q^\infty u^{-4}du=1/(3Q^3)$. This proves \eqref{eq:10} and finishes Theorem~\ref{thm:2}. In Section~\ref{sec:6} we obtain the rate in Theorem~\ref{thm:1} by comparing two orders.
+
+\section{What follows from the total mass}\label{sec:5}
+
+\subsection{Bounded mass locates the peaks}\label{sec:5.1}
+
+We now dispense with RH. Suppose first that $T_N$ is bounded. For large $N$ the unconditional error in \eqref{eq:26} is $O(H^{-4})$ on $[0,H]$. Thus
+\begin{equation}\label{eq:38}
+\int_0^H F(t)^4 dt
+\le 8\int_0^H U_N(t/N)^4 dt+O(H^{-15})
+\le 8T_N+O(H^{-15}).
+\end{equation}
+
+The first integral on the right is $\nu_N([0,H/N])$. Since $H$ tends to infinity, monotonicity gives $I<\infty$. The first gap gives $I>0$.
+
+For $e(x)=\exp(2\pi i x)$ the primitive sum at denominator $q$ is
+\begin{equation}\label{eq:39}
+\sum_{a\in\mathcal R_q}e(a/q)
+=\sum_{d\mid q}\mu(d)\sum_{0\le j<q/d}e(j/(q/d))=\mu(q).
+\end{equation}
+
+Only $d=q$ survives the geometric sum. For $q=1$ the term $e(0)$ equals $e(1)$. Integrating each indicator in \eqref{eq:1} gives $(1-e(r_i))/(2\pi i)$, and $\int_0^1 x e(x)dx=1/(2\pi i)$. Hence
+\begin{equation}\label{eq:40}
+\int_0^1 D_N(x)e(x)dx=-\frac{M(N)}{2\pi i}.
+\end{equation}
+
+Put $z_N=|D_N|/N^{3/4}$. Then $\int_0^1 z_N^4 dx=T_N$. The bound $z_N\le1+z_N^4$ implies
+\begin{equation}\label{eq:41}
+|M(N)|\le 2\pi N^{3/4}(1+T_N).
+\end{equation}
+
+In particular \eqref{eq:16} and \eqref{eq:19} hold with $\alpha=1/4$ and a fixed $C$. Both $U_N$ and, by \eqref{eq:26}, $F$ are bounded. For $B=\lceil H^{12}\rceil$, $q\le H$ and $0\le y\le H/N$, the terms on the right of \eqref{eq:19} satisfy
+\[
+B^{-1/4}\le H^{-3},\qquad
+\frac{2qB}N+y\sum_{d\le B}\frac1d\le\frac{3HB}N\le6H^{-3}.
+\]
+
+Combining \eqref{eq:26} and \eqref{eq:15} with this estimate proves \eqref{eq:29} with error $O(H^{-3})$. Section~\ref{sec:4} with $d=1$ gives \eqref{eq:8}, \eqref{eq:9} and the weak limit on $\mathcal A_N$. In particular $\nu_N(\mathcal A_N)\to C_4$.
+
+\subsection{The sharp upper bound}\label{sec:5.2}
+
+Suppose $I<\infty$ and $\limsup T_N\le C_4$. This implies boundedness, so the preceding calculation applies. We obtain
+\begin{equation}\label{eq:42}
+0\le\nu_N([0,1]\setminus\mathcal A_N)=T_N-\nu_N(\mathcal A_N)\longrightarrow0.
+\end{equation}
+
+The bound on the complementary integral in Section~\ref{sec:4} proves the full interval limit. Pushing forward gives the circle limit, which gives the total limit by testing with one. The total limit implies the assumed upper bound.
+
+To prove the necessary estimate for $M$, observe that $z_N=N^{1/4}|U_N|$. Equations \eqref{eq:16} and \eqref{eq:28} give
+\[
+\int_{\mathcal A_N}z_N dx\ll N^{1/4}\frac{H^2}N=H^{-10}.
+\]
+
+On the complement use $z_N\le\eta+\eta^{-3}z_N^4$ for each $\eta>0$. By \eqref{eq:42} the upper limit of $\int_0^1 z_N dx$ is at most $\eta$. Letting $\eta$ decrease to zero and applying \eqref{eq:40} gives $M(N)=o(N^{3/4})$.
+
+\subsection{A fourth-power bound for dyadic blocks}\label{sec:5.3}
+
+It remains to show that \eqref{eq:11} gives both bounded mass and \eqref{eq:42}. The following estimate controls all large divisors in \eqref{eq:14} at once.
+
+\begin{lemma}\label{thm:5}
+Let $\lambda=2^{1/4}$, $A=2/(1-\lambda^{-1})$ and $f_j=P_{N,2^{j+1}}-P_{N,2^j}$ for $j\ge0$. For every finite set $\mathcal J$ of nonnegative integers,
+\begin{equation}\label{eq:43}
+\int_0^1\left|\sum_{j\in\mathcal J}f_j(x)\right|^4 dx
+\le192 A^4N^3\sum_{j\in\mathcal J}\rho_j^4.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First, for real coefficients $|c_k|\le L$ and integer $K\ge1$, \eqref{eq:20} gives
+\begin{equation}\label{eq:44}
+\int_0^1\left(\sum_{k\le K}c_k b(kx)\right)^2 dx
+\le\frac{L^2}{12}\sum_{d\le K}
+\left(\sum_{u\le K/d}\frac1u\right)^2
+\le 3 K L^2.
+\end{equation}
+
+The first inequality groups by the gcd and then drops coprimality. For $w\ge1$, $\sum_{u\le w}1/u\le1+\log w\le4w^{1/4}$. Thus the outer sum is at most $16\sqrt K\sum_{d\le K}d^{-1/2}\le32K$.
+
+Write $B=2^j$. The coefficient of $b(kx)$ in $f_j$ is
+\[
+M(\min(2B,\lfloor N/k\rfloor))-M(\min(B,\lfloor N/k\rfloor)).
+\]
+
+It vanishes for $k>N/B$ and has modulus at most $2\rho_j\lambda^{3j}$. From $|b|\le1/2$ and \eqref{eq:44}, using $B=\lambda^{4j}$, we deduce
+\begin{equation}\label{eq:45}
+\lVert f_j\rVert_\infty\le N\rho_j\lambda^{-j},\qquad
+\int_0^1 f_j^2 dx\le12N\rho_j^2\lambda^{2j}.
+\end{equation}
+
+For $j\in\mathcal J$ put $P_j=\sum_{k\le j}|f_k|$ and $R_j=\sum_{k\ge j}|f_k|$, with all indices restricted to $\mathcal J$. At each $x$ with $W=\sum_{k\in\mathcal J}|f_k(x)|>0$, take the least $j\in\mathcal J$ with $P_j(x)\ge W/2$. Then $R_j(x)\ge W/2$ as well. Consequently
+\begin{equation}\label{eq:46}
+\left|\sum_{j\in\mathcal J}f_j\right|^4\le16\sum_{j\in\mathcal J}P_j^2 R_j^2.
+\end{equation}
+
+Let $w_{jk}=\lambda^{-|j-k|}$ and $h_j=\sum_{k\in\mathcal J}w_{jk}\rho_k^2$. Both row and column sums of $w$ are bounded by $A$. Cauchy's inequality gives $P_j^2\le A\sum_{k\le j}|f_k|^2/w_{jk}$. In \eqref{eq:45} the factor $\lambda^{2k}/w_{jk}$ equals $\lambda^{2j}w_{jk}$ for $k\le j$. For $k\ge j$ we have $\lambda^{-k}=\lambda^{-j}w_{jk}$. Hence
+\[
+\int_0^1P_j^2 dx\le12AN\lambda^{2j}h_j,\qquad
+\lVert R_j\rVert_\infty^2\le AN^2\lambda^{-2j}h_j.
+\]
+
+The powers of $\lambda$ cancel in the product. Finally $h_j^2\le A\sum_k w_{jk}\rho_k^4$, so $\sum_j h_j^2\le A^2\sum_k\rho_k^4$. Integrating \eqref{eq:46} proves \eqref{eq:43}.
+\end{proof}
+
+\subsection{The finite initial sum}\label{sec:5.4}
+
+For each fixed $B=2^J$, write $D_N=-1/2-P_{N,B}-\sum_{j\ge J} f_j$ by \eqref{eq:14}. Only finitely many $f_j$ are nonzero at each order. Lemma~\ref{thm:5} bounds the normalized fourth integral of the last sum by $192 A^4\sum_{j\ge J}\rho_j^4$, uniformly in $N$.
+
+The coefficients of $b(kx)$ in $P_{N,B}$ are $M(\min(B,\lfloor N/k\rfloor))$. By \eqref{eq:44} its square integral is $O_B(N)$. Summing the absolute values bounds its supremum by $BN/2$. This gives a bounded normalized fourth integral for $1/2+P_{N,B}$. Taking $B=1$ and using \eqref{eq:11} proves boundedness of $T_N$ by $|u+v|^4\le8(|u|^4+|v|^4)$.
+
+On the complement of the cells take the reduced approximation of Section~\ref{sec:3.1} with $S=H$. We can disregard the rational points in this integral. For irrational $x$ we have $q>H$ and $S_m(1-x)=-S_m(x)$. Reflect if needed. Since $q\le N/H$ and $0<y<H/N$, \eqref{eq:17} gives, for $m\le N$,
+\[
+|S_m(x)|\le\frac{N}{2H}+\frac{2N}{H}+H\le\frac{4N}{H}.
+\]
+
+Thus $1/2+P_{N,B}$ has supremum $O_B(N/H)$ there up to a null set. Multiply its squared bound by its square integral and divide by $N^3$. Its complementary contribution is $O_B(H^{-2})$. It follows that
+\[
+\limsup_{N\to\infty}\nu_N([0,1]\setminus\mathcal A_N)
+\le 8\cdot192 A^4\sum_{j\ge J}\rho_j^4 .
+\]
+
+Let $J$ tend to infinity. This proves \eqref{eq:42} under \eqref{eq:11}. Sections 5.1 and 4 now yield all the stated conclusions of Theorem~\ref{thm:3}. The argument leaves open whether the necessary estimate $M(N)=o(N^{3/4})$ by itself suffices for convergence.
+
+\section{A uniform rate by pairing the two sides}\label{sec:6}
+
+At $T=H$ the tail estimate \eqref{eq:27} gives only $O(N^{-1/240})$. We compare $\nu_N$ with $\nu_{2N}$ on a common range of denominators and of $t$. This permits a much wider window than \eqref{eq:7}. The main error in transferring the height to a rational point comes from its value at the center. After orienting the two sides at an interior point, the center terms cancel up to one jump.
+
+\subsection{Increments and doubling}\label{sec:6.1}
+
+Write $R_m(x)=\sum_{k\le m}\lbrace kx\rbrace$. The uncentered form of \eqref{eq:14} is
+\begin{equation}\label{eq:47}
+D_n(x)=-\sum_{d\le n}\mu(d) R_{\lfloor n/d\rfloor}(x).
+\end{equation}
+
+\begin{lemma}\label{thm:6}
+If $a,q$ are coprime nonnegative integers, $q\ge1$, $y\ge0$ and $x=(a+y)/q$, then
+\begin{equation}\label{eq:48}
+|R_m(x)-R_m(a/q)-q^{-1}R_m(y)|\le\lfloor my\rfloor .
+\end{equation}
+
+For $0\le y\le1$ and $a/q,x\in[0,1]$ this gives
+\begin{equation}\label{eq:49}
+|U_n(x)-U_n(a/q)-q^{-1}U_n(y)|\le y(1+\log n).
+\end{equation}
+
+Also, for $0\le y\le1$,
+\begin{equation}\label{eq:50}
+|U_{2N}(y/2)-U_N(y)|\le \frac y2(1+\log(2N)).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $J(k,v)=\lfloor(ka+v)/q\rfloor-\lfloor ka/q\rfloor$. On any block of $q$ successive integers $k$, the sum of $J(k,v)$ is $\lfloor v\rfloor$, by permutation of the residues as in \eqref{eq:18}. For $\ell<k\le\ell+q$, monotonicity therefore puts both
+\[
+\sum_{\ell<k\le\ell+q} J(k,ky)
+\quad\text{and}\quad
+\frac1q\sum_{\ell<k\le\ell+q}\lfloor ky\rfloor
+\]
+between $\lfloor\ell y\rfloor$ and $\lfloor(\ell+q)y\rfloor$. Start with a block of length $s<q$ where $m\equiv s\bmod q$. On this initial block both sums lie in $[0,\lfloor sy\rfloor]$. For the first sum, replace $ky$ by $sy$ and extend to $q$ terms, which adds only nonnegative terms. The bounds for the differences telescope over the initial block and the remaining full blocks. The linear terms in the fractional parts cancel exactly, proving \eqref{eq:48}. Summing \eqref{eq:48} in \eqref{eq:47} costs at most $n y\sum_{d\le n}1/d$ before division by $n$.
+
+For doubling, compare the odd fractional part $\lbrace(k-1/2)y\rbrace$ first with $\lbrace ky\rbrace$ and then with $\lbrace(k-1)y\rbrace$. Floor monotonicity puts it between $\lbrace ky\rbrace-y/2$ and $\lbrace(k-1)y\rbrace+y/2$. The even terms give $R_j(y)$ exactly, so
+\[
+-jy/2\le R_{2j}(y/2)-2R_j(y)\le jy/2-\lbrace jy\rbrace .
+\]
+
+A remaining odd term lies in $[0,\lbrace jy\rbrace+y/2]$. It follows for all $m$ that
+\[
+|R_m(y/2)-2R_{\lfloor m/2\rfloor}(y)|\le my/2.
+\]
+
+Put $m=\lfloor2N/d\rfloor$, so $\lfloor m/2\rfloor=\lfloor N/d\rfloor$. Summing in \eqref{eq:47} up to $2N$, with $R_0=0$ for the extra terms at order $N$, gives \eqref{eq:50} after division by $2N$.
+\end{proof}
+
+\subsection{A bound weighted by distance}\label{sec:6.2}
+
+The increment error in \eqref{eq:49} contains $y$. When we square a height, this error is multiplied by a term involving $U_n(y)$. We estimate $y U_n(y)$ using the periodic function $V(x)=\lbrace x\rbrace(\lbrace x\rbrace-1)$. For $y\ge0$,
+\begin{equation}\label{eq:51}
+2y b(x+y)-y^2\le V(x+y)-V(x)\le 2y b(x)+y^2.
+\end{equation}
+
+Indeed, put $k=\lfloor x+y\rfloor-\lfloor x\rfloor$. The differences between successive expressions from left to right are $k(k+1-2\lbrace x\rbrace)$ and $k(k-1+2\lbrace x+y\rbrace)$. They vanish for $k=0$ and are nonnegative for $k\ge1$. Sum \eqref{eq:51} for $x=0,y,\ldots,(m-1)y$. Since $b(0)\le b(my)$ and $-1/4\le V\le0$, we get
+\begin{equation}\label{eq:52}
+|y S_m(y)|\le1+my^2.
+\end{equation}
+
+Take $N\ge16$, and fix
+\begin{equation}\label{eq:53}
+Q=\tfrac12 N^{1/4},\qquad T=4Q^3=\tfrac12 N^{3/4},\qquad
+\delta=L/Q,
+\end{equation}
+where $L\ge1+\log(2N)$ and $|M(m)|\le L\sqrt m$ for $1\le m\le2N$. Thus $Q\ge1$ and $16Q^4\le n\le32Q^4$ at both orders $n=N,2N$. All estimates through \eqref{eq:63} below use only these finite bounds.
+
+Set $B=\lceil Q^2\rceil\le2Q^2$. By \eqref{eq:16} with $\alpha=1/2$,
+\begin{equation}\label{eq:54}
+|U_n(x)+P_{n,B}(x)/n|\le2LB^{-1/2}+1/(2n)\le3\delta,\qquad
+|U_n(x)|\le4L.
+\end{equation}
+
+The second estimate uses the cut at one. At any reduced point $a/q\in[0,1]$ with $q\le8Q$, apply \eqref{eq:17} with $y=0$ and use $U_n(0)=0$. The two errors in \eqref{eq:54} and the transfer for the short sums give
+\begin{equation}\label{eq:55}
+|U_n(a/q)|\le6\delta+2qB/n\le8\delta.
+\end{equation}
+
+For $0\le y\le1/Q$, multiply \eqref{eq:54} by $y$ and use \eqref{eq:52} term by term. This gives
+\begin{equation}\label{eq:56}
+|y U_n(y)|\le 3L/Q^2+B/n+y^2\sum_{d\le B}1/d\le5L/Q^2.
+\end{equation}
+
+\subsection{Pairing in a common window}\label{sec:6.3}
+
+At order $n$ take the cells \eqref{eq:7} with $q\le Q$, $0<t<T$ and $N$ replaced by $n$. As $2QT=8Q^4<n$, the cells are disjoint and each lies in the interval. Write $\mathcal B_n$ for their union, with the common $Q,T$ understood. Off $\mathcal B_n$ apply the cyclic spacing argument of Section~\ref{sec:3.1} with $\lfloor n/T\rfloor$ in place of $\lfloor N/S\rfloor$. This part of the argument needs only $T\le n$. We get $q\le n/T\le8Q$ and $y=|qx-a|<T/n\le1/Q$. Either $q>Q$ or $y=0$. After reflection if needed, \eqref{eq:49}, \eqref{eq:54} and \eqref{eq:55} imply
+\begin{equation}\label{eq:57}
+|U_n(x)|\le8\delta+yL+4L/Q+1/n\le14\delta
+\qquad(x\notin\mathcal B_n).
+\end{equation}
+
+Here the transferred term is zero when $y=0$.
+
+Fix an interior center $c=a/q$ and $0<t<T$. Put $y=t/n$ and write
+\[
+x_+=c+y/q,\quad x_-=c-y/q,\qquad
+u=U_n(x_+),\quad v=-U_n(x_-),\quad s_n=U_n(y)/q .
+\]
+
+At zero let both points and both heights equal their right-side values. At one repeat the left-side point and its oriented height. This convention keeps the tests at 0 and 1 separate.
+
+On the right the error in $u-U_n(c)-s_n$ is bounded by $yL$. On the left \eqref{eq:15} and \eqref{eq:49} at $1-c$ bound $|v-U_n(1-c)-s_n|$ by $yL+1/n$. The two center terms sum to at most $1/n$ in modulus by \eqref{eq:15}. For the repeated sides the center terms are both zero. Thus, by \eqref{eq:55},
+\begin{equation}\label{eq:58}
+\max(|u-s_n|,|v-s_n|)\le10\delta,\qquad
+|u+v-2s_n|\le 2yL+3/n.
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/opposite-sides}
+\caption{\small Numerical comparison at $c=1/4$, $n=4096$, in steps of $1/400$ for $0\le t\le6$. The upper panel compares $qu$ and $qv$ with $F(t)$. At the center $qu=-36/4096$ and $qv=36/4096$. The lower panel shows $qu-F(t)$, $qv-F(t)$ and their average. The opposite center terms drop out of the average. The estimates use the finite reference $s_n$.}\label{fig:2}
+\end{figure}
+
+By \eqref{eq:54} and \eqref{eq:56}, $|s_n|\le4L$ and $y|s_n|\le5L/Q^2$. Multiplying the second part of \eqref{eq:58} by $|s_n|$ therefore costs at most $10L^2/Q^2+12L/n\le22\delta^2$. Write $W_n=u^2+v^2$. Expanding about $s_n$ gives
+\begin{equation}\label{eq:59}
+\begin{aligned}
+|W_n-2s_n^2|
+&\le (u-s_n)^2+(v-s_n)^2+2|s_n(u+v-2s_n)|\le244\delta^2,\\
+(u^2-v^2)^2&\le(20\delta)^2\cdot 2W_n=800\delta^2 W_n.
+\end{aligned}
+\end{equation}
+
+The second line uses $|u-v|\le20\delta$. Also $y|u|\le5L/Q^2+10\delta/Q=15L/Q^2$ and $|u|\le4L$. Thus $yu^2\le60\delta^2$, and the same holds for $v$.
+
+\subsection{Comparison and telescoping}\label{sec:6.4}
+
+Let $g$ be a test in \eqref{eq:6}. Since the points are within $y$ of $c$, replacing both test values by $g(c)$ costs at most $60\delta^2 W_n$ in the tested fourth powers. Use the identity
+\[
+2(u^4+v^4)=W_n^2+(u^2-v^2)^2.
+\]
+
+It follows from \eqref{eq:59} that the paired value $G_n=g(x_+)u^4+g(x_-)v^4$ satisfies
+\begin{equation}\label{eq:60}
+|G_n-g(c)W_n^2/2|\le460\delta^2 W_n.
+\end{equation}
+
+For the common coordinate $t$ let $y=t/N$, so the two arguments at zero are $y$ and $y/2$. By \eqref{eq:50}, $|s_{2N}-s_N|\le yL/2$. By \eqref{eq:56}, $y|s_N|\le5L/Q^2$ and $y|s_{2N}|\le10L/Q^2$. Hence
+\begin{equation}\label{eq:61}
+|s_{2N}^2-s_N^2|\le10\delta^2,\qquad
+|W_{2N}-W_N|\le(244+20+244)\delta^2=508\delta^2.
+\end{equation}
+
+Combining \eqref{eq:60} and \eqref{eq:61} and factoring the difference of the squares gives
+\begin{equation}\label{eq:62}
+|G_{2N}-G_N|\le(460+508/2)\delta^2(W_{2N}+W_N).
+\end{equation}
+
+Integrate in $dt/q$, which equals $n|dx|$ at either order. Sum over the oriented cells, pairing each one with the other side at its center, or with itself at an endpoint. This counts every cell twice in both the fourth and the second integrals. After division by two the right side is at most $714\delta^2(E_{2N}+E_N)$. On each complement \eqref{eq:57} bounds the absolute tested mass by $196\delta^2 E_n$. This proves the finite estimate
+\begin{equation}\label{eq:63}
+|\nu_{2N}(g)-\nu_N(g)|\le910(L/Q)^2(E_{2N}+E_N).
+\end{equation}
+
+Now assume RH. For $0<p<1/2$ put $\eta=(1/2-p)/3$. By \eqref{eq:12} one can choose $L\ll_\eta N^\eta$, since $1+\log(2N)\ll_\eta N^\eta$ as well. Equation \eqref{eq:22} gives $E_{2N}+E_N\ll_\eta N^\eta$. In \eqref{eq:63} the resulting power is $N^{-1/2+3\eta}=N^{-p}$. For any positive integer $k$ it follows that
+\[
+|\nu_{2^kN}(g)-\nu_N(g)|
+\le C_p N^{-p}\sum_{j=0}^{k-1}2^{-jp}
+\le\frac{C_p N^{-p}}{1-2^{-p}}.
+\]
+
+For each fixed $g$, let $k$ tend to infinity and apply \eqref{eq:4}. The right side is independent of $g$, proving \eqref{eq:6}. A test with Lipschitz constant one for the circle distance lifts to a test with Lipschitz constant at most one on the interval. This finishes Theorem~\ref{thm:1}.
+
+\section{The shape of a peak in total variation}\label{sec:7}
+
+The indicator of the rationals distinguishes every $\nu_N$ from $\Lambda$. It integrates to zero against $\nu_N$ and to $C_4$ against $\Lambda$. A test that cuts through a peak needs a comparison measure that retains its width.
+
+Take $1\le S$ with $4S^2\le N\le8S^2$. The choice $S=\sqrt N/2$ works for $N\ge4$. In \eqref{eq:7} replace both cutoffs $H$ by $S$. The open cells are disjoint by the argument for \eqref{eq:28}. At a point inside a cell, let $q$ and $t$ denote its denominator and coordinate. Define
+\begin{equation}\label{eq:64}
+V_{N,S}(x)=
+\begin{cases}
+(F(t)/q)^4&\text{inside a cell},\\
+0&\text{elsewhere},
+\end{cases}
+\qquad \widetilde T_{N,S}=N\int_0^1 V_{N,S}(x)dx.
+\end{equation}
+
+\begin{theorem}[Moving profiles]\label{thm:7}
+Assume RH and let $0<p<1/2$. Uniformly for $1\le S$ with $4S^2\le N\le8S^2$,
+\begin{equation}\label{eq:65}
+N\int_0^1 |U_N(x)^4-V_{N,S}(x)|dx
++\left(C_4-\widetilde T_{N,S}\right)\ll_p N^{-p}.
+\end{equation}
+
+Both terms on the left are nonnegative. Thus for every real Borel function $g$ on $[0,1]$ with $|g|\le1$,
+\begin{equation}\label{eq:66}
+\left|\nu_N(g)-N\int_0^1 g(x)V_{N,S}(x)dx\right|\ll_p N^{-p}.
+\end{equation}
+
+The implied constant is independent of $g$. In addition, for $T\ge1$ and the original cells \eqref{eq:7},
+\begin{equation}\label{eq:67}
+|F(T)|\ll_p T^{-p},\qquad
+\int_T^\infty F(t)^4dt\ll_p T^{-2p},\qquad
+\sup_J\left|q_J^5\nu_N(J)-I\right|\ll_p H^{-2p}.
+\end{equation}
+\end{theorem}
+
+In particular \eqref{eq:66} applies to the indicator of any Borel set chosen separately for each $N$ and $S$. The first term in \eqref{eq:65} is the total variation norm of the difference between $\nu_N$ and the measure with density $NV_{N,S}$.
+
+\subsection{Increments without a hypothesis on zeros}\label{sec:7.1}
+
+For $0\le t\le N$ write $b_n=t(1+\log(4n))/n$. At order $n\ge N$ the right side of \eqref{eq:50} with $y=t/n$ is $b_n-b_{2n}$. Sum from $n=N$ along the powers of two and use \eqref{eq:26} at the final order, keeping $t$ fixed. This proves
+\begin{equation}\label{eq:68}
+|U_N(t/N)-F(t)|\le b_N.
+\end{equation}
+
+For the same range $0\le t\le N$, take a reduced $c=a/q$ in $[0,1]$ and either inward sign $\sigma$ as in \eqref{eq:7}. Then
+\begin{equation}\label{eq:69}
+\left|U_N\left(c+\sigma\frac{t}{qN}\right)-U_N(c)-\sigma\frac{F(t)}q\right|
+\le\frac tN(1+\log N)+\frac{b_N}q+\frac{\mathbf 1_{\sigma=-1}}N.
+\end{equation}
+
+On the right use \eqref{eq:49} directly. On the left apply \eqref{eq:49} at $1-c$ and subtract the two reflection corrections in \eqref{eq:15}. They both lie in $[-1/N,0]$ after normalization. The estimate holds for every $q$, even when the center is absent from the Farey sequence of order $N$.
+
+\subsection{A bound for finite coefficient sequences}\label{sec:7.2}
+
+The test in \eqref{eq:66} may select only one side of a peak. We therefore need an estimate for the value at its center. At $x=a/q$, subtracting the mean over a period from $b(kx)$ makes the partial sums in $k$ small. Lemma~\ref{thm:8} turns this bound on partial sums into a bound for the weighted sum in \eqref{eq:14}.
+
+\begin{lemma}\label{thm:8}
+Assume RH. Let $N\ge4$, $B\ge1$ and let $a_1,\ldots,a_N$ be real numbers with $|a_k|\le1$ and $|A(m)|\le B$ for every $m\le N$, where $A(m)=\sum_{k\le m}a_k$. For every $\epsilon>0$,
+\begin{equation}\label{eq:70}
+\left|\sum_{k\le N}a_k M(N/k)\right|\ll_\epsilon \sqrt B N^{1/2+\epsilon}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $P(s)=\sum_{k\le N}a_k k^{-s}$. We first show that for $1/2<\sigma\le1$ and $R\ge1$,
+\begin{equation}\label{eq:71}
+\int_{\mathbb R}|P(\sigma+it)|^2\frac{R dt}{\pi(R^2+t^2)}
+\le4B\zeta(2\sigma).
+\end{equation}
+
+The kernel calculation is a special case of \citet[Lemma 1.1]{Weber} with the second polynomial equal to one. Integrating $e^{-R|v|}e^{-itv}$ over the two half-lines gives $(R+it)^{-1}+(R-it)^{-1}=2R/(R^2+t^2)$. Fourier inversion gives $e^{-R|v|}$ as the mean of $e^{itv}$ against the density in \eqref{eq:71}. For $m\le n$, take $v=\log n-\log m$. The integrated term of the square is then
+\[
+a_n n^{-2\sigma} a_m(m/n)^{R-\sigma}.
+\]
+
+With $w_m=(m/n)^{R-\sigma}$ we have $0\le w_1\le\cdots\le w_n=1$. Thus
+\[
+\left|\sum_{m\le n}a_m w_m\right|
+=\left|A(n)-\sum_{m<n}A(m)(w_{m+1}-w_m)\right|\le2B.
+\]
+
+Sum over $n$, double the triangle and subtract its nonnegative diagonal to obtain \eqref{eq:71}. On $[-R,R]$ the density is at least $1/(2\pi R)$. Cauchy's inequality gives $\int_{-R}^R|P(\sigma+it)|dt\ll_\sigma R\sqrt B$. Use $R=1$ and then $R=2^j$ on $2^{j-1}<|t|\le2^j$. Each interval pair costs $O_\sigma(\sqrt B)$ after division by $1+|t|$. Hence for $T\ge2$,
+\begin{equation}\label{eq:72}
+\int_{-T}^T \frac{|P(\sigma+it)|}{1+|t|}dt
+\ll_\sigma \sqrt B(1+\log T).
+\end{equation}
+
+Fix $\eta=\min(\epsilon/2,1/4)$, $\sigma=1/2+\eta/2$ and $\delta=\eta/4$. We need the following consequence of RH, with the reciprocal extended by zero at the pole,
+\begin{equation}\label{eq:73}
+|1/\zeta(u+it)|\ll_\eta (1+|t|)^\delta
+\qquad(\sigma\le u\le2).
+\end{equation}
+
+For $|t|\ge4$ let $s_0=2+it$, $r=2-\sigma$ and $R=3/2-\eta/4$. The closed disc of radius $R$ about $s_0$ contains no zero or pole by RH. On it choose the branch $L=\log\zeta$ given near the center by the Euler product. On the disc of radius $1/2$, the series $\sum_{\ell\text{ prime}}\sum_{j\ge1}\ell^{-js}/j$ is bounded absolutely by $\log\zeta(3/2)$. On the larger disc we have $\mathrm{Re} L(s)\le C\log(2+|t|)=H_0$. In fact integrating $\lfloor x\rfloor$ against $s x^{-s-1}dx$ for $\mathrm{Re}(s)>1$ and continuing the fractional part integral gives
+\[
+\zeta(s)=\frac{s}{s-1}-s\int_1^\infty \lbrace x\rbrace x^{-s-1}dx.
+\]
+
+The integral has modulus at most $1/\mathrm{Re}(s)\le2$ on the disc. To bound the coefficients $L(s_0+z)=\sum_{j\ge0}c_jz^j$, use Cauchy's estimate on the smaller disc. On the larger one the $j$th positive Fourier coefficient of $H_0-\mathrm{Re} L(s_0+R e^{i\theta})$ is $-c_jR^j/2$. This nonnegative function has mean $H_0-\mathrm{Re} c_0$, so for $j\ge1$,
+\[
+|c_j|\ll\min\left(2^j,R^{-j}\log(2+|t|)\right).
+\]
+
+Choose $0<\lambda<1$ so close to one that $r 2^{1-\lambda}R^{-\lambda}<1$, possible since $r<R$. Bound the minimum by the product of the first factor to the power $1-\lambda$ and the second to the power $\lambda$. The geometric sum for $|z|\le r$ gives $|L(s_0+z)|\ll_\eta(\log(2+|t|))^\lambda$. Since $\lambda<1$, for large $|t|$ this is at most $\delta\log(1+|t|)$. Use $|1/\zeta|=e^{-\mathrm{Re} L}\le e^{|L|}$. This proves \eqref{eq:73} for large heights. Continuity of the reciprocal covers the remaining compact rectangle.
+
+Put $y=N+1/2$, $c=1+1/\log y$ and $T=y^3$. For fixed $k$ use the sequence supported on multiples of $k$ with value $\mu(n/k)$ there. Its Dirichlet series is $k^{-s}/\zeta(s)$ for $\mathrm{Re}(s)>1$ and its partial sum through $y$ is $M(N/k)$. The coefficients have modulus at most one. Truncating the integral for each sequence and then summing with coefficients $a_k$ gives
+\begin{equation}\label{eq:74}
+\sum_{k\le N}a_k M(N/k)=
+\frac1{2\pi i}\int_{c-iT}^{c+iT}\frac{P(s)}{\zeta(s)}\frac{y^s}{s}ds
++O\left(\frac{Ny\log y}{T}\right).
+\end{equation}
+
+To check the truncation, take $v=y/n$, which differs from one. Fourier inversion of $e^{-cu}\mathbf 1_{u>0}$ at $u=\log v$, followed by multiplication by $v^c$, gives the indicator of $v>1$ from the kernel $v^{c+it}/(c+it)$ integrated over the real line with factor $1/(2\pi)$. Integration by parts in $e^{it\log v}$ bounds each discarded tail by a constant times
+\[
+\frac{v^c}{|\log v|}
+\left(\frac1T+\int_T^\infty \frac{dt}{c^2+t^2}\right)
+\ll\frac{v^c}{T|\log v|}.
+\]
+
+For $y/2\le n\le2y$ we have $v^c\le4$ and $|\log v|\ge|n-y|/(2y)$. Summing the reciprocals of the positive half-integer distances costs $O(\log y)$. For the other $n$, $|\log v|\ge\log2$ and $\sum_n(y/n)^c=y^c\zeta(c)\le ey(1+\log y)$. This proves the claimed error for \eqref{eq:74}, since we used $N$ sequences. Absolute convergence on the initial line justifies integration term by term on the finite segment.
+
+Move the line to $\sigma$. The integrand is holomorphic throughout the rectangle, including at one. On the horizontal sides $|P|\le N$, $|s|\ge T$ and $|y^s|\le ey$. By \eqref{eq:73} their total cost is $O_\eta(NyT^{-1+\delta})$. On the left side $1/|s|\le3/(1+|t|)$, so \eqref{eq:72} and \eqref{eq:73} give
+\[
+\left|\int_{\sigma-iT}^{\sigma+iT}\frac{P(s)y^s}{s\zeta(s)}ds\right|
+\ll_\eta y^\sigma T^\delta\sqrt B(1+\log T)
+\ll_\eta \sqrt B y^{\sigma+6\delta}.
+\]
+
+The horizontal and truncation errors are bounded since $T=y^3$ and $\delta\le1/16$. Now $\sigma+6\delta=1/2+2\eta\le1/2+\epsilon$ and $y\le2N$. This proves \eqref{eq:70}, with a constant independent of the coefficients.
+\end{proof}
+
+\subsection{Two choices of coefficients}\label{sec:7.3}
+
+For a reduced $c=a/q$ in $[0,1]$ use $a_k=b(kc)+1/(2q)$. These coefficients have modulus at most one. By \eqref{eq:17} at $y=0$ and $S_m(0)=-m/2$ we may take $B=2q$. Since $\sum_{k\le N}M(N/k)=1$, the sum in \eqref{eq:70} equals $-D_N(c)-1/2+1/(2q)$ by \eqref{eq:14}. Thus for all $q$,
+\begin{equation}\label{eq:75}
+|U_N(c)|\ll_\epsilon \sqrt q N^{-1/2+\epsilon}.
+\end{equation}
+
+For the second choice let $t\ge1$, $N=\lceil4t^2\rceil$ and $a_k=b(kt/N)$. By \eqref{eq:52}, for every $m\le N$ the partial sum has modulus at most $N/t+t\le2N/t$. Hence $B=2N/t\le16t$ suffices. By \eqref{eq:14}, \eqref{eq:70} and \eqref{eq:68},
+\[
+|F(t)|\ll_\epsilon
+\sqrt t N^{-1/2+\epsilon}+\frac1N+\frac{t(1+\log(4N))}{N}.
+\]
+
+Taking $\epsilon=(1/2-p)/2$ proves the first bound of \eqref{eq:67} since $4t^2\le N\le8t^2$. This gives the forward estimate for the analytic remainder in Section~\ref{sec:1.4} from the same lemma that controls the other rational centers.
+
+\subsection{Comparing the squares everywhere}\label{sec:7.4}
+
+Now put $\epsilon=(1/2-p)/3$. If $|qx-a|=t/N$ with $0\le t\le S$ and $a/q$ reduced in $[0,1]$, \eqref{eq:69} and \eqref{eq:75} give
+\[
+E=\left||U_N(x)|-|F(t)/q|\right|
+\ll_\epsilon \sqrt q N^{-1/2+\epsilon}.
+\]
+
+Indeed $S/N\le N^{-1/2}$ and $1+\log(4N)\ll_\epsilon N^\epsilon$. By \eqref{eq:16} with $B=1$ and \eqref{eq:26}, $F$ is bounded. For $q\le3\sqrt N$ it follows that
+\[
+\left|U_N(x)^2-(F(t)/q)^2\right|
+\le E^2+2E|F(t)|/q
+\ll_\epsilon N^{-1/2+2\epsilon}.
+\]
+
+Inside a cell this gives the comparison with $\sqrt{V_{N,S}}$. Outside the cells the approximation in Section~\ref{sec:3.1} gives $q\le N/S\le3\sqrt N$ and $|qx-a|<S/N$. Either $t=0$, when $F(0)=0$, or $q>S$, when $(F(t)/q)^2\ll S^{-2}\le8/N$. We have proved, including all the boundary points,
+\begin{equation}\label{eq:76}
+\left|U_N(x)^2-\sqrt{V_{N,S}(x)}\right|\ll_p N^{-1/2+2\epsilon}
+\qquad (0\le x\le1).
+\end{equation}
+
+\subsection{Recovering the missing mass}\label{sec:7.5}
+
+Put $V=V_{N,S}$, $\widetilde T=\widetilde T_{N,S}$ and $I_S=\int_0^S F(t)^4dt$. The change of variables from \eqref{eq:32} gives
+\begin{equation}\label{eq:77}
+\widetilde T=2I_S\sum_{q\le S}\frac{\varphi(q)}{q^5},
+\qquad C_4-\widetilde T\ge 2\int_S^\infty F(t)^4dt.
+\end{equation}
+
+The omitted terms are nonnegative. At $q=1$ alone the missing mass is twice the integral from $S$ to infinity.
+
+Let $A\ll_p N^{-1/2+2\epsilon}$ bound the left side of \eqref{eq:76}. Where $U_N^4\ge V$, the difference factors as $(U_N^2-\sqrt V)(U_N^2+\sqrt V)\le2A U_N^2$. Where $U_N^4<V$, its positive part is zero. Thus
+\[
+|U_N^4-V|+(U_N^4-V)\le4A U_N^2.
+\]
+
+Integration against $N dx$ gives
+\begin{equation}\label{eq:78}
+N\int_0^1 |U_N^4-V|dx+C_4-\widetilde T
+\le4AE_N+|T_N-C_4|.
+\end{equation}
+
+The energy is $O_p(N^\epsilon)$ by \eqref{eq:22}, and the last term is $O_p(N^{-p})$ by \eqref{eq:6} with $g=1$. Since $-1/2+3\epsilon=-p$, this proves \eqref{eq:65}. Bounding $|g|$ by one gives \eqref{eq:66}.
+
+Finally set $S=T$ and $N=\lceil4T^2\rceil$ for $T\ge1$. Then $4S^2\le N\le8S^2$, so \eqref{eq:65} and \eqref{eq:77} bound the tail by $O_p(T^{-2p})$ for large $T$. Finiteness of $I$ covers the remaining bounded range. Taking $T=H$ in this estimate and using \eqref{eq:32} gives the last bound of \eqref{eq:67}, since $2p<1$. This proves Theorem~\ref{thm:7}.
+
+\section{A spatial test and finite calculations}\label{sec:8}
+
+\subsection{Removing the largest atom}\label{sec:8.1}
+
+The atom at zero has relative mass $\zeta(5)/\zeta(4)>(1+2^{-5})90/\pi^4>0.95$ on the circle. Take $g_0(x)=1-\cos(2\pi x)$, which vanishes at both endpoints. By \eqref{eq:39} the cosine sum at denominator $q$ is $\mu(q)$. The absolutely convergent product of $\sum_{q\ge1}\mu(q)/q^5$ with $\zeta(5)$ has coefficient $\sum_{q\mid n}\mu(q)$ at $n^{-5}$, so it equals one. Under any of the equivalent assertions of Theorem~\ref{thm:3}, \eqref{eq:36} and \eqref{eq:37} give
+\begin{equation}\label{eq:79}
+\frac{\nu_N(g_0)}{T_N}
+\longrightarrow
+1-\frac{2I/\zeta(5)}{2I\zeta(4)/\zeta(5)}
+=1-\frac{90}{\pi^4}=0.0760615970784\ldots .
+\end{equation}
+
+This ratio tests the relative weights of the rational points without requiring a numerical value for $I$.
+
+\subsection{Integrating between successive fractions}\label{sec:8.2}
+
+Write $A=A_N$, $u_j=j-Ar_j$, $z_j=u_j-1/2$ and $J_k(u)=u^k-(u-1)^k$. At $r_j$ the left and right values are $u_j-1$ and $u_j$. The slope between jumps is $-A$. Since $D_N(0)=0$, summing the changes in the fifth power up to $x$ gives
+\begin{equation}\label{eq:80}
+5A\int_0^x D_N(w)^4 dw=\sum_{0<r_j\le x}J_5(u_j)-D_N(x)^5.
+\end{equation}
+
+This also holds at a jump, since the last term uses the right value. Figure~\ref{fig:1} uses the ratio of \eqref{eq:80} at $x$ and at 1. At 1 the final jump is from $-1$ to zero. Expand $J_5(u_j)=(z_j+1/2)^5-(z_j-1/2)^5$ to obtain
+\begin{equation}\label{eq:81}
+\int_0^1D_N^4 dx=\frac1A\sum_{j=1}^A
+\left(z_j^4+\frac{z_j^2}{2}+\frac1{80}\right).
+\end{equation}
+
+For the cosine calculation put $Z_k=\int_0^1 e(x)D_N(x)^k dx$. On each gap the derivative of $e(x)D_N(x)^k$ is $e(x)(2\pi i D_N^k-kA D_N^{k-1})$. Summing the changes in $e(x)D_N(x)^k$ with its jumps gives
+\begin{equation}\label{eq:82}
+Z_0=0,\qquad
+2\pi i Z_k=kA Z_{k-1}-\sum_{j=1}^A e(r_j)J_k(u_j)
+\qquad(1\le k\le4).
+\end{equation}
+
+In particular the first step recovers \eqref{eq:40}. The finite ratio in \eqref{eq:79} is $1-\mathrm{Re}(Z_4)/\int_0^1D_N^4 dx$.
+
+For $0<r_j<1/2$ the reflected rank is $A-j$ and its right value is $-u_j$. The pair contributes $10u_j^4+20u_j^2+2$ to the sum in \eqref{eq:80} at 1. In \eqref{eq:82} we need the real parts of the jump sums for $k=1,3$ and the imaginary parts for $k=2,4$. With $u=u_j$, $c=\cos(2\pi r_j)$ and $s=\sin(2\pi r_j)$, the four contributions in increasing order of $k$ are
+\[
+2c,\qquad 4us,\qquad (6u^2+2)c,\qquad 8u(u^2+1)s .
+\]
+
+Indeed $e(1-r_j)$ is the conjugate of $e(r_j)$, so the real parts add $J_k(u)+J_k(-u)$ times $c$, and the imaginary parts give the difference times $s$. The point 1 and, for $N\ge2$, the point $1/2$ are unpaired. At each of them $u=0$.
+
+The computation uses integer ranks and 256-bit ball arithmetic in Arb, described by \citet[\S\S{}1 and 2.2]{Johansson}. It checks \eqref{eq:81} by direct rational integration for $1\le N\le32$ and encloses $M(N)$ in the first jump sum. Table~\ref{tab:1} rounds the finite enclosures to twelve decimal places.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$N$ & $A_N$ & $T_N$ & $\nu_N(g_0)/T_N$ \\
+\midrule
+256 & 19948 & 0.005616929617 & 0.074753234235 \\
+512 & 79852 & 0.005785907450 & 0.075079855904 \\
+1024 & 318964 & 0.005814569473 & 0.075621037015 \\
+2048 & 1275586 & 0.005844602098 & 0.075806186589 \\
+4096 & 5100020 & 0.005848520577 & 0.075968336393 \\
+8192 & 20401610 & 0.005860471528 & 0.076019814982 \\
+\bottomrule
+\end{tabular}
+\caption{\small Normalized fourth moment and spatial test at finite orders. The absolute error in each displayed decimal is less than $5.1\cdot10^{-13}$.}\label{tab:1}
+\end{table}
+
+\subsection{Integrating a finite part of the profile}\label{sec:8.3}
+
+On $[k,k+1]$ for $k\ge1$, put $a_k=\sum_{m\le k}\varphi(m)/m$, $b_k=\sum_{m\le k}\varphi(m)$ and $c=3/\pi^2$. The new summand at $k+1$ vanishes there. On the whole strip,
+\[
+F(t)^2=b_k^2 t^{-2}-2a_k b_k t^{-1}+(a_k^2+2b_k c)-2a_k c t+c^2t^2.
+\]
+
+Square this Laurent polynomial and call the coefficient of $t^j$ in the result $d_j$. The integral of $F^4$ over the strip is
+\begin{equation}\label{eq:83}
+d_{-1}\log(1+1/k)
++\sum_{\substack{-4\le j\le4\\
+j\ne-1}}d_j
+\frac{(k+1)^{j+1}-k^{j+1}}{j+1}.
+\end{equation}
+
+On $[0,1]$ the integral is $c^4/5$. Summing \eqref{eq:83} through $k=9999$ with this initial contribution gives, for $T=10000$,
+\[
+\begin{aligned}
+I_T &\simeq 0.002809503758241044,\\
+2 I_T\sum_{q\le9999}\frac{\varphi(q)}{q^5}&\simeq 0.005865001062339236,\\
+2 I_T\frac{\zeta(4)}{\zeta(5)}&\simeq 0.005865001062340374 .
+\end{aligned}
+\]
+
+The displayed values are rounded with absolute error below $10^{-18}$. Nonnegativity gives $C_4>0.00586500106234037$ whenever $I$ is finite. These computations give no numerical upper bound for the integral beyond $T$.
+
+\section{Formal verification}\label{sec:9}
+
+The Lean package uses Lean 4.36.0 and the library of the \citet[Farey and MoebiusAsymptotics]{FormalPapers}. The statement checks expand the positive count, the totient normalization, the two target sums and the zeta quotient. Lean represents the interval measures as finite measures on the real line supported on $[0,1]$. The circle map is reduction modulo one. A continuous test on $[0,1]$ extends continuously to the line by holding its endpoint values constant outside the interval.
+
+In Theorem~\ref{thm:1}, \texttt{weak\_interval\_of\_rh} gives the interval limit and \texttt{weak\_circle\_of\_rh} gives the limit on the quotient. In \texttt{paired\_rate\_of\_rh} the constant and the order threshold precede the choice of test function. For Theorem~\ref{thm:2}, \texttt{Localization.relative\_error} bounds every admissible cell at the given order. For Theorem~\ref{thm:3} the summable envelope in Lean can be taken equal to the maxima in \eqref{eq:11}. Conversely any admissible envelope dominates those maxima. The proposition \texttt{Upper} expresses the first assertion by requiring $T_N\le C_4+\epsilon$ eventually for every $\epsilon>0$. The proof derives integrability from bounded mass before using the value of the integral.
+
+Lemma~\ref{thm:8} is \texttt{Prefix.estimate\_of\_rh}. The formal proof of \eqref{eq:70} uses the reciprocal estimate from \texttt{LittlewoodRH} and truncated Perron inversion from \texttt{MoebiusAsymptotics.Basic}. In Theorem~\ref{thm:7}, \texttt{root\_variation\_of\_rh} proves \eqref{eq:65} and \texttt{measurable\_rate\_of\_rh} proves \eqref{eq:66}. The formula checks also specialize the latter result to arbitrary Borel subsets of the interval. The density \texttt{spread} includes the fourth power. Its integral is taken against $N dx$.
+
+In the main proofs under RH the proposition \texttt{RiemannHypothesis} is an explicit hypothesis. Separate corollaries in the namespace \texttt{Canonical} apply the registered PaperLib declaration of RH. Here is the output of \texttt{\#print axioms} for the two circle statements.
+
+\begin{center}
+\begin{minipage}{0.99\linewidth}
+\fontsize{8}{10}\selectfont\ttfamily\raggedright
+\textquotesingle{}FareyFourthMoment.weak\_circle\_of\_rh\textquotesingle{} depends on axioms: [propext, Classical.choice, Quot.sound]\\
+\textquotesingle{}FareyFourthMoment.Canonical.weak\_circle\textquotesingle{} depends on axioms: [propext,\\
+\hspace*{0.6em}Classical.choice,\\
+\hspace*{0.6em}Quot.sound,\\
+\hspace*{0.6em}PaperLib.RiemannZeta.re\_eq\_half\_of\_eq\_zero.megatheoremAx\leanPrivate{}]
+\end{minipage}
+\end{center}
+
+The extra axiom has type \texttt{RiemannHypothesis}. This package supplies no proof of RH.
+
+A clean build and an independent elaboration of all 87 local modules returned identical axiom lists for 249 named theorems. Of these, 213 use the three standard axioms and 36 also use the registered RH axiom. An empty Lean kernel replayed the 66,057 declarations in their combined dependency closure. The full transcript and verification record document the individual dependencies. The kernel checks the analytic results, the jump identity \eqref{eq:81} and the limiting ratio \eqref{eq:79}. The finite numerical enclosures and the figures are separate computations.
+
+To reproduce the proofs, run \texttt{lake build} in the Lean package and then \texttt{lake env python3 checks/verify.py --jobs 12 --replay}. The second command removes the local build from the search path and elaborates the sources into a fresh directory. It compares all reported axiom lists with the expected lists and checks the dependency closure at trust level zero.
+
+\textbf{AI assistance and responsibility.} Peter Hense is the sole human author and takes responsibility for this manuscript. AI coding agents assisted with the mathematical arguments, Lean proofs, numerical checks, figures and drafting. Independent checks used the Lean 4.36.0 kernel and \texttt{\#print axioms}.
+
+\textbf{License.} The author's original work is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}.
+
+\clearpage
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

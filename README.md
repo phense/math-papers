@@ -56,6 +56,12 @@ Eleven conditions on Möbius sums, Dirichlet series, Farey discrepancy and Li's 
 
 [PDF](mathematics/number-theory/mertens-farey-li/paper/mertens-farey-li.pdf) · [Read online](mathematics/number-theory/mertens-farey-li/paper/mertens-farey-li.md) · [LaTeX sources](mathematics/number-theory/mertens-farey-li/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/mertens-farey-li/lean/MertensFareyLi.lean) · [Verification guide](mathematics/number-theory/mertens-farey-li/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25693988) · [aiXiv](https://aixiv.online/abs/2612.11472)
 
+#### [The Fourth Moment of Farey Discrepancy](mathematics/number-theory/farey-fourth-moment/)
+
+Under the Riemann hypothesis, the normalized fourth power of the Farey counting error converges weakly to a measure supported on the rationals. A reduced fraction of denominator $q$ receives mass $2I/q^5$, where $I$ is the fourth-power integral of the one-sided profile. Rescaled profiles also approximate the distribution within the shrinking peaks.
+
+[PDF](mathematics/number-theory/farey-fourth-moment/paper/farey-fourth-moment.pdf) · [Read online](mathematics/number-theory/farey-fourth-moment/paper/farey-fourth-moment.md) · [LaTeX sources](mathematics/number-theory/farey-fourth-moment/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/farey-fourth-moment/lean/FareyFourthMoment.lean) · [Verification guide](mathematics/number-theory/farey-fourth-moment/README.md#verify-the-proof)
+
 ### [Harmonic analysis](mathematics/harmonic-analysis/)
 
 #### [One-Sided Fourier Optimization at Finite Bandwidth](mathematics/harmonic-analysis/finite-band-fourier-optimization/)
