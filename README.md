@@ -54,7 +54,7 @@ For every sufficiently large prime $p$, the construction gives a squarefree comp
 
 Eleven conditions on Möbius sums, Dirichlet series, Farey discrepancy and Li's coefficients are each equivalent to the Riemann hypothesis. The Lean proof identifies the exact correction between two normalizations of the Farey second moment and shows that a zero off the critical line forces Li's coefficients to be unbounded below.
 
-[PDF](mathematics/number-theory/mertens-farey-li/paper/mertens-farey-li.pdf) · [Read online](mathematics/number-theory/mertens-farey-li/paper/mertens-farey-li.md) · [LaTeX sources](mathematics/number-theory/mertens-farey-li/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/mertens-farey-li/lean/MertensFareyLi.lean) · [Verification guide](mathematics/number-theory/mertens-farey-li/README.md#verify-the-proof)
+[PDF](mathematics/number-theory/mertens-farey-li/paper/mertens-farey-li.pdf) · [Read online](mathematics/number-theory/mertens-farey-li/paper/mertens-farey-li.md) · [LaTeX sources](mathematics/number-theory/mertens-farey-li/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/mertens-farey-li/lean/MertensFareyLi.lean) · [Verification guide](mathematics/number-theory/mertens-farey-li/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25693988) · [aiXiv](https://aixiv.online/abs/2612.11472)
 
 ### [Harmonic analysis](mathematics/harmonic-analysis/)
 

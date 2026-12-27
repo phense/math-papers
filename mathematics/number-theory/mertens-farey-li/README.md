@@ -1,6 +1,6 @@
 # The Mertens Function, Farey Discrepancies, and Li's Criterion Equivalent to the Riemann Hypothesis in Lean 4
 
-Peter Hense · Preprint · First version 2026-12-11 · Revised 2026-12-27
+Peter Hense (2026). *The Mertens Function, Farey Discrepancies, and Li's Criterion Equivalent to the Riemann Hypothesis in Lean 4*. Zenodo preprint, version 1.0.0. [DOI 10.5281/zenodo.25693988](https://doi.org/10.5281/zenodo.25693988) · [All versions](https://doi.org/10.5281/zenodo.25693987) · [aiXiv 2612.11472](https://aixiv.online/abs/2612.11472)
 
 [PDF](paper/mertens-farey-li.pdf) · [Read online](paper/mertens-farey-li.md) · [LaTeX sources](paper/latex/main.tex) · [Lean package](lean/MertensFareyLi.lean) · [All papers](https://github.com/phense/published-papers)
 
