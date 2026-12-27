@@ -27,7 +27,7 @@ The subtraction removes a divergence common to all the laws. Indeed $|\phi_\nu(t
 
 $$
 V_a(T)=\inf_{\nu\in\mathcal P_a}J_T(\nu),\qquad
-M_a=\inf_{\nu\in\mathcal P_a}J(\nu),\qquad J_{*} = M_1.
+M_a=\inf_{\nu\in\mathcal P_a}J(\nu),\qquad J_{\ast} = M_1.
 $$
 
 Hense [1] studied the full-band problem while optimizing a one-sided average in the prime number theorem. The minimizing law has a decreasing density on a bounded interval. Cutting the integral off at any finite frequency forces every minimizer to be discrete. How many atoms does it take to attain the minimum exactly? And what information about the full integral survives if we retain just the last Fourier modulus at each cutoff?
@@ -67,7 +67,7 @@ For every $t>0$ choose a minimizer $\nu_t$ at bandwidth $t$ and mean $a$. Put $r
 $$
 \begin{aligned}
 V_a(T)&=\int_0^T\frac{r_a(t)-\mathbf 1_{t\le1}}{t}dt,\\
-M_a=J_{*}-\log a&=\int_0^\infty\frac{r_a(t)-\mathbf 1_{t\le1}}{t}dt.
+M_a=J_{\ast}-\log a&=\int_0^\infty\frac{r_a(t)-\mathbf 1_{t\le1}}{t}dt.
 \end{aligned}
 \tag{4}
 $$
@@ -273,11 +273,11 @@ Fubini gives $\int f=1$ and $\int xf=m$. Denote this law by $\mu$. Integrating $
 
 $$
 \Phi(t)=\widehat f(t)=\frac{i(1-P(t))}{d\cdot t},\qquad
-q_{*}(t)=-i\overline{\omega(t)},\qquad q_{*}(t)\Phi(t)=|\Phi(t)|.
+q_{\ast}(t)=-i\overline{\omega(t)},\qquad q_{\ast}(t)\Phi(t)=|\Phi(t)|.
 \tag{15}
 $$
 
-In particular $J(\mu)$ is finite and $|q_{*}(t)-1|\le2|\Phi(t)-1|\le2mt$.
+In particular $J(\mu)$ is finite and $|q_{\ast}(t)-1|\le2|\Phi(t)-1|\le2mt$.
 
 We extend the comparison in Hense [1, Lemma 6] to signed tests. Let $\beta$ be a real finite measure, possibly signed, with mass one, $\int |y|d|\beta|(y)<\infty$ and $\int_1^\infty|\widehat\beta(t)|dt/t<\infty$. Write $b_\beta=\int y d\beta(y)$ and $S_\beta(x)=\beta((x,\infty))$. Suppose
 
@@ -295,7 +295,7 @@ $$
 
 Indeed $u(x)$ is the integral of $\mathbf 1_{x<y}-\mathbf 1_{x<0}$ against $\beta-\mu$ in $y$. For fixed $y$ the difference of indicators has absolute integral $|y|$, integral $y$ and transform $(e^{ity}-1)/(it)$ for $t\ne0$. Fubini proves (16). The function $u$ is bounded and integrable, hence in $L^2$. The transform $U$ is bounded near zero and integrable at infinity by (16) and the two tail estimates. Fourier inversion therefore gives a continuous representative of $u$. Its values off $(0,1)$ are nonnegative by the tail conditions and continuity, in particular at zero.
 
-For $t>0$ the difference $q_{*}(t)\widehat\beta(t)-|\Phi(t)|$ is $t\overline{\omega(t)}U(t)$. Write $\overline\omega U=U-\overline{(1-\omega)}U$. By conjugate symmetry we can integrate the real parts over the whole line and divide by two. Inversion at zero and Plancherel give
+For $t>0$ the difference $q_{\ast}(t)\widehat\beta(t)-|\Phi(t)|$ is $t\overline{\omega(t)}U(t)$. Write $\overline\omega U=U-\overline{(1-\omega)}U$. By conjugate symmetry we can integrate the real parts over the whole line and divide by two. Inversion at zero and Plancherel give
 
 $$
 \begin{aligned}
@@ -310,7 +310,7 @@ The last integral is nonnegative by (14). Thus
 
 $$
 \int_0^\infty
-\frac{\mathrm{Re}(q_{*}(t)\widehat\beta(t))-\mathbf 1_{t\le1}}t dt
+\frac{\mathrm{Re}(q_{\ast}(t)\widehat\beta(t))-\mathbf 1_{t\le1}}t dt
 \ge J(\mu)-\pi h(b_\beta-m).
 \tag{17}
 $$
@@ -324,12 +324,12 @@ $$
 \tag{18}
 $$
 
-At mean $m$, (17) proves optimality of $\mu$. Dilation by $a/m$ is a bijection of feasible classes, so the infimum at every $a>0$ is finite and attained, with $J(\mu)=J_{*}-\log m$ and $M_a=J_{*}-\log a$.
+At mean $m$, (17) proves optimality of $\mu$. Dilation by $a/m$ is a bijection of feasible classes, so the infimum at every $a>0$ is finite and attained, with $J(\mu)=J_{\ast}-\log m$ and $M_a=J_{\ast}-\log a$.
 
-For later use put $\mu_{*}=\mathcal D_{1/m}\mu$ and $P_1(t)=P(t/m)$. Equations (15) and (18) and the bounds of Section 2 give
+For later use put $\mu_{\ast}=\mathcal D_{1/m}\mu$ and $P_1(t)=P(t/m)$. Equations (15) and (18) and the bounds of Section 2 give
 
 $$
-\frac{d\cdot t}{m}\phi_{\mu_{*}}(t)=i(1-P_1(t)),\qquad
+\frac{d\cdot t}{m}\phi_{\mu_{\ast}}(t)=i(1-P_1(t)),\qquad
 \int_{\mathbb R}|P_1(t)|^2dt=2\pi m\lVert p\rVert_2^2\le32.
 \tag{19}
 $$
@@ -378,7 +378,7 @@ Use the limits $k_1(0)=0$ and $k_1(2\pi)=1/(2\pi)$. In the notation of Carneiro 
 
 ![Signed spatial kernel and its Fourier multiplier](figures/signed-cutoff.png)
 
-*Figure 1. The scaled kernel $2\pi k_1(2\pi s)$ on $-2\le s\le3$ has a negative part for $s<0$. The right panel shows the modulus and real part of $\widehat k_1(t)$ for $0\le t\le1.25$. The curves evaluate (21) with steps $0.002$ in $s$ and $0.001$ in $t$. The Lean proof of contractivity and the cutoff uses (20).*
+*Figure 1. The scaled kernel $`2\pi k_1(2\pi s)`$ on $`-2\le s\le3`$ has a negative part for $`s<0`$. The right panel shows the modulus and real part of $`\widehat k_1(t)`$ for $`0\le t\le1.25`$. The curves evaluate (21) with steps $`0.002`$ in $`s`$ and $`0.001`$ in $`t`$. The Lean proof of contractivity and the cutoff uses (20).*
 
 ### 3.3. An affine lower bound
 
@@ -387,7 +387,7 @@ For $U>0$ take $k_U(y)=U k_1(Uy)$. It has mass one and its signed and absolute f
 Given $b,T>0$, set $\sigma=b/m$ and
 
 $$
-Q_{b,T}(t)=q_{*}(\sigma t)\widehat k_{\sigma T}(\sigma t),\qquad t>0 .
+Q_{b,T}(t)=q_{\ast}(\sigma t)\widehat k_{\sigma T}(\sigma t),\qquad t>0 .
 $$
 
 This function vanishes for $t\ge T$, has modulus at most one and satisfies $|Q_{b,T}(t)-1|\le(2b+2\pi/T)t$. Apply (17) to the density $k_{\sigma T}(\cdot-x/\sigma)$, where $x\ge0$. Its mean is $(x+2\pi/T)/\sigma$ and its transform vanishes above $\sigma T$. Under the change of frequency $s=\sigma t$, the indicator in (17) becomes $\mathbf 1_{t\le1/\sigma}$. Replacing it by $\mathbf 1_{t\le1}$ subtracts $\log\sigma$. By (18) the resulting bound is
@@ -396,7 +396,7 @@ $$
 \begin{aligned}
 \int_0^\infty\frac{\mathrm{Re}(Q_{b,T}(t)e^{itx})-\mathbf 1_{t\le1}}t dt
 &\ge J(\mu)+1-\frac{x+2\pi/T}{\sigma m}-\log\sigma\\
-&=J_{*}-\log b+1-\frac{x+2\pi/T}{b}.
+&=J_{\ast}-\log b+1-\frac{x+2\pi/T}{b}.
 \end{aligned}
 \tag{22}
 $$
@@ -404,11 +404,11 @@ $$
 When $T\ge1$ the integral ends at $T$. Averaging in $x$ against any $\nu\in\mathcal P_a$ is justified by the preceding bound near zero and the finite mean. Since $\mathrm{Re}(Q_{b,T}\phi_\nu)\le|\phi_\nu|$, the choice $b=a+2\pi/T$ gives
 
 $$
-J_T(\nu)\ge J_{*}-\log(a+2\pi/T)\qquad(T\ge1,\quad a\ge0).
+J_T(\nu)\ge J_{\ast}-\log(a+2\pi/T)\qquad(T\ge1,\quad a\ge0).
 \tag{23}
 $$
 
-For $a>0$ the full minimizer gives $V_a(T)\le J_{*}-\log a$ on the same range. We will apply (23) at bandwidth one to handle all positive cutoffs.
+For $a>0$ the full minimizer gives $V_a(T)\le J_{\ast}-\log a$ on the same range. We will apply (23) at bandwidth one to handle all positive cutoffs.
 
 ## 4. The price of the first moment
 
@@ -428,7 +428,7 @@ The change of variables $u=st$ gives $A_{\mathcal D_s\nu}(T)=A_\nu(sT)$. Thus $\
 $$
 V_a(T)=\ell(T)+F(aT),\qquad
 -T\le F(T)\le0,\qquad
-J_{*}-\log(T+2\pi)\le F(T)\le J_{*}-\log T.
+J_{\ast}-\log(T+2\pi)\le F(T)\le J_{\ast}-\log T.
 \tag{24}
 $$
 
@@ -453,7 +453,7 @@ $$
 
 Taking $\eta'=\delta_0$ bounds the left side uniformly. Its supremum over $b,\eta$ therefore gives a finite $L$ satisfying (25).
 
-Choose $b=3(T+2\pi)/T$ and use a minimizer of the full cost at mean $b$. After dilation by $T$ its cost at bandwidth one is at most $J_{*}-\log(Tb)$. The corresponding optimum for mean $T$ is at least $J_{*}-\log(T+2\pi)$. Subtracting these costs cancels the scale correction. Consequently $L(b-1)\ge\log 3>1$, so
+Choose $b=3(T+2\pi)/T$ and use a minimizer of the full cost at mean $b$. After dilation by $T$ its cost at bandwidth one is at most $J_{\ast}-\log(Tb)$. The corresponding optimum for mean $T$ is at least $J_{\ast}-\log(T+2\pi)$. Subtracting these costs cancels the scale correction. Consequently $L(b-1)\ge\log 3>1$, so
 
 $$
 L\ge\frac{T}{2T+6\pi}\ge\frac{c}{21},\qquad
@@ -553,10 +553,10 @@ $$
 \tag{33}
 $$
 
-Suppose now that $T\ge4$. For $z(t)=\phi_{\mu_{*}}(t)$ put $e(t)=(|z(t)|-\mathrm{Re}(q(t)z(t)))/t$. From (30), (23) and $J_T(\mu_{*})\le J_{*}$ we obtain
+Suppose now that $T\ge4$. For $z(t)=\phi_{\mu_{\ast}}(t)$ put $e(t)=(|z(t)|-\mathrm{Re}(q(t)z(t)))/t$. From (30), (23) and $J_T(\mu_{\ast})\le J_{\ast}$ we obtain
 
 $$
-0\le\int_0^T e(t)dt\le J_T(\mu_{*})-V
+0\le\int_0^T e(t)dt\le J_T(\mu_{\ast})-V
 \le\log(1+2\pi/T)\le8/T.
 $$
 
@@ -621,18 +621,18 @@ Return to mean $a$ by applying this construction at bandwidth $aT$ and multiplyi
 
 ## 6. Concentration near the minimum
 
-To obtain a lower bound on the number of atoms, we bound the mass of each atom by a triangular Fourier average. Using $|\phi_{\mu_{*}}|$ in this average would lose a logarithm. Indeed (19) and the Riemann–Lebesgue lemma give $t|\phi_{\mu_{*}}(t)|\to m/d$. The leading term of $\phi_{\mu_{*}}$ is purely imaginary. We exploit this fact by averaging the absolute value of the real part, and show that the estimate persists for near minimizers.
+To obtain a lower bound on the number of atoms, we bound the mass of each atom by a triangular Fourier average. Using $|\phi_{\mu_{\ast}}|$ in this average would lose a logarithm. Indeed (19) and the Riemann–Lebesgue lemma give $t|\phi_{\mu_{\ast}}(t)|\to m/d$. The leading term of $\phi_{\mu_{\ast}}$ is purely imaginary. We exploit this fact by averaging the absolute value of the real part, and show that the estimate persists for near minimizers.
 
 ### 6.1. A test and its translate
 
-Work at mean one with $T\ge1$. Write $z(t)=\phi_\eta(t)$ for $\eta\in\mathcal P_1$ satisfying $J_T(\eta)\le V_1(T)+\epsilon/T\le J_{*}+\epsilon/T$. Take $Q=Q_{1,T}$ of Section 3 and $\xi=e^{i\pi t/T}$. Define
+Work at mean one with $T\ge1$. Write $z(t)=\phi_\eta(t)$ for $\eta\in\mathcal P_1$ satisfying $J_T(\eta)\le V_1(T)+\epsilon/T\le J_{\ast}+\epsilon/T$. Take $Q=Q_{1,T}$ of Section 3 and $\xi=e^{i\pi t/T}$. Define
 
 $$
 d_j(t)=\frac{|z(t)|-\mathrm{Re}(\xi^jQ(t)z(t))}{t}\quad(j=0,1),
 \qquad H_T(t)=T(d_0(t)+d_1(t)).
 $$
 
-Both losses are nonnegative. For $j=0$ average (22) against $\eta$, and for $j=1$ against its translate by $\pi/T$. The means are $1+j\pi/T$, so the affine bounds are $J_{*}-(2+j)\pi/T$. Consequently
+Both losses are nonnegative. For $j=0$ average (22) against $\eta$, and for $j=1$ against its translate by $\pi/T$. The means are $1+j\pi/T$, so the affine bounds are $J_{\ast}-(2+j)\pi/T$. Consequently
 
 $$
 \int_0^T H_T(t)dt\le5\pi+2\epsilon .
@@ -655,7 +655,7 @@ $$
 $$
 
 The first moment of the signed kernel yields
-$|\widehat k_{T/m}(t/m)-1|\le2\pi u$. By the phase bound following (9) and the definition in (15), $|q_{*}(t/m)+i|\le2|P_1(t)|$. Combining these gives $|Q+i|\le2\pi u+2|P_1|$. It follows that
+$|\widehat k_{T/m}(t/m)-1|\le2\pi u$. By the phase bound following (9) and the definition in (15), $|q_{\ast}(t/m)+i|\le2|P_1(t)|$. Combining these gives $|Q+i|\le2\pi u+2|P_1|$. It follows that
 
 $$
 \begin{aligned}
@@ -759,22 +759,22 @@ Adding $\ell(T)$ proves the first equality in (4).
 At infinity (24) gives
 
 $$
-0\le J_{*}-F(U)-\log U\le\log(1+2\pi/U).
+0\le J_{\ast}-F(U)-\log U\le\log(1+2\pi/U).
 $$
 
-Thus $F(U)+\log U$ increases to $J_{*}$. The second identity in (41) gives
+Thus $F(U)+\log U$ increases to $J_{\ast}$. The second identity in (41) gives
 
 $$
-\int_T^\infty\frac{r_a(t)}t dt=J_{*}-F(aT)-\log(aT).
+\int_T^\infty\frac{r_a(t)}t dt=J_{\ast}-F(aT)-\log(aT).
 \tag{42}
 $$
 
-The integrand is nonnegative. At zero the corrected integrand in (4) is bounded in absolute value by $a$. Hence the full integral converges absolutely. Letting $T$ tend to infinity in the finite formula, using $\ell(T)=\log T$ for $T\ge1$, gives $J_{*}-\log a=M_a$ by Section 3.
+The integrand is nonnegative. At zero the corrected integrand in (4) is bounded in absolute value by $a$. Hence the full integral converges absolutely. Letting $T$ tend to infinity in the finite formula, using $\ell(T)=\log T$ for $T\ge1$, gives $J_{\ast}-\log a=M_a$ by Section 3.
 
-For the lower bound in (5), take $x=aT$, $v=r(x)<1$ and $U=x/(1-v)$. The line in (40) based at $x$ gives $F(U)\ge F(x)-v$. Combining this with $F(U)\le J_{*}-\log U$ gives
+For the lower bound in (5), take $x=aT$, $v=r(x)<1$ and $U=x/(1-v)$. The line in (40) based at $x$ gives $F(U)\ge F(x)-v$. Combining this with $F(U)\le J_{\ast}-\log U$ gives
 
 $$
-J_{*}-F(x)-\log x\ge-\log(1-v)-v
+J_{\ast}-F(x)-\log x\ge-\log(1-v)-v
 =\int_0^v\frac{s}{1-s}ds\ge v^2/2 .
 $$
 
@@ -798,7 +798,7 @@ The correction at the last node uses only $s_n$. By (42) and (43), truncation an
 
 $$
 M_a-B_n=
-\bigl(J_{*}-F(x_n)-\log x_n\bigr)-\bigl(S-F(x_n)\bigr).
+\bigl(J_{\ast}-F(x_n)-\log x_n\bigr)-\bigl(S-F(x_n)\bigr).
 \tag{44}
 $$
 
@@ -828,7 +828,7 @@ where $q-1\le q\log q$. Equation (44) and the upper tail bound $2\pi/n$ give the
 
 ![Relative nodes and absolute error bounds for the two sampling rules](figures/terminal-sampling.png)
 
-*Figure 2. Relative node positions for $n=32$ and the Lean-verified error bounds in (7) for exact observations. The origin supplies a known supporting line. The right panel evaluates the bounds at the distinct integers obtained by rounding $10^{j/50}$ for $0\le j\le400$.*
+*Figure 2. Relative node positions for $`n=32`$ and the Lean-verified error bounds in (7) for exact observations. The origin supplies a known supporting line. The right panel evaluates the bounds at the distinct integers obtained by rounding $`10^{j/50}`$ for $`0\le j\le400`$.*
 
 ### 8.2. Stability of one observation
 
@@ -855,7 +855,7 @@ At bandwidth $x_k/a$ the modulus error is at most $\sqrt{4x_ke_k}$. The weights 
 
 ## 9. Formal verification
 
-The Lean 4 package `FiniteBandFourierOptimization` proves the results we use from Hense [1]. It constructs a minimizing auxiliary density and proves the full minimum without assuming a value or a series for $J_{*}$. No proof depends on a hypothesis about zeta zeros.
+The Lean 4 package `FiniteBandFourierOptimization` proves the results we use from Hense [1]. It constructs a minimizing auxiliary density and proves the full minimum without assuming a value or a series for $J_{\ast}$. No proof depends on a hypothesis about zeta zeros.
 
 Under `MathPapers.FiniteBandFourierOptimization`, the predicate `LawAt` requires probability, almost sure nonnegativity, integrability of the identity and the specified mean. In the subnamespace `Cutoff`, `Solves` compares the cost on $(0,T]$ with every law of that mean.
 
@@ -914,4 +914,4 @@ The separate check in `checks/Replay.lean` reconstructed the 59,103 declarations
 
 [5] Longguang Li. *Support asymptotics of the capacity-achieving input distribution for the amplitude-constrained Gaussian channel via heat flow*. 2026-12-16. [arXiv 2612.10235v3](https://arxiv.org/abs/2612.10235v3).
 
-[6] Luca Barletta and Alex Dytso. *Support size of $\epsilon$-capacity-achieving inputs for the amplitude-constrained AWGN channel*. 2026-08-30. [arXiv 2604.14915v2](https://arxiv.org/abs/2604.14915v2).
+[6] Luca Barletta and Alex Dytso. *Support size of $`\epsilon`$-capacity-achieving inputs for the amplitude-constrained AWGN channel*. 2026-08-30. [arXiv 2604.14915v2](https://arxiv.org/abs/2604.14915v2).
