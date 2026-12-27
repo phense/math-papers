@@ -50,6 +50,12 @@ For every sufficiently large prime $p$, the construction gives a squarefree comp
 
 [PDF](mathematics/number-theory/prescribed-binary-digits/paper/prescribed-binary-digits.pdf) · [Read online](mathematics/number-theory/prescribed-binary-digits/paper/prescribed-binary-digits.md) · [LaTeX sources](mathematics/number-theory/prescribed-binary-digits/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/prescribed-binary-digits/lean/PrescribedBinaryDigits.lean) · [Verification guide](mathematics/number-theory/prescribed-binary-digits/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25642796) · [aiXiv](https://aixiv.online/abs/2612.10762)
 
+#### [The Mertens Function, Farey Discrepancies, and Li's Criterion Equivalent to the Riemann Hypothesis in Lean 4](mathematics/number-theory/mertens-farey-li/)
+
+Eleven conditions on Möbius sums, Dirichlet series, Farey discrepancy and Li's coefficients are each equivalent to the Riemann hypothesis. The Lean proof identifies the exact correction between two normalizations of the Farey second moment and shows that a zero off the critical line forces Li's coefficients to be unbounded below.
+
+[PDF](mathematics/number-theory/mertens-farey-li/paper/mertens-farey-li.pdf) · [Read online](mathematics/number-theory/mertens-farey-li/paper/mertens-farey-li.md) · [LaTeX sources](mathematics/number-theory/mertens-farey-li/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/mertens-farey-li/lean/MertensFareyLi.lean) · [Verification guide](mathematics/number-theory/mertens-farey-li/README.md#verify-the-proof)
+
 ### [Harmonic analysis](mathematics/harmonic-analysis/)
 
 #### [One-Sided Fourier Optimization at Finite Bandwidth](mathematics/harmonic-analysis/finite-band-fourier-optimization/)

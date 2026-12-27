@@ -1,0 +1,36 @@
+-- SPDX-License-Identifier: CC-BY-4.0
+import MertensFareyLi.FareyFranelLandau
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option warn.sorry true
+set_option warningAsError true
+
+#print axioms MathPapers.MertensFareyLi.fareyDelta
+#print axioms MathPapers.MertensFareyLi.fareyL1Sum
+#print axioms MathPapers.MertensFareyLi.fareyL2Sum
+#print axioms MathPapers.MertensFareyLi.fareyContL1
+#print axioms MathPapers.MertensFareyLi.fareyContL2
+#print axioms MathPapers.MertensFareyLi.fareyDelta_zero
+#print axioms MathPapers.MertensFareyLi.fareyDelta_fareyCard
+#print axioms MathPapers.MertensFareyLi.fareyCount_one_eq_fareyCard
+#print axioms MathPapers.MertensFareyLi.fareyCount_fareyElem
+#print axioms MathPapers.MertensFareyLi.fareyDiscrepancy_fareyElem
+#print axioms MathPapers.MertensFareyLi.abs_fareyDiscrepancy_inv_two_mul_ge
+#print axioms MathPapers.MertensFareyLi.integral_bernoulli1_mul_bernoulli1
+#print axioms MathPapers.MertensFareyLi.integral_fareyDiscrepancy
+#print axioms MathPapers.MertensFareyLi.fareyContL2_eq_fareyCard_mul_fareyL2Sum_add
+#print axioms MathPapers.MertensFareyLi.franel_identity
+#print axioms MathPapers.MertensFareyLi.sum_exp_two_pi_I_coprime_div_eq_moebius
+#print axioms MathPapers.MertensFareyLi.sum_exp_two_pi_I_fareyElem_eq_mertens
+#print axioms MathPapers.MertensFareyLi.abs_mertens_le_two_pi_mul_fareyL1Sum
+#print axioms MathPapers.MertensFareyLi.integral_fareyDiscrepancy_mul_exp
+#print axioms MathPapers.MertensFareyLi.abs_mertens_le_two_pi_mul_fareyContL1
+#print axioms MathPapers.MertensFareyLi.fareyL2Sum_isBigO_of_rh
+#print axioms MathPapers.MertensFareyLi.fareyL1Sum_isBigO_of_rh
+#print axioms MathPapers.MertensFareyLi.fareyContL2_isBigO_of_rh
+#print axioms MathPapers.MertensFareyLi.fareyContL1_isBigO_of_rh
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_fareyL2Sum_isBigO
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_fareyL1Sum_isBigO
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_fareyContL2_isBigO
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_fareyContL1_isBigO

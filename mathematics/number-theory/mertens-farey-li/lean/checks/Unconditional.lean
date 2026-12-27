@@ -1,0 +1,22 @@
+-- SPDX-License-Identifier: CC-BY-4.0
+import MertensFareyLi.Unconditional
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option warn.sorry true
+set_option warningAsError true
+
+#print axioms MathPapers.MertensFareyLi.Unconditional.mertens_bound
+#print axioms MathPapers.MertensFareyLi.Unconditional.moebiusRecipPartialSum_isBigO
+#print axioms MathPapers.MertensFareyLi.Unconditional.abs_moebiusRecipPartialSum_le
+#print axioms MathPapers.MertensFareyLi.Unconditional.abscissaOfConv_moebius_eq_half
+#print axioms MathPapers.MertensFareyLi.Unconditional.LSeriesConverges_moebius
+#print axioms MathPapers.MertensFareyLi.Unconditional.squarefreeCount_error_isBigO_two_fifths
+#print axioms MathPapers.MertensFareyLi.Unconditional.exists_abs_squarefreeCount_sub_le_two_fifths
+#print axioms MathPapers.MertensFareyLi.Unconditional.fareyL2Sum_isBigO
+#print axioms MathPapers.MertensFareyLi.Unconditional.fareyL1Sum_isBigO
+#print axioms MathPapers.MertensFareyLi.Unconditional.fareyContL2_isBigO
+#print axioms MathPapers.MertensFareyLi.Unconditional.fareyContL1_isBigO
+#print axioms MathPapers.MertensFareyLi.Unconditional.liCoeff_pos
+#print axioms MathPapers.MertensFareyLi.Unconditional.liCoeff_nonneg
+#print axioms MathPapers.MertensFareyLi.Unconditional.bddBelow_liCoeff

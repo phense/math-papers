@@ -1,0 +1,206 @@
+# Lean 4.36.0, Paper 05
+# Output on 2026-12-27. Each block gives a command and its unedited standard output.
+
+$ lake env lean checks/MertensBounds.lean
+'MathPapers.MertensFareyLi.abel_sum_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.abel_sum_Ioc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.abs_moebiusRecipPartialSum_le_of_abs_mertens_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.moebiusRecipPartialSum_isBigO_of_rh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.abs_mertens_le_of_abs_moebiusRecipPartialSum_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_moebiusRecipPartialSum_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_abs_moebiusRecipPartialSum_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.half_le_abscissaOfConv_moebius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_abscissaOfConv_moebius_le_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_abscissaOfConv_moebius_eq_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_forall_LSeriesConverges_moebius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.squarefreeCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.squarefreeCount_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.squarefreeCount_eq_card_filter_squarefree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.squarefreeCount_eq_sum_moebius_floor_div_sq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.abs_squarefreeCount_sub_six_div_pi_sq_le_three_sqrt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.squarefreeCount_error_isBigO_two_fifths_of_rh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.exists_abs_squarefreeCount_sub_le_two_fifths_of_rh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+$ lake env lean checks/FareyFranelLandau.lean
+'MathPapers.MertensFareyLi.fareyDelta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyL1Sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyL2Sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyContL1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyContL2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyDelta_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyDelta_fareyCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyCount_one_eq_fareyCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyCount_fareyElem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyDiscrepancy_fareyElem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.abs_fareyDiscrepancy_inv_two_mul_ge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.integral_bernoulli1_mul_bernoulli1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.integral_fareyDiscrepancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyContL2_eq_fareyCard_mul_fareyL2Sum_add' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.franel_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.sum_exp_two_pi_I_coprime_div_eq_moebius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.sum_exp_two_pi_I_fareyElem_eq_mertens' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.abs_mertens_le_two_pi_mul_fareyL1Sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.integral_fareyDiscrepancy_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.abs_mertens_le_two_pi_mul_fareyContL1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.fareyL2Sum_isBigO_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyL1Sum_isBigO_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyContL2_isBigO_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.fareyContL1_isBigO_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_fareyL2Sum_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_fareyL1Sum_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_fareyContL2_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_fareyContL1_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+$ lake env lean checks/LiCriterion.lean
+'MathPapers.MertensFareyLi.liZeroTransform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liComplexTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liRealTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liGeneratingFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liZeroTransform_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liZeroTransform_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liZeroTransform_one_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liZeroTransform_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.norm_sq_liZeroTransform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.norm_liZeroTransform_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.one_lt_norm_liZeroTransform_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_forall_zetaZeroVal_re_eq_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.abs_liRealTerm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.summable_liRealTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_one_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_one_eq_half_ramanujanTau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_one_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_one_gt_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_one_lt_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liRealTerm_one_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liRealTerm_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.tendsto_sum_liRealTerm_im_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.tendsto_sum_liRealTerm_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.hasFPowerSeriesAt_liGeneratingFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_succ_eq_iteratedDeriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_succ_eq_iteratedDeriv_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liRealTerm_nonneg_of_norm_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_pos_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.liCoeff_nonneg_of_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.exists_liCoeff_lt_of_not_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_forall_liCoeff_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_forall_liCoeff_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MathPapers.MertensFareyLi.riemannHypothesis_iff_bddBelow_liCoeff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+$ lake env lean checks/Core.lean
+'MathPapers.MertensFareyLi.riemannHypothesis_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+$ lake env lean checks/Unconditional.lean
+'MathPapers.MertensFareyLi.Unconditional.mertens_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.moebiusRecipPartialSum_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.abs_moebiusRecipPartialSum_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.abscissaOfConv_moebius_eq_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.LSeriesConverges_moebius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.squarefreeCount_error_isBigO_two_fifths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.exists_abs_squarefreeCount_sub_le_two_fifths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.fareyL2Sum_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.fareyL1Sum_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.fareyContL2_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.fareyContL1_isBigO' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.liCoeff_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.liCoeff_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]
+'MathPapers.MertensFareyLi.Unconditional.bddBelow_liCoeff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx✝]

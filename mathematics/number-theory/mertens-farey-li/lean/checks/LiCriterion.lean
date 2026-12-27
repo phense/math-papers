@@ -1,0 +1,43 @@
+-- SPDX-License-Identifier: CC-BY-4.0
+import MertensFareyLi.LiCriterion
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option warn.sorry true
+set_option warningAsError true
+
+#print axioms MathPapers.MertensFareyLi.liZeroTransform
+#print axioms MathPapers.MertensFareyLi.liComplexTerm
+#print axioms MathPapers.MertensFareyLi.liRealTerm
+#print axioms MathPapers.MertensFareyLi.liCoeff
+#print axioms MathPapers.MertensFareyLi.liGeneratingFun
+#print axioms MathPapers.MertensFareyLi.liZeroTransform_def
+#print axioms MathPapers.MertensFareyLi.liZeroTransform_ne_zero
+#print axioms MathPapers.MertensFareyLi.liZeroTransform_one_sub
+#print axioms MathPapers.MertensFareyLi.liZeroTransform_conj
+#print axioms MathPapers.MertensFareyLi.norm_sq_liZeroTransform
+#print axioms MathPapers.MertensFareyLi.norm_liZeroTransform_eq_one_iff
+#print axioms MathPapers.MertensFareyLi.one_lt_norm_liZeroTransform_iff
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_forall_zetaZeroVal_re_eq_half
+#print axioms MathPapers.MertensFareyLi.abs_liRealTerm_le
+#print axioms MathPapers.MertensFareyLi.summable_liRealTerm
+#print axioms MathPapers.MertensFareyLi.liCoeff_zero
+#print axioms MathPapers.MertensFareyLi.liCoeff_one_eq
+#print axioms MathPapers.MertensFareyLi.liCoeff_one_eq_half_ramanujanTau
+#print axioms MathPapers.MertensFareyLi.liCoeff_one_pos
+#print axioms MathPapers.MertensFareyLi.liCoeff_one_gt_bound
+#print axioms MathPapers.MertensFareyLi.liCoeff_one_lt_bound
+#print axioms MathPapers.MertensFareyLi.liRealTerm_one_sub
+#print axioms MathPapers.MertensFareyLi.liRealTerm_conj
+#print axioms MathPapers.MertensFareyLi.tendsto_sum_liRealTerm_im_le
+#print axioms MathPapers.MertensFareyLi.tendsto_sum_liRealTerm_norm_le
+#print axioms MathPapers.MertensFareyLi.hasFPowerSeriesAt_liGeneratingFun
+#print axioms MathPapers.MertensFareyLi.liCoeff_succ_eq_iteratedDeriv
+#print axioms MathPapers.MertensFareyLi.liCoeff_succ_eq_iteratedDeriv_re
+#print axioms MathPapers.MertensFareyLi.liRealTerm_nonneg_of_norm_eq_one
+#print axioms MathPapers.MertensFareyLi.liCoeff_pos_of_rh
+#print axioms MathPapers.MertensFareyLi.liCoeff_nonneg_of_rh
+#print axioms MathPapers.MertensFareyLi.exists_liCoeff_lt_of_not_rh
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_forall_liCoeff_nonneg
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_forall_liCoeff_pos
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_bddBelow_liCoeff

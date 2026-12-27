@@ -1,0 +1,26 @@
+-- SPDX-License-Identifier: CC-BY-4.0
+import MertensFareyLi.MertensBounds
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option warn.sorry true
+set_option warningAsError true
+
+#print axioms MathPapers.MertensFareyLi.abel_sum_Icc
+#print axioms MathPapers.MertensFareyLi.abel_sum_Ioc
+#print axioms MathPapers.MertensFareyLi.abs_moebiusRecipPartialSum_le_of_abs_mertens_le
+#print axioms MathPapers.MertensFareyLi.moebiusRecipPartialSum_isBigO_of_rh
+#print axioms MathPapers.MertensFareyLi.abs_mertens_le_of_abs_moebiusRecipPartialSum_le
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_moebiusRecipPartialSum_isBigO
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_abs_moebiusRecipPartialSum_le
+#print axioms MathPapers.MertensFareyLi.half_le_abscissaOfConv_moebius
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_abscissaOfConv_moebius_le_half
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_abscissaOfConv_moebius_eq_half
+#print axioms MathPapers.MertensFareyLi.riemannHypothesis_iff_forall_LSeriesConverges_moebius
+#print axioms MathPapers.MertensFareyLi.squarefreeCount
+#print axioms MathPapers.MertensFareyLi.squarefreeCount_def
+#print axioms MathPapers.MertensFareyLi.squarefreeCount_eq_card_filter_squarefree
+#print axioms MathPapers.MertensFareyLi.squarefreeCount_eq_sum_moebius_floor_div_sq
+#print axioms MathPapers.MertensFareyLi.abs_squarefreeCount_sub_six_div_pi_sq_le_three_sqrt
+#print axioms MathPapers.MertensFareyLi.squarefreeCount_error_isBigO_two_fifths_of_rh
+#print axioms MathPapers.MertensFareyLi.exists_abs_squarefreeCount_sub_le_two_fifths_of_rh
