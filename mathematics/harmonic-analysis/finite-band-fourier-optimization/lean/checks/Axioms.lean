@@ -1,0 +1,95 @@
+-- SPDX-License-Identifier: CC-BY-4.0
+import FiniteBandFourierOptimization
+
+/-!
+Types and axiom lists of the analytic inputs and public conclusions.
+Run separately from the build. See PROVENANCE.md for source attribution.
+-/
+
+set_option format.width 180
+
+#check MathPapers.FiniteBandFourierOptimization.full_minimum
+#check MathPapers.FiniteBandFourierOptimization.Best.minimum_eq
+#check MathPapers.FiniteBandFourierOptimization.Plane.compact_minorant
+#check MathPapers.FiniteBandFourierOptimization.Plane.short_lower
+#check MathPapers.FiniteBandFourierOptimization.Fejer.real_average
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.exists_solution
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.exact_sizes
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.common_support
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.support_bounds
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.linear_size
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.concentration
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.Solves.concentration
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.shared_data
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.Solves.initial_bound
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.price_interval
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.Priced.discount
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.Priced.phase_area
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.Priced.wall
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.stationary_count
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.Priced.finite_contacts
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.family_exists
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.relative_derivative
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.normalized_price
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.terminal_lipschitz
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.selection_lipschitz
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.finite_reconstruction
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.terminal_formula
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.reconstruction
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.reconstruct_minimum
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.selection_tail
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.tail_bounds
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.terminal_reconstruction
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.terminal_limit
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.progression_bracket
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.GeometricData.bracket
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.GeometricData.error
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.approximate_geometric
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.GridData.bracket
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.GridData.error
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.GridData.balanced
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.endpoint_stability
+#check MathPapers.FiniteBandFourierOptimization.Cutoff.approximate_grid
+
+#print axioms MathPapers.FiniteBandFourierOptimization.full_minimum
+#print axioms MathPapers.FiniteBandFourierOptimization.Best.minimum_eq
+#print axioms MathPapers.FiniteBandFourierOptimization.Plane.compact_minorant
+#print axioms MathPapers.FiniteBandFourierOptimization.Plane.short_lower
+#print axioms MathPapers.FiniteBandFourierOptimization.Fejer.real_average
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.exists_solution
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.exact_sizes
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.common_support
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.support_bounds
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.linear_size
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.concentration
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.Solves.concentration
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.shared_data
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.Solves.initial_bound
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.price_interval
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.Priced.discount
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.Priced.phase_area
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.Priced.wall
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.stationary_count
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.Priced.finite_contacts
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.family_exists
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.relative_derivative
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.normalized_price
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.terminal_lipschitz
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.selection_lipschitz
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.finite_reconstruction
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.terminal_formula
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.reconstruction
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.reconstruct_minimum
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.selection_tail
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.tail_bounds
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.terminal_reconstruction
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.terminal_limit
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.progression_bracket
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.GeometricData.bracket
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.GeometricData.error
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.approximate_geometric
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.GridData.bracket
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.GridData.error
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.GridData.balanced
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.endpoint_stability
+#print axioms MathPapers.FiniteBandFourierOptimization.Cutoff.approximate_grid
