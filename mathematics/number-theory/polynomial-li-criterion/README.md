@@ -1,6 +1,6 @@
 # Polynomial Sampling of Li Coefficients
 
-Peter Hense · 2026-12-28 · Version 1.0.0
+Peter Hense (2026). *Polynomial Sampling of Li Coefficients*. Zenodo preprint, version 1.0.0. [DOI 10.5281/zenodo.25726878](https://doi.org/10.5281/zenodo.25726878) · [All versions](https://doi.org/10.5281/zenodo.25726877)
 
 [PDF](paper/polynomial-li-criterion.pdf) · [Read online](paper/polynomial-li-criterion.md) · [LaTeX sources](paper/latex/main.tex) · [Lean package](lean/PolynomialLiCriterion.lean) · [All papers](https://github.com/phense/published-papers)
 
