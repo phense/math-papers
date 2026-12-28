@@ -68,6 +68,12 @@ Under the Riemann hypothesis, a weighted integral recovers the centered error in
 
 [PDF](mathematics/number-theory/abel-nicolas-errors/paper/abel-nicolas-errors.pdf) · [Read online](mathematics/number-theory/abel-nicolas-errors/paper/abel-nicolas-errors.md) · [LaTeX sources](mathematics/number-theory/abel-nicolas-errors/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/abel-nicolas-errors/lean/AbelNicolasErrors.lean) · [Verification guide](mathematics/number-theory/abel-nicolas-errors/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25722315) · [aiXiv](https://aixiv.online/abs/2612.11786)
 
+#### [Polynomial Sampling of Li Coefficients](mathematics/number-theory/polynomial-li-criterion/)
+
+Eventual nonnegativity of the Li coefficients at square indices is equivalent to the Riemann hypothesis. If the hypothesis fails, exponentially negative values occur with bounded gaps in the square roots. The paper extends the test to polynomial samples and characterizes which polynomials work for every reflected multiset under a summability condition.
+
+[PDF](mathematics/number-theory/polynomial-li-criterion/paper/polynomial-li-criterion.pdf) · [Read online](mathematics/number-theory/polynomial-li-criterion/paper/polynomial-li-criterion.md) · [LaTeX sources](mathematics/number-theory/polynomial-li-criterion/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/polynomial-li-criterion/lean/PolynomialLiCriterion.lean) · [Verification guide](mathematics/number-theory/polynomial-li-criterion/README.md#verify-the-proof)
+
 ### [Harmonic analysis](mathematics/harmonic-analysis/)
 
 #### [One-Sided Fourier Optimization at Finite Bandwidth](mathematics/harmonic-analysis/finite-band-fourier-optimization/)
