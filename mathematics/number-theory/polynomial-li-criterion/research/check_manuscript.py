@@ -54,6 +54,8 @@ def mathematics(body, tex):
         r"^\\begin\{equation\}\\label\{eq:(\d+)\}\n(.*?)\n\\end\{equation\}$"
         r"|^\\\[\n(.*?)\n\\\]$", tex, re.M | re.S)
     expected = [eq + "\n" + rf"\tag{{{n}}}" if n else plain for n, eq, plain in rendered]
+    # GitHub strips the backslash in the TeX cardinality symbol.
+    expected = [formula.replace(r"\#", r"\mathop{\mathrm{card}}") for formula in expected]
     require(displays == expected and body.count("$$") == 2 * len(displays),
             "Display formulas or equation numbers differ")
     numbered = [int(n) for n, _, _ in rendered if n]

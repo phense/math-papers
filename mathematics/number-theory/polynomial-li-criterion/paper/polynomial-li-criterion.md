@@ -49,7 +49,7 @@ Under RH every valid sample is strictly positive. If RH fails, the maximum and t
 
 $$
 M=\max_\rho |w(\rho)|,\qquad
-D=\#\lbrace \rho: |w(\rho)|=M\rbrace
+D=\mathop{\mathrm{card}}\lbrace \rho: |w(\rho)|=M\rbrace
 \tag{4}
 $$
 
@@ -58,7 +58,7 @@ satisfy $M>1$ and $1\le D<\infty$. For every real $c<D$ there is an integer $B\g
 $$
 \begin{aligned}
 E_c(P)&=\lbrace k\ge 1:P(k)>0,\quad\lambda_{P(k)}<-cM^{P(k)}\rbrace,\\
-\#\bigl(E_c(P)\cap(a,a+N]\bigr)&\ge \lfloor N/B\rfloor
+\mathop{\mathrm{card}}\bigl(E_c(P)\cap(a,a+N]\bigr)&\ge \lfloor N/B\rfloor
 \qquad(a,N\in\mathbb Z_{\ge 0}).
 \end{aligned}
 \tag{5}
@@ -152,7 +152,7 @@ Suppose (11) holds and some $|w_i|>1$. For each $b>1$ there are only finitely ma
 
 $$
 F=\lbrace i:|w_i|=M\rbrace,\qquad
-D=\#F,\qquad v_i=w_i/M\quad(i\in F).
+D=\mathop{\mathrm{card}}F,\qquad v_i=w_i/M\quad(i\in F).
 $$
 
 To find a gap, choose $1<b<M$ and adjoin $b$ to the finite set of moduli in $[b,M)$. Its maximum $r$ satisfies $1<r<M$ and $|w_i|\le r$ for $i\notin F$. Define for every $j\in\mathbb Z$
@@ -348,7 +348,7 @@ each contain a hit, by applying the gap bound at $a+jB+1$. This proves (5) for $
 
 $$
 \liminf_{N\to\infty}
-\frac{\#(E_c(P)\cap[1,N])}{N}\ge \frac1B>0.
+\frac{\mathop{\mathrm{card}}(E_c(P)\cap[1,N])}{N}\ge \frac1B>0.
 \tag{24}
 $$
 
@@ -414,7 +414,7 @@ Figure 1 shows the resulting twelve points. At every order $k^2+1$ their Li sum 
 
 ![Two rotated triangles and their reciprocal points mapped into the open critical strip](figures/polygon.png)
 
-*Figure 1. Numerical illustration of (26)–(27) for $m=3$, $R=9/8$ and $0\le j<3$. The outer triangles give the six points left of the line. Their reciprocals give the six on the right. The horizontal segments pair $\rho$ with $1-\overline\rho$. The scales of the two axes differ in the right panel. The vanishing in (28) is proved algebraically and verified in Lean.*
+**Figure 1.** Numerical illustration of (26)–(27) for $m=3$, $R=9/8$ and $0\le j<3$. The outer triangles give the six points left of the line. Their reciprocals give the six on the right. The horizontal segments pair $\rho$ with $1-\overline\rho$. The scales of the two axes differ in the right panel. The vanishing in (28) is proved algebraically and verified in Lean.
 
 The construction of (26)–(27) also makes sense at $m=1$. Then $v_0=i$, the two outer transforms are $Ri$ and $-Ri$, and the other two have modulus $R^{-1}$. For any $R>1$ the first pair has real part $1/(1+R^2)$ in the $\rho$-plane. Its reflections have real part $R^2/(1+R^2)$. Here $M=R$ and $D=2$. Thus (25) holds at every order, although (6) holds for every intersective polynomial.
 
@@ -449,7 +449,7 @@ $$
 For each zero with $|\rho|\le T$, multiply $X(s)$ by the factor $((2T)^2-\overline\rho s)/(2T(s-\rho))$, once per multiplicity. There are finitely many such zeros by analyticity. The poles cancel, each factor has modulus one on $|s|=2T$, and its modulus at zero is at least two. The maximum modulus principle therefore gives
 
 $$
-(\log 2)\#\lbrace\rho:|\rho|\le T\rbrace
+(\log 2)\mathop{\mathrm{card}}\lbrace\rho:|\rho|\le T\rbrace
 \le\log\max_{|s|=2T}|X(s)|=O(T\log(2T)).
 $$
 
@@ -574,7 +574,7 @@ Lemma 5 uses the ultrafilter operations and the compact semigroup theorem of the
 Let $O$ be open with $1\in O\subseteq U$. Choose an identity neighborhood $V$ with $VV^{-1}\subseteq O$ by continuity of division. Put $T=\lbrace j\in\mathbb Z:z^j\in V\rbrace$. Apply Lemma 5 to $Q(X)=X$ at zero and partition the positive integers into blocks as in Section 5. For some $B\ge1$ there are at least $t$ members of $T$ in $(0,tB]$ for every $t\ge1$. Consequently
 
 $$
-\limsup_{N\to\infty}\frac{\#(T\cap[-N,N])}{2N+1}
+\limsup_{N\to\infty}\frac{\mathop{\mathrm{card}}(T\cap[-N,N])}{2N+1}
 \ge \limsup_{t\to\infty}\frac{t}{2tB+1}
 \ge\frac1{2B+1}>0.
 $$
