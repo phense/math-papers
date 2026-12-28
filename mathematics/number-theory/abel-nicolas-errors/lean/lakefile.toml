@@ -1,0 +1,26 @@
+name = "AbelNicolasErrors"
+defaultTargets = ["AbelNicolasErrors"]
+platformIndependent = true
+enableArtifactCache = true
+restoreAllArtifacts = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+warn.sorry = true
+warningAsError = true
+
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/google-deepmind/formal-papers.git"
+rev = "5db6070952aefa02768874818dcfe51087ffacb2"
+
+[[require]]
+name = "SignedAbelRemainder"
+git = "https://github.com/phense/published-papers.git"
+rev = "340817bb8517f64de4d47efda6e3130957d5ad5a"
+subDir = "mathematics/number-theory/signed-abel-remainder/lean"
+
+[[lean_lib]]
+name = "AbelNicolasErrors"

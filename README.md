@@ -62,6 +62,12 @@ Under the Riemann hypothesis, the normalized fourth power of the Farey counting 
 
 [PDF](mathematics/number-theory/farey-fourth-moment/paper/farey-fourth-moment.pdf) · [Read online](mathematics/number-theory/farey-fourth-moment/paper/farey-fourth-moment.md) · [LaTeX sources](mathematics/number-theory/farey-fourth-moment/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/farey-fourth-moment/lean/FareyFourthMoment.lean) · [Verification guide](mathematics/number-theory/farey-fourth-moment/README.md#verify-the-proof) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25694387) · [aiXiv](https://aixiv.online/abs/2612.11474)
 
+#### [Recovering the Nicolas Error from the Abel Remainder](mathematics/number-theory/abel-nicolas-errors/)
+
+Under the Riemann hypothesis, a weighted integral recovers the centered error in Nicolas's primorial product from the Abel remainder. A second integral recovers the remainder from past product values. The paper determines the exact length needed to truncate the exponential kernels at inverse-logarithmic accuracy and the joint logarithmic law at each fixed lag.
+
+[PDF](mathematics/number-theory/abel-nicolas-errors/paper/abel-nicolas-errors.pdf) · [Read online](mathematics/number-theory/abel-nicolas-errors/paper/abel-nicolas-errors.md) · [LaTeX sources](mathematics/number-theory/abel-nicolas-errors/paper/latex/main.tex) · [Lean proof](mathematics/number-theory/abel-nicolas-errors/lean/AbelNicolasErrors.lean) · [Verification guide](mathematics/number-theory/abel-nicolas-errors/README.md#verify-the-proof)
+
 ### [Harmonic analysis](mathematics/harmonic-analysis/)
 
 #### [One-Sided Fourier Optimization at Finite Bandwidth](mathematics/harmonic-analysis/finite-band-fourier-optimization/)
