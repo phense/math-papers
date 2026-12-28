@@ -1,6 +1,6 @@
 # Recovering the Nicolas Error from the Abel Remainder
 
-Peter Hense · 2026-12-28 · Preprint, version 1.0.0
+Peter Hense (2026). *Recovering the Nicolas Error from the Abel Remainder*. Zenodo preprint, version 1.0.0. [DOI 10.5281/zenodo.25722315](https://doi.org/10.5281/zenodo.25722315) · [All versions](https://doi.org/10.5281/zenodo.25722314) · [aiXiv 2612.11786](https://aixiv.online/abs/2612.11786)
 
 [PDF](paper/abel-nicolas-errors.pdf) · [Read online](paper/abel-nicolas-errors.md) · [LaTeX sources](paper/latex/main.tex) · [Lean package](lean/AbelNicolasErrors.lean) · [All papers](https://github.com/phense/published-papers)
 
